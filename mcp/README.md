@@ -55,3 +55,7 @@ curl -H "Authorization: Bearer $MCP_KEY" https://media-log-mcp.<계정>.workers.
 ```bash
 npm test     # GitHub 응답을 흉내 내서 도구·API·인증을 검사 (네트워크 없이)
 ```
+
+## 허브 카드
+
+기존 인증으로 `GET /api/items/:id`를 호출한다. 정상 응답은 `{ item }`이며, 항목이 삭제됐으면 `404 { code: "item_not_found" }`를 반환한다. `refresh=1`은 Worker의 읽기 캐시를 건너뛴다. 기존 목록 API에서 `card=1`은 표지를 포함하고, `artist`는 표기를 정규화해 창작자가 일치하는 기록을 찾는다. 카드 응답에는 볼트 연결 메타나 에피소드 전문이 들어가지 않는다.

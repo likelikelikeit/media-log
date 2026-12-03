@@ -196,3 +196,18 @@ test("콘서트 개체 참조·옵션 보존, 콘서트는 점수 계산에서 �
   const summary = await (await req("/api/summary",{headers:AUTH})).json();
   assert.deepEqual(summary.concertOptions,data.concertOptions);
 });
+
+
+test("카드 조회는 삭제된 항목을 구분하고 원문 연결·에피소드를 내보내지 않는다", async () => {
+  DATA.items[0].cover = "https://images.example/cover.png";
+  DATA.items[0].hubRefs = [{path:"가짜 볼트.md"}];
+  const res = await req("/api/items/m1", {headers:AUTH});
+  assert.equal(res.status, 200);
+  const {item} = await res.json();
+  assert.equal(item.cover, DATA.items[0].cover);
+  assert.equal(item.hubRefs, undefined);
+  assert.equal(item.episodes, undefined);
+  const del = await req("/api/items/m_deleted", {headers:AUTH});
+  assert.equal(del.status, 404);
+  assert.equal((await del.json()).code, "item_not_found");
+});
