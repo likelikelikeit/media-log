@@ -59,6 +59,9 @@ function prepare(raw) {
   return { version: +d.version || 1, updatedAt: d.updatedAt || null, items, episodes, epsBy, concertOptions: d.concertOptions || { artists: [], venues: [], ticketVendors: [] } };
 }
 
+const artistKey = name => String(name || "").toLowerCase().normalize("NFKC")
+  .replace(/^the\s+/, "").replace(/[·・,'’”“`.\-_&()\[\]]/g, " ").replace(/\s+/g, " ").trim();
+
 const isNum = (v) => typeof v === "number" && !isNaN(v);
 const epSort = (a, b) => (a.season ?? 999) - (b.season ?? 999) || (a.no ?? 9999) - (b.no ?? 9999);
 const kstDay = (ms) => new Date((+ms || 0) + 9 * 3600e3).toISOString().slice(0, 10);
@@ -84,7 +87,7 @@ function scoreOf(data, x) {
 const epLabel = (e) => e.season != null && e.no != null ? `S${e.season}E${e.no}` : e.no != null ? `${e.no}화` : e.season != null ? `시즌 ${e.season}` : "";
 
 /* 항목 하나를 내보내는 모양. full이면 감상·메모·에피소드 전문까지. */
-function view(data, x, full) {
+function view(data, x, full, card = false) {
   const { score, scoreFrom } = scoreOf(data, x);
   const eps = epsOf(data, x);
   const out = {
@@ -101,8 +104,8 @@ function view(data, x, full) {
   };
   if (x.kind === "concert") out.concert = Object.fromEntries(["eventType", "schedule", "attendance", "ticketVendor", "eventLink", "sourceUrl", "artistId", "ticketVendorId"].map(k => [k, x[k] || ""]));
   if (x.kind === "concert") out.concert.venueIds = Array.isArray(x.venueIds) ? x.venueIds : [];
+  if (full || card) out.cover = x.cover || "";
   if (full) {
-    out.cover = x.cover || "";
     out.tmdbId = x.tmdbId || null;
     out.episodes = eps.map(e => epView(e, true));
   }
@@ -349,14 +352,22 @@ export default {
     if (request.method !== "GET") return json({ error: "method not allowed" }, 405, { Allow: "GET" });
 
     try {
+      const itemPath = /^\/api\/items\/([\w.-]+)$/.exec(path);
+      if (itemPath) {
+        const data = await loadData(env, url.searchParams.get("refresh") === "1");
+        const item = data.items.find(x => x.id === itemPath[1]);
+        return item ? json({ item: view(data, item, false, true) }) : json({ code: "item_not_found" }, 404);
+      }
       if (path === "/api/items") {
         const data = await loadData(env);
         const kind = KINDS.includes(url.searchParams.get("kind")) ? url.searchParams.get("kind") : undefined;
         const status = STATUSES.includes(url.searchParams.get("status")) ? url.searchParams.get("status") : undefined;
         const offset = intArg(url.searchParams.get("offset"), 0, 0, 1e9);
         const limit = intArg(url.searchParams.get("limit"), 50, 1, 200);
-        const all = sortItems(data, filterItems(data, { kind, status, q: url.searchParams.get("q") }), "date");
-        return json({ total: all.length, offset, limit, items: all.slice(offset, offset + limit).map(x => view(data, x)) });
+        const artist = url.searchParams.get("artist");
+        const candidates = filterItems(data, { kind, status, q: url.searchParams.get("q") });
+        const all = sortItems(data, artist ? candidates.filter(item => artistKey(item.creator) === artistKey(artist)) : candidates, "date");
+        return json({ total: all.length, offset, limit, items: all.slice(offset, offset + limit).map(x => view(data, x, false, url.searchParams.get("card") === "1")) });
       }
       if (path === "/api/summary") {
         const data = await loadData(env);
