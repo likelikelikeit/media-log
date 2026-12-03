@@ -1633,8 +1633,12 @@ function finish(x) {
 /* ==================== 시트 ==================== */
 function hubDeepLink() {
   const id = new URLSearchParams(location.hash.slice(1)).get("item");
-  if (id && item(id)) openSheet(id);
-  else if (!id && ui.sheet) closeSheet();
+  const found = id && item(id);
+  if (found) {
+    const view = viewOf(found);
+    if (ui.view !== view) setView(view);
+    openSheet(id);
+  } else if (!id && ui.sheet) closeSheet();
 }
 addEventListener("hashchange", hubDeepLink);
 
@@ -3026,6 +3030,11 @@ const HubLinks = (() => {
     el.dlgTitle.textContent = title;
     const box = document.createElement('div');
     box.className = 'hub-dialog';
+    el.dlg.className = 'dlg';
+    if (active?.root.isConnected) {
+      const accent = getComputedStyle(active.root).getPropertyValue('--accent').trim();
+      if (accent) box.style.setProperty('--accent', accent);
+    }
     el.dlgBody.replaceChildren(box);
     openDlg();
     return { box, signal:dialog.signal };
