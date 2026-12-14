@@ -304,6 +304,11 @@ body.modal .tabbar{opacity:0;pointer-events:none;transition:opacity .2s}
 .stseg button.on{color:var(--kc)}
 .review{width:100%;min-height:84px;resize:none;overflow:hidden;background:var(--field);border:none;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.6;outline:none}
 #rev{min-height:150px}
+.rview{width:100%;min-height:84px;background:var(--field);border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}
+.rview:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rview a{color:var(--accent);font-weight:560;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+.rview .ph-text{color:var(--text-3)}
+#rev + .lvhint, .lvhint{margin:6px 2px 0;font-size:12px}
 .review::placeholder{color:var(--text-3)}
 .review:focus,.tin:focus,.field input:focus,.field textarea:focus{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 60%,transparent)}
 .tin{flex:1;background:var(--field);border:none;border-radius:10px;padding:8px 11px;font-size:14px;outline:none;min-width:0}
@@ -1432,7 +1437,7 @@ function rowHTML(x) {
       <div class="lmain">
         <div class="t">${esc(x.title)}${showKind() ? ` <span class="kchip">${KINDS[x.kind].label}</span>` : ""}</div>
         <div class="a">${esc([epsOf(x).length ? `에피소드 ${epsOf(x).length}` : "", x.creator, x.kind === "concert" ? x.eventType : "", x.where.join(" · "), x.kind === "concert" ? x.attendance : ""].filter(Boolean).join(" · ")) || "&nbsp;"}</div>
-        ${x.review.trim() ? `<div class="rv">${esc(x.review)}</div>` : ""}
+        ${x.review.trim() ? `<div class="rv">${esc(plainLinks(x.review))}</div>` : ""}
       </div>
       ${scHTML(scoreOf(x))}
     </button>`;
@@ -1697,6 +1702,83 @@ function bindDateField(id, get, set) {
   });
 }
 
+/* 감상 속 링크: 보기 화면에서는 눌리는 링크로, 고칠 때는 적힌 그대로.
+   [글자](주소)와 맨 주소 둘 다 링크가 된다. 주소를 붙여 넣으면 끝이고,
+   글자를 고른 채 주소를 붙여 넣으면 그 글자에 링크가 걸린다(문법을 몰라도 된다). */
+const LINK_RE = /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>"'\]]+)/g;
+function shortUrl(u) {
+  try {
+    const x = new URL(u);
+    const host = x.hostname.replace(/^www\./, "");
+    const rest = (x.pathname + x.search).replace(/\/$/, "").replace(/[?&](utm_[^&]*|igsh=[^&]*)/g, "").replace(/\?$/, "");
+    return host + (rest.length > 1 ? (rest.length > 22 ? rest.slice(0, 22) + "…" : rest) : "");
+  } catch (e) { return u; }
+}
+function linkParts(text, onText, onLink) {
+  const src = String(text || "");
+  let last = 0, m;
+  LINK_RE.lastIndex = 0;
+  while ((m = LINK_RE.exec(src))) {
+    let url, label, end;
+    if (m[2]) { url = m[2]; label = /^https?:\/\//.test(m[1]) ? shortUrl(m[1]) : m[1]; end = LINK_RE.lastIndex; }
+    else {
+      url = m[3].replace(/[.,!?;:)。]+$/, "");
+      end = m.index + url.length; LINK_RE.lastIndex = end; label = shortUrl(url);
+    }
+    onText(src.slice(last, m.index)); onLink(url, label);
+    last = end;
+  }
+  onText(src.slice(last));
+}
+function linkifyHTML(text) {
+  let out = "";
+  linkParts(text, t => { out += esc(t); }, (u, l) => { out += `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(l)}</a>`; });
+  return out;
+}
+const plainLinks = (text) => { let out = ""; linkParts(text, t => { out += t; }, (u, l) => { out += l; }); return out; };
+/* textarea 하나를 보기/고치기 두 모드로. 보기: 링크가 눌린다. 빈 곳을 누르면 고치기(적힌 그대로). */
+function linkView(ta) {
+  if (!ta || ta._lv) return;
+  const view = document.createElement("div");
+  view.className = "rview"; view.tabIndex = 0;
+  view.setAttribute("role", "button"); view.setAttribute("aria-label", "눌러서 고치기");
+  ta.before(view);
+  const hint = document.createElement("p");
+  hint.className = "hint lvhint";
+  hint.textContent = "주소를 붙여 넣으면 링크가 돼요 · 글자를 고르고 주소를 붙여 넣으면 그 글자에 링크";
+  ta.after(hint);
+  const show = (editing) => {
+    ta.style.display = editing ? "" : "none";
+    hint.style.display = editing ? "" : "none";
+    view.style.display = editing ? "none" : "";
+    if (!editing) view.innerHTML = ta.value.trim() ? linkifyHTML(ta.value) : `<span class="ph-text">${esc(ta.placeholder || "")}</span>`;
+  };
+  const edit = () => {
+    show(true);
+    ta.dispatchEvent(new Event("lv-show"));
+    ta.focus();
+    const n = ta.value.length; try { ta.setSelectionRange(n, n); } catch (e) {}
+    ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px";
+  };
+  view.addEventListener("click", (e) => { if (e.target.closest("a")) return; if (getSelection().toString()) return; edit(); });
+  view.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target === view) { e.preventDefault(); edit(); } });
+  ta.addEventListener("blur", () => setTimeout(() => { if (document.activeElement !== ta) show(false); }, 120));
+  ta.addEventListener("input", () => { if (ta.style.display === "none") show(false); });
+  ta.addEventListener("paste", (e) => {
+    const t = (e.clipboardData && e.clipboardData.getData("text/plain") || "").trim();
+    const a = ta.selectionStart, b = ta.selectionEnd;
+    if (!/^https?:\/\/\S+$/.test(t) || a === b) return;
+    const sel = ta.value.slice(a, b);
+    if (/^https?:\/\//.test(sel) || sel.includes("\n")) return;
+    e.preventDefault();
+    const ins = `[${sel.replace(/[\[\]]/g, "")}](${t})`;
+    ta.setRangeText(ins, a, b, "end");
+    ta.dispatchEvent(new Event("input", { bubbles: true }));
+  });
+  ta._lv = { show, edit };
+  show(document.activeElement === ta);
+}
+
 /* 감상 칸은 쓰는 만큼 늘어난다 */
 function autoGrow(ta) {
   const fit = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; };
@@ -1817,6 +1899,7 @@ function bindEpisodes(x) {
     save(); repaint();
   }));
   autoGrow($('[data-ef="review"]', row));
+  linkView($('[data-ef="review"]', row));
   bindRangePair($("#epRng"), $("#epNum"), () => e.rating, (v) => { e.rating = v; save(); repaint(); refreshEpAvg(x); }, $("#epNoRate"));
   bindDateField("epDate", () => e.date, (v) => { e.date = v; save(); });
   $("#epFold").onclick = () => { ui.openEp = null; renderSheet(); };
@@ -2012,6 +2095,7 @@ function renderSheet() {
     bindScore(bigv, () => x.rating, (v) => apply(v, "big"));
     }
     $("#rev").addEventListener("input", (e) => { x.review = e.target.value; save(); });
+    linkView($("#rev"));
     bindDateField("startIn", () => x.started, (v) => { x.started = v; save(); });
     if ($("#dateIn")) {
       bindDateField("dateIn", () => x.date, (v) => { x.date = v; save(); });
@@ -2028,7 +2112,7 @@ function renderSheet() {
     artist:x.kind === "concert" ? x.creator : "", relatedLabel:"관련 음악 기록",
     mark:() => mark("문서 연결"), save:() => save(),
   });
-  if ($("#memo")) $("#memo").addEventListener("input", (e) => { x.memo = e.target.value; save(); });
+  if ($("#memo")) { $("#memo").addEventListener("input", (e) => { x.memo = e.target.value; save(); }); linkView($("#memo")); }
   if ($("#epSec")) bindEpisodes(x);
   bindWhereEditor($("#whereSec"), () => x.where, (list) => { x.where = list; save(); renderSheet(); });
   $("#editMeta").onclick = () => openForm({ editing: x });
