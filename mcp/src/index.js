@@ -60,7 +60,7 @@ function prepare(raw) {
 }
 
 const artistKey = name => String(name || "").toLowerCase().normalize("NFKC")
-  .replace(/^the\s+/, "").replace(/[·・,'’”“`.\-_&()\[\]]/g, " ").replace(/\s+/g, " ").trim();
+  .replace(/^the\s+/, "").replace(/[·・,'"’”“`.\-_&:!?()\[\]]/g, " ").replace(/\s+/g, " ").trim();
 
 const isNum = (v) => typeof v === "number" && !isNaN(v);
 const epSort = (a, b) => (a.season ?? 999) - (b.season ?? 999) || (a.no ?? 9999) - (b.no ?? 9999);
@@ -280,11 +280,16 @@ async function callTool(name, args, env) {
 
 /* ---------- MCP (Streamable HTTP, JSON 응답) ---------- */
 async function handleRpc(msg, env) {
-  const { id, method, params } = msg || {};
-  const isNote = id === undefined || id === null;
+  const isObj = msg && typeof msg === "object" && !Array.isArray(msg);
+  const hasId = isObj && Object.prototype.hasOwnProperty.call(msg, "id");
+  const id = hasId ? msg.id : null;
+  if (!isObj || msg.jsonrpc !== "2.0" || typeof msg.method !== "string") {
+    return { jsonrpc: "2.0", id: (typeof id === "string" || typeof id === "number") ? id : null, error: { code: -32600, message: "Invalid Request" } };
+  }
+  const { method, params } = msg;
+  const isNote = !hasId;
   const ok = (result) => isNote ? null : { jsonrpc: "2.0", id, result };
   const fail = (code, message) => isNote ? null : { jsonrpc: "2.0", id, error: { code, message } };
-  if (!msg || msg.jsonrpc !== "2.0" || typeof method !== "string") return fail(-32600, "Invalid Request");
   switch (method) {
     case "initialize": {
       const want = params && params.protocolVersion;
@@ -320,8 +325,10 @@ const json = (body, status = 200, extra) => new Response(JSON.stringify(body), {
 
 function authorized(request, env) {
   const key = env.MCP_KEY || "";
-  const got = (request.headers.get("Authorization") || "").replace(/^Bearer\s+/i, "");
-  if (!key || got.length !== key.length) return false;
+  const m = /^Bearer\s+(.+)$/i.exec(request.headers.get("Authorization") || "");
+  if (!key || !m) return false;
+  const got = m[1];
+  if (got.length !== key.length) return false;
   let diff = 0;
   for (let i = 0; i < key.length; i++) diff |= key.charCodeAt(i) ^ got.charCodeAt(i);
   return diff === 0;
@@ -342,6 +349,7 @@ export default {
       let body;
       try { body = await request.json(); } catch (e) { return json({ jsonrpc: "2.0", id: null, error: { code: -32700, message: "Parse error" } }, 400); }
       if (Array.isArray(body)) {
+        if (!body.length) return json({ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid Request" } });
         const out = (await Promise.all(body.map(m => handleRpc(m, env)))).filter(Boolean);
         return out.length ? json(out) : new Response(null, { status: 202 });
       }
@@ -364,9 +372,9 @@ export default {
         const status = STATUSES.includes(url.searchParams.get("status")) ? url.searchParams.get("status") : undefined;
         const offset = intArg(url.searchParams.get("offset"), 0, 0, 1e9);
         const limit = intArg(url.searchParams.get("limit"), 50, 1, 200);
-        const artist = url.searchParams.get("artist");
+        const artist = artistKey(url.searchParams.get("artist"));
         const candidates = filterItems(data, { kind, status, q: url.searchParams.get("q") });
-        const all = sortItems(data, artist ? candidates.filter(item => artistKey(item.creator) === artistKey(artist)) : candidates, "date");
+        const all = sortItems(data, artist ? candidates.filter(item => artistKey(item.creator) === artist) : candidates, "date");
         return json({ total: all.length, offset, limit, items: all.slice(offset, offset + limit).map(x => view(data, x, false, url.searchParams.get("card") === "1")) });
       }
       if (path === "/api/summary") {
