@@ -211,3 +211,62 @@ test("카드 조회는 삭제된 항목을 구분하고 원문 연결·에피소
   assert.equal(del.status, 404);
   assert.equal((await del.json()).code, "item_not_found");
 });
+
+test("인증은 Bearer 스킴 접두사가 필수다", async () => {
+  const raw = await req("/api/items", { headers: { Authorization: env.MCP_KEY } });
+  assert.equal(raw.status, 401);
+  const basic = await req("/api/items", { headers: { Authorization: "Basic " + env.MCP_KEY } });
+  assert.equal(basic.status, 401);
+  const lower = await req("/api/items", { headers: { Authorization: "bearer " + env.MCP_KEY } });
+  assert.equal(lower.status, 200);
+});
+
+test("JSON-RPC: id 없는 잘못된 요청·빈 배치 -32600, id:null 정상 응답", async () => {
+  const post = (body) => req("/mcp", {
+    method: "POST",
+    headers: { ...AUTH, "Content-Type": "application/json" },
+    body: JSON.stringify(body)
+  });
+
+  // id 없는 잘못된 요청은 알림으로 무시하지 않고 -32600을 반환
+  const badNoId = await post({ foo: "bar" });
+  assert.equal(badNoId.status, 200);
+  assert.deepEqual(await badNoId.json(), { jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid Request" } });
+
+  // jsonrpc 버전 불일치 + id 있음
+  const badVer = await post({ jsonrpc: "1.0", id: 7, method: "ping" });
+  assert.deepEqual(await badVer.json(), { jsonrpc: "2.0", id: 7, error: { code: -32600, message: "Invalid Request" } });
+
+  // id: null은 알림이 아니라 유효한 요청으로 응답
+  const nullId = await post({ jsonrpc: "2.0", id: null, method: "ping" });
+  assert.equal(nullId.status, 200);
+  assert.deepEqual(await nullId.json(), { jsonrpc: "2.0", id: null, result: {} });
+
+  // 빈 배치 []는 -32600
+  const emptyBatch = await post([]);
+  assert.equal(emptyBatch.status, 200);
+  assert.deepEqual(await emptyBatch.json(), { jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid Request" } });
+
+  // 배치에 원시값·잘못된 요청이 섞여도 -32600 반환
+  const badBatch = await post([1, { jsonrpc: "2.0", method: "notifications/initialized" }]);
+  assert.equal(badBatch.status, 200);
+  assert.deepEqual(await badBatch.json(), [{ jsonrpc: "2.0", id: null, error: { code: -32600, message: "Invalid Request" } }]);
+});
+
+test("artist 필터는 공백·구두점만 있으면 무시하고 akey와 같은 구두점 규칙을 쓴다", async () => {
+  const data = structuredClone(DATA);
+  data.items.push(
+    { id: "c_punct", kind: "concert", status: "done", title: "Live", creator: 'The "Hello: World!?"', date: "2026-01-01", added: 1761000000000 }
+  );
+  globalThis.fetch = async () => new Response(JSON.stringify(data));
+
+  // 공백·구두점만 있는 artist 파라미터는 필터를 걸지 않음
+  const blank = await (await req("/api/items?artist=%20%20%20", { headers: AUTH })).json();
+  assert.equal(blank.total, data.items.length);
+  const punctOnly = await (await req("/api/items?artist=!!!", { headers: AUTH })).json();
+  assert.equal(punctOnly.total, data.items.length);
+
+  // " : ! ? 구두점 정규화 일치
+  const matched = await (await req("/api/items?artist=" + encodeURIComponent("hello world"), { headers: AUTH })).json();
+  assert.deepEqual(matched.items.map(x => x.id), ["c_punct"]);
+});
