@@ -172,6 +172,39 @@ select.sel{background:var(--field);border:none;border-radius:10px;padding:6px 10
 .gi.sel .ck{opacity:1}
 .gi.sel{font-weight:640}
 @media (max-width:860px){.gi{padding:10px 12px;font-size:16px}}
+/* ============ 브라우저 기본 모양 덮기 ============ */
+input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:20px;height:20px;margin:1px 0 0;border-radius:7px;cursor:pointer;
+  background:var(--field) center/14px no-repeat;box-shadow:inset 0 0 0 1.5px var(--sep-2);transition:background-color .15s,box-shadow .15s}
+input[type=checkbox]:checked{background-color:var(--accent);box-shadow:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+[data-theme="dark"] input[type=checkbox]:checked{
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
+input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input[type=search]{-webkit-appearance:none;appearance:none}
+input[type=search]::-webkit-search-cancel-button,input[type=search]::-webkit-search-decoration{-webkit-appearance:none;display:none}
+summary{list-style:none;display:flex;align-items:center;gap:7px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"";width:6px;height:6px;margin:0 3px;flex:none;border:solid currentColor;border-width:0 1.8px 1.8px 0;transform:rotate(-45deg);transition:transform .18s}
+details[open] > summary::before{transform:rotate(45deg)}
+@media (hover:hover) and (pointer:fine){
+  ::-webkit-scrollbar{width:12px;height:12px}
+  ::-webkit-scrollbar-track,::-webkit-scrollbar-corner{background:transparent}
+  ::-webkit-scrollbar-button{display:none}
+  ::-webkit-scrollbar-thumb{background:var(--sep-2);background-clip:padding-box;border:3px solid transparent;border-radius:99px}
+  ::-webkit-scrollbar-thumb:hover{background-color:var(--text-3)}
+  @supports not selector(::-webkit-scrollbar){*{scrollbar-color:var(--sep-2) transparent}}
+}
+/* 확인 창 (confirm 대신) */
+.ask{width:min(380px,calc(100% - 40px));padding:22px 20px 18px;border:none;border-radius:22px;background:var(--elev);color:var(--text);box-shadow:var(--sh-3)}
+.ask[open]{animation:askpop .2s cubic-bezier(.2,.9,.3,1.15)}
+.ask::backdrop{background:rgba(20,15,5,.42)}
+@keyframes askpop{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:none}}
+.ask h2{margin:0;font-size:17px;font-weight:720;letter-spacing:-.03em;line-height:1.35;overflow-wrap:anywhere}
+.ask p{margin:8px 0 0;font-size:14px;line-height:1.6;color:var(--text-2);white-space:pre-line;overflow-wrap:anywhere}
+.ask-acts{display:flex;gap:8px;margin-top:20px}
+.ask-acts.stack{flex-direction:column}
+.ask-acts .btn{flex:1;min-height:44px;border-radius:13px;font-size:15px;outline-offset:2px}
+.ask-acts .btn.danger{background:#c4271b;color:#fff}
 .empty{text-align:center;padding:11vh 20px;color:var(--text-2)}
 .empty h2{font-size:22px;font-weight:740;letter-spacing:-.035em;margin:0 0 8px;color:var(--text)}
 .eico{width:76px;height:76px;display:block;margin:0 auto 16px}
@@ -483,14 +516,26 @@ body.modal .tabbar{opacity:0;pointer-events:none;transition:opacity .2s}
 .hub-related-row{color:var(--accent);text-decoration:none;flex-wrap:wrap}
 .hub-related-row small{margin-inline-start:auto}
 .hub-controls{margin-block:8px 12px}
-.hub-controls input,.hub-controls select{border:1px solid var(--sep,var(--line));border-radius:10px;color:inherit;background:var(--sunken);font:inherit;font-size:16px;padding:8px;min-height:44px}
-.hub-controls input{min-width:0;width:0;flex:1;user-select:text}
-.hub-controls select{max-width:48%}
-.hub-controls button{flex:none;min-height:44px}
+.hub-controls{flex-wrap:wrap}
+.hub-controls .searchbox{flex:1 1 220px;min-height:44px;border-radius:13px;padding:0 6px 0 12px}
+.hub-controls .searchbox input{min-width:0;font-size:16px;min-height:44px;user-select:text;-webkit-user-select:text}
+.hub-controls .searchbox:focus-within,.hub-url:focus{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--accent) 60%,transparent)}
+.hub-controls .searchbox svg{width:17px;height:17px}
+.hub-clear{display:grid;place-items:center;width:32px;height:32px;flex:none;border-radius:50%}
+.hub-clear[hidden]{display:none}
+.hub-clear:hover{background:var(--chip-h)}
+.hub-clear svg{width:14px!important;height:14px!important}
+.hub-url{flex:1 1 220px;min-width:0;min-height:44px;border:none;border-radius:12px;padding:8px 12px;background:var(--field);color:inherit;font-size:16px;outline:none;user-select:text;-webkit-user-select:text}
+.hub-controls > .btn,.hub-controls .seg button{flex:none;min-height:38px}
+.hub-controls > .btn{min-height:44px;margin-inline-start:auto}
+.hub-controls > .btn:disabled{opacity:.42;cursor:default}
+.hub-error{flex-basis:100%;margin:0;font-size:13px;color:#c4271b}
+[data-theme="dark"] .hub-error{color:#ff6b5e}
+.hub-empty{margin:26px 0 12px;text-align:center;font-size:14px;color:var(--text-2)}
 .hub-result{display:block;width:100%;min-height:44px;color:inherit;font:inherit;text-align:left;background:none;border:0;border-bottom:1px solid var(--sep,var(--line));padding:8px 2px}
+@media (hover:hover){.hub-result:hover{background:var(--chip)}}
 .hub-parts{max-height:40dvh;overflow:auto;margin-block:10px;overscroll-behavior:contain}
 .hub-parts label{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:8px 2px;border-bottom:1px solid var(--sep,var(--line))}
-.hub-parts label input{margin-top:4px;accent-color:var(--accent);flex:none}
 .hub-parts label span{white-space:pre-line;overflow-wrap:anywhere;user-select:text}
 
 </style>
@@ -673,6 +718,42 @@ function akey(name) {
   return String(name || "").toLowerCase().normalize("NFKC")
     .replace(/^the\s+/, "").replace(/[·・,'"’”“`.\-_&:!?()\[\]]/g, " ").replace(/\s+/g, " ").trim();
 }
+/* 브라우저 confirm 대신 쓰는 확인 창. 고른 버튼의 value를, 그냥 닫으면 null을 돌려준다.
+   must: 반드시 하나를 골라야 하는 창(동기화 충돌). Esc나 바깥 누르기로 닫히지 않는다. */
+let askLast = Promise.resolve();
+function ask(opt) {
+  const next = askLast.then(() => showAsk(opt));
+  askLast = next.catch(() => {});
+  return next;
+}
+function showAsk({ title, body, actions, stack, must }) {
+  return new Promise(resolve => {
+    const box = document.createElement("dialog");
+    box.className = "ask";
+    box.setAttribute("aria-labelledby", "askTitle");
+    box.innerHTML = `<h2 id="askTitle">${esc(title)}</h2>${body ? `<p>${esc(body)}</p>` : ""}
+      <div class="ask-acts${stack ? " stack" : ""}">${actions.map((a, i) => `<button type="button" class="btn ${a.style || ""}" data-i="${i}">${esc(a.label)}</button>`).join("")}</div>`;
+    let done = false;
+    const finish = (v) => { if (done) return; done = true; box.close(); box.remove(); resolve(v); };
+    $$("button", box).forEach(b => b.onclick = () => finish(actions[+b.dataset.i].value));
+    box.addEventListener("click", (e) => {
+      if (must || e.target !== box) return;
+      const r = box.getBoundingClientRect();
+      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) finish(null);
+    });
+    // 뒤에 있는 화면의 단축키(Esc로 시트 닫기, Ctrl+Z 등)로 넘어가지 않게 막는다
+    box.addEventListener("keydown", (e) => {
+      e.stopPropagation();
+      if (e.key === "Escape") { e.preventDefault(); if (!must) finish(null); }
+    });
+    box.addEventListener("cancel", (e) => { e.preventDefault(); if (!must) finish(null); });
+    box.addEventListener("close", () => { if (!done) { if (must) box.showModal(); else finish(null); } });
+    document.body.appendChild(box);
+    box.showModal();
+  });
+}
+const askOk = (title, body, label, danger) => ask({ title, body, actions: [
+  { label: "취소", value: null }, { label, value: true, style: danger ? "danger" : "primary" }] });
 function toast(msg) {
   el.toast.textContent = msg;
   el.toast.classList.add("show");
@@ -870,16 +951,15 @@ async function push(force) {
         const w = known ? null : shrinkWarn(res.data);
         const remoteNewer = !known && (res.data.updatedAt || 0) > (db.updatedAt || 0);
         if (w || remoteNewer) {
-          syncing = false;
           const when = whenText(res.data.updatedAt);
-          const msg = w
-            ? `잠깐 — 저장소에는 ${w.rN}개가 있는데, 이 기기에는 ${w.lN}개뿐입니다.\n` +
-              `그대로 올리면 저장소 기록이 줄어듭니다 (마지막 저장 ${when}).\n\n` +
-              `확인 = 저장소 내용을 받아옵니다 (권장)\n취소 = 이 기기 내용으로 저장소를 덮어씁니다`
-            : `다른 기기에서 더 최근에 수정했습니다 (${when}).\n\n` +
-              `확인 = 저장소 내용을 받아옵니다 (권장)\n취소 = 이 기기 내용으로 덮어씁니다`;
           await maybeSnapshot(true);
-          if (confirm(msg)) { adopt(res); return; }
+          // 고르는 동안 다른 동기화가 끼어들지 않게 syncing은 켜 둔다
+          const take = await askSide(w
+            ? { title: `저장소에는 ${w.rN}개, 이 기기에는 ${w.lN}개가 있습니다`,
+                body: `이 기기 내용을 올리면 저장소 기록이 줄어듭니다.\n저장소 마지막 저장: ${when}` }
+            : { title: "다른 기기에서 더 최근에 수정했습니다", body: `저장소 마지막 저장: ${when}` });
+          syncing = false;
+          if (take) { adopt(res); return; }
           return push(true);
         }
       }
@@ -896,8 +976,8 @@ async function push(force) {
     saveGH();
   } catch (e) {
     if (e.conflict && !force) {
-      syncing = false;
       const ok = await resolveConflict();
+      syncing = false;
       if (ok === "push") return push(true);
       return;
     }
@@ -951,10 +1031,9 @@ async function pull(quiet) {
       if (!empty) await maybeSnapshot(true);
       /* 이 기기에 아직 못 올린 변경이 있는데 저쪽이 더 새로우면, 조용히 버리지 않고 묻는다. */
       if (!empty && gh.pending) {
+        const take = await askSide({ title: "다른 기기에서 더 최근에 수정했습니다",
+          body: `이 기기에는 아직 올리지 못한 변경이 있습니다. 이 기기 내용은 복구 지점에 남겨 둡니다.\n저장소 마지막 저장: ${whenText(rAt)}` });
         syncing = false;
-        const take = confirm(
-          `이 기기에 아직 올리지 못한 변경이 있는데, 다른 기기에서 더 최근에 수정했습니다 (${whenText(rAt)}).\n\n` +
-          `확인 = 저장소 내용을 받아옵니다 (이 기기 내용은 복구 지점에 남겨 둡니다)\n취소 = 이 기기 내용으로 덮어씁니다`);
         if (take) adopt(res); else { gh.sha = res.sha; push(true); }
         return;
       }
@@ -988,18 +1067,19 @@ async function pull(quiet) {
     if (!quiet) toast(e.message);
   }
 }
+/* 저장소와 이 기기가 다를 때 어느 쪽을 남길지 묻는다. true면 저장소 내용을 받는다. */
+const askSide = ({ title, body }) => ask({ title, body, must: true, stack: true, actions: [
+  { label: "저장소 내용 받기", value: true, style: "primary" },
+  { label: "이 기기 내용으로 덮어쓰기", value: false }] });
 async function resolveConflict() {
   let res;
   try { res = await ghFetch(); } catch (e) { toast("충돌을 확인하지 못했습니다"); return null; }
   if (res.missing) { gh.sha = null; return "push"; }
   gh.sha = res.sha;
-  const keepMine = confirm(
-    `다른 기기에서 먼저 수정했습니다 (${whenText(res.data.updatedAt)}).\n\n` +
-    `확인 = 지금 이 기기의 내용을 올리고 저쪽 변경을 덮어씁니다\n` +
-    `취소 = 저쪽 내용을 받아오고 이 기기의 최근 변경을 버립니다\n\n` +
-    `어느 쪽이든 되돌리기 전에 복구 지점을 만들어 둡니다.`);
+  const take = await askSide({ title: "다른 기기에서 먼저 수정했습니다",
+    body: `고르지 않은 쪽의 최근 변경은 사라집니다. 이 기기 내용은 복구 지점에 남겨 둡니다.\n저장소 마지막 저장: ${whenText(res.data.updatedAt)}` });
   await maybeSnapshot(true);
-  if (keepMine) return "push";
+  if (!take) return "push";
   adopt(res);
   return null;
 }
@@ -1942,8 +2022,8 @@ function bindEpisodes(x) {
   bindRangePair($("#epRng"), $("#epNum"), () => e.rating, (v) => { e.rating = v; save(); repaint(); refreshEpAvg(x); }, $("#epNoRate"));
   bindDateField("epDate", () => e.date, (v) => { e.date = v; save(); });
   $("#epFold").onclick = () => { ui.openEp = null; renderSheet(); };
-  $("#epDel").onclick = () => {
-    if (e.review.trim() && !confirm(`"${e.title || epLabel(e)}" 에피소드를 지울까요? 적어 둔 감상도 같이 지워집니다.\n(Ctrl+Z로 되돌릴 수 있습니다)`)) return;
+  $("#epDel").onclick = async () => {
+    if (e.review.trim() && !await askOk(`"${e.title || epLabel(e)}" 에피소드를 삭제할까요?`, "적어 둔 감상도 같이 삭제됩니다. Ctrl+Z(맥은 ⌘Z)로 되돌릴 수 있습니다.", "삭제", true)) return;
     mark("에피소드 삭제");
     db.episodes = db.episodes.filter(y => y.id !== e.id);
     ui.openEp = null;
@@ -2155,8 +2235,8 @@ function renderSheet() {
   if ($("#epSec")) bindEpisodes(x);
   bindWhereEditor($("#whereSec"), () => x.where, (list) => { x.where = list; save(); renderSheet(); });
   $("#editMeta").onclick = () => openForm({ editing: x });
-  $("#delItem").onclick = () => {
-    if (!confirm(`"${x.title}"을(를) 삭제할까요?\n\n삭제한 뒤에도 Ctrl+Z(맥은 ⌘Z)로 되돌릴 수 있습니다.`)) return;
+  $("#delItem").onclick = async () => {
+    if (!await askOk(`"${x.title}"을(를) 삭제할까요?`, "삭제한 뒤에도 Ctrl+Z(맥은 ⌘Z)로 되돌릴 수 있습니다.", "삭제", true)) return;
     mark("삭제");
     db.items = db.items.filter(y => y.id !== x.id);
     db.episodes = db.episodes.filter(e => e.itemId !== x.id);
@@ -2586,7 +2666,11 @@ async function ingest(incoming, name) {
   try { inc = normalize(incoming); }
   finally { tooNew = wasTooNew; } // 가져오는 파일 때문에 이 기기 동기화가 막히지 않게
   let merge = true;
-  if (db.items.length) merge = confirm(`지금 ${db.items.length}개가 있습니다.\n\n확인 = 기존 기록에 합치기\n취소 = 파일 내용으로 전부 교체`);
+  if (db.items.length) merge = await ask({ title: "파일을 어떻게 가져올까요?", body: `지금 기록이 ${db.items.length}개 있습니다.`, stack: true, actions: [
+    { label: "기존 기록에 합치기", value: true, style: "primary" },
+    { label: "파일 내용으로 전부 교체", value: false },
+    { label: "취소", value: null, style: "ghost" }] });
+  if (merge === null) return;
   await maybeSnapshot(true);
   mark("파일 가져오기");
   if (!merge) {
@@ -2662,7 +2746,7 @@ async function openSnapshots() {
       <button class="btn" id="snapNow">지금 상태를 복구 지점으로 저장</button>
     </div>`;
   $$("#dlgBody [data-slot]").forEach(b => b.onclick = async () => {
-    if (!confirm("이 시점의 기록으로 되돌릴까요? 현재 내용은 덮어씁니다.\n(되돌린 뒤에도 Ctrl+Z로 취소할 수 있습니다)")) return;
+    if (!await askOk("이 시점의 기록으로 되돌릴까요?", "현재 내용은 덮어씁니다. 되돌린 뒤에도 Ctrl+Z로 취소할 수 있습니다.", "되돌리기")) return;
     try {
       const snap = JSON.parse(LS.get(SNAP_KEYS[+b.dataset.slot]));
       mark("복구 지점 되돌리기");
@@ -2686,9 +2770,8 @@ async function forcePull() {
     const res = await ghFetch();
     if (res.missing) { syncing = false; setSave(statusText()); return toast("저장소에 파일이 없습니다"); }
     const rN = (res.data.items || []).length;
-    if (!confirm(`저장소에는 ${rN}개가 있습니다.\n` +
-      `이 기기의 현재 내용(${db.items.length}개)을 버리고 저장소 것으로 맞출까요?\n\n` +
-      `되돌리기 전에 복구 지점을 만들어 둡니다.`)) { syncing = false; setSave(statusText()); return; }
+    if (!await askOk("저장소 내용으로 맞출까요?",
+      `이 기기의 ${db.items.length}개를 저장소의 ${rN}개로 바꿉니다. 지금 내용은 복구 지점에 남겨 둡니다.`, "다시 받기")) { syncing = false; setSave(statusText()); return; }
     await maybeSnapshot(true);
     adopt(res);
   } catch (e) {
@@ -2732,7 +2815,7 @@ async function openHistory() {
     try { res = await ghFetch(b.dataset.sha); } catch (e) { b.textContent = "되돌리기"; return toast(e.message); }
     if (res.missing) { b.textContent = "되돌리기"; return toast("그 시점의 파일을 찾지 못했습니다"); }
     const n = (res.data.items || []).length;
-    if (!confirm(`이 시점의 기록(${n}개)으로 되돌릴까요?\n지금 내용(${db.items.length}개)은 복구 지점에 남겨 둡니다.`)) { b.textContent = "되돌리기"; return; }
+    if (!await askOk(`이 시점의 기록(${n}개)으로 되돌릴까요?`, `지금 내용(${db.items.length}개)은 복구 지점에 남겨 둡니다.`, "되돌리기")) { b.textContent = "되돌리기"; return; }
     await maybeSnapshot(true);
     mark("저장소 이력에서 되돌리기");
     db = normalize(Object.assign({}, res.data, { settings: db.settings }));
@@ -2885,8 +2968,8 @@ function openGHConfig() {
     setSave(statusText());
     closeDlg();
   };
-  if ($("#ghOff")) $("#ghOff").onclick = () => {
-    if (!confirm("연결을 끊을까요? 기록은 이 브라우저에 그대로 남고, 저장소 파일도 그대로 있습니다.")) return;
+  if ($("#ghOff")) $("#ghOff").onclick = async () => {
+    if (!await askOk("GitHub 연결을 끊을까요?", "기록은 이 브라우저에 그대로 남고, 저장소 파일도 그대로 있습니다.", "연결 끊기", true)) return;
     gh = Object.assign({}, GH_DEFAULT);
     saveGH(); setSave(statusText()); closeDlg(); toast("연결을 끊었습니다");
   };
@@ -3103,7 +3186,7 @@ const HubLinks = (() => {
   const icons = {
     plus:'M12 5v14M5 12h14', import:'M12 3v12m-4-4 4 4 4-4M5 16v5h14v-5',
     link:'M10 13a4 4 0 0 0 6 1l4-4a4 4 0 0 0-6-6l-2 2m2 5a4 4 0 0 0-6-1l-4 4a4 4 0 0 0 6 6l2-2',
-    close:'m6 6 12 12M18 6 6 18', gear:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2',
+    close:'m6 6 12 12M18 6 6 18', search:'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zm5 12 4.5 4.5', gear:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3m0 14v3M2 12h3m14 0h3M5 5l2 2m10 10 2 2M5 19l2-2M17 7l2-2',
     open:'M13 5h6v6m0-6-9 9m9 0v5H5V5h5', trash:'M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7',
   };
   const icon = key => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="' + icons[key] + '"/></svg>';
@@ -3186,20 +3269,38 @@ const HubLinks = (() => {
   }
   async function settings() {
     const { box } = beginDialog('허브 연결 설정');
-    box.innerHTML = '<form class="hub-controls"><input type="url" aria-label="허브 주소" placeholder="허브 주소" spellcheck="false"><button class="btn accent" type="submit">저장</button></form>';
-    const input = box.querySelector('input');
+    box.innerHTML = '<form class="hub-controls" novalidate><input class="hub-url" type="url" aria-label="허브 주소" placeholder="허브 주소" spellcheck="false"><button class="btn accent" type="submit">저장</button><p class="hub-error" role="alert" hidden></p></form>';
+    const input = box.querySelector('input'), error = box.querySelector('.hub-error');
     input.value = origin();
-    input.oninput = () => input.setCustomValidity('');
+    input.oninput = () => { error.hidden = true; };
     box.querySelector('form').onsubmit = event => {
       event.preventDefault();
       const value = input.value.trim() ? privateOrigin(input.value.trim()) : defaultOrigin;
-      if (!value) { input.setCustomValidity('Tailscale HTTPS 주소를 입력해 주세요.'); input.reportValidity(); return; }
+      if (!value) { error.textContent = 'Tailscale HTTPS 주소를 입력해 주세요.'; error.hidden = false; input.focus(); return; }
       LS.set(setting, value);
       parentOrigin = null;
       closeDlg();
       if (active) refresh(active);
     };
     input.focus();
+  }
+  // 고를 것이 두세 개뿐인 칸은 펼침 목록 대신 한 번에 보이는 세그먼트로 둔다
+  function segment(label, options, onchange) {
+    const seg = node('<div class="seg" role="group" aria-label="' + esc(label) + '">' + options.map(([value, text]) =>
+      '<button type="button" data-v="' + value + '">' + esc(text) + '</button>').join('') + '</div>');
+    const pick = value => {
+      seg.value = value;
+      for (const item of seg.children) {
+        item.classList.toggle('on', item.dataset.v === value);
+        item.setAttribute('aria-pressed', String(item.dataset.v === value));
+      }
+    };
+    for (const item of seg.children) item.onclick = () => {
+      if (item.dataset.v === seg.value) return;
+      pick(item.dataset.v); onchange?.();
+    };
+    pick(options[0][0]);
+    return seg;
   }
   function titleRow(doc, preview = true, folder = preview) {
     return '<span class="hub-copy"><strong>' + esc(doc.title) + '</strong>'
@@ -3311,14 +3412,17 @@ const HubLinks = (() => {
   }
   async function search(context, importing) {
     const {box, signal} = beginDialog(importing ? '문서에서 가져오기' : '문서 추가');
-    box.innerHTML = '<div class="hub-controls"><input type="search" aria-label="문서 검색" placeholder="문서 검색"><select aria-label="문서 종류"><option value="all">전체 문서</option><option value="diary">일기</option><option value="doc">일반 문서</option></select></div><div class="hub-results"></div>';
-    const input = box.querySelector('input'), kind = box.querySelector('select'), list = box.querySelector('.hub-results');
+    box.innerHTML = '<div class="hub-controls"><label class="searchbox">' + icon('search') + '<input type="search" aria-label="문서 검색" placeholder="문서 검색"><button type="button" class="hub-clear" aria-label="검색어 지우기" hidden>' + icon('close') + '</button></label></div><div class="hub-results"></div>';
+    const input = box.querySelector('input'), clear = box.querySelector('.hub-clear'), list = box.querySelector('.hub-results');
+    const kind = segment('문서 종류', [['all', '전체'], ['diary', '일기'], ['doc', '일반 문서']], () => { clearTimeout(pending); run(); });
+    box.querySelector('.hub-controls').append(kind);
     let sequence = 0, pending;
     const run = async () => {
       const order = ++sequence;
       const result = await request('vault-search', {q:input.value, kind:kind.value}, signal);
       if (signal.aborted || order !== sequence || !isAlive(context)) return;
       list.replaceChildren();
+      if (!result?.items?.length) list.append(node('<p class="hub-empty">' + (result ? '검색 결과가 없습니다' : '허브에 연결하지 못했습니다') + '</p>'));
       for (const doc of result?.items ?? []) {
         const row = node('<button type="button" class="hub-result">' + titleRow(doc) + '</button>');
         row.onclick = () => {
@@ -3331,8 +3435,8 @@ const HubLinks = (() => {
         list.append(row);
       }
     };
-    input.oninput = () => { sequence++; clearTimeout(pending); pending = setTimeout(run, 180); };
-    kind.onchange = () => { clearTimeout(pending); run(); };
+    input.oninput = () => { clear.hidden = !input.value; sequence++; clearTimeout(pending); pending = setTimeout(run, 180); };
+    clear.onclick = () => { input.value = ''; clear.hidden = true; clearTimeout(pending); input.focus(); run(); };
     signal.addEventListener('abort', () => clearTimeout(pending), {once:true});
     input.focus();
     await run();
@@ -3345,8 +3449,10 @@ const HubLinks = (() => {
     box.removeAttribute('aria-busy');
     if (!found) return;
     box.append(node(titleRow(found, false, true)));
-    const form = node('<form><div class="hub-parts"></div><div class="hub-controls"><select aria-label="가져오기 방식"><option value="append">이어서 추가</option><option value="replace">바꾸기</option></select><button class="btn accent" disabled>가져오기</button></div></form>');
+    const form = node('<form><div class="hub-parts"></div><div class="hub-controls"><button class="btn accent" disabled>가져오기</button></div></form>');
     const parts = form.querySelector('.hub-parts'), submit = form.querySelector('button');
+    const way = segment('가져오기 방식', [['append', '이어서 추가'], ['replace', '바꾸기']]);
+    submit.before(way);
     const paragraphs = new Map();
     for (const paragraph of found.paragraphs || []) {
       const label = node('<label><input type="checkbox"><span></span></label>');
@@ -3362,7 +3468,7 @@ const HubLinks = (() => {
       const field = context.review();
       if (!field || !picked) return;
       context.mark();
-      const append = form.querySelector('select').value === 'append';
+      const append = way.value === 'append';
       field.value = append && field.value ? field.value.trimEnd() + '\n\n' + picked : picked;
       saveRef(context, {...found, requestedPath:doc.requestedPath}, true);
       field.dispatchEvent(new Event('input', {bubbles:true}));
