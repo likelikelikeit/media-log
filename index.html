@@ -690,6 +690,15 @@ html[data-theme="dark"] .ph.evph{background:linear-gradient(160deg,hsl(var(--h) 
 .epp-head .tin{height:40px}.epp-head .btn{height:40px;border-radius:11px}
 .ppsrc{margin:6px 6px 2px;font-size:11.5px}.ppsrc a{color:inherit}
 #posterBtn{height:44px}
+.pb{padding:14px 0;border-bottom:.5px solid var(--sep)}.pb:first-child{padding-top:0}
+.pb>b{display:block;font-size:14.5px;font-weight:680;line-height:1.35;overflow-wrap:anywhere}.pb>small{display:block;margin-top:3px;font-size:12.5px;color:var(--text-2);line-height:1.4}
+.pbl{display:flex;gap:10px;margin:8px -20px 0;padding:5px 20px;overflow-x:auto;align-items:flex-start;scrollbar-width:none}.pbl::-webkit-scrollbar{display:none}
+.pbl .hint{margin:0}
+.pbc{position:relative;flex:none;width:92px;text-align:left}.pbc img{display:block;width:92px;height:124px;object-fit:cover;border-radius:10px;background:var(--sunken)}
+.pbc span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:7px;font-size:11.5px;line-height:1.35;color:var(--text-2);overflow-wrap:anywhere}
+.pbc[aria-pressed=true] img{outline:3px solid var(--accent);outline-offset:1px}
+.pbk{position:absolute;right:6px;top:6px;display:none;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--solid);color:#fff;font:700 13px/1 system-ui}.pbc[aria-pressed=true] .pbk{display:grid}
+.pbf{position:sticky;bottom:-22px;display:flex;align-items:center;gap:12px;margin:10px -20px -22px;padding:12px 20px 16px;background:var(--elev);border-top:.5px solid var(--sep);border-radius:0 0 20px 20px}.pbf .hint{margin:0}
 /* 상세 */
 .hero .wash{opacity:.62}.hero .cover{width:150px;border-radius:16px}
 .sheet.k-concert .hero .cover{aspect-ratio:3/4;width:168px}
@@ -886,6 +895,7 @@ summary::before{margin-left:0}
         <div class="div"></div>
         <div class="lab">작품 검색</div>
         <button data-act="search">검색 키 설정…</button>
+        <button data-act="posters">공연 포스터 일괄 검색</button>
       </div>
     </div>
   </div>
@@ -1930,6 +1940,64 @@ function openPosterPick(host, x, pick) {
   $(".ppGo", host).onclick = run;
   inp.onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing && !e.metaKey && !e.ctrlKey) { e.preventDefault(); run(); } };
   if (x.date || x.creator || x.title.trim()) run(); else inp.focus();
+}
+
+/* 포스터 없는 공연을 한꺼번에 찾는다. 아티스트까지 맞는 후보만 미리 선택해 두고, 저장은 확인한 뒤에 한다. */
+async function posterCandidates(x) {
+  const good = (list, q) => list.filter(h => h.poster && kopisScore(h, x, q) > 0);
+  let list = good(await searchKopis(x));
+  if (!list.length && fullDate(x.date) && x.creator) list = good(await searchKopis(x, x.creator), x.creator);
+  list = list.slice(0, 8);
+  const [a, b] = list.map(h => kopisScore(h, x));
+  return { list, pick: a >= 4 && !(b >= a) ? 0 : -1 };
+}
+function openPosterBatch() {
+  if (!canKopis()) return openSearchConfig();
+  const rows = db.items.filter(x => x.kind === "concert" && !x.cover).sort((a, b) => String(b.date || "").localeCompare(String(a.date || ""))).map(x => ({ x, list: [], pick: -1, state: "wait" }));
+  if (!rows.length) return toast("모든 공연에 포스터가 있습니다");
+  if (form) { saveDraft(); form = null; }
+  el.dlg.className = "dlg show";
+  el.dlg.style.removeProperty("--accent");
+  el.dlgTitle.textContent = "공연 포스터 일괄 검색";
+  el.dlgBody.innerHTML = `<div class="pbs">${rows.map((r, i) => `<section class="pb" data-i="${i}"><b>${esc(r.x.title)}</b><small>${esc([r.x.date, r.x.creator, (r.x.where || []).join(", ")].filter(Boolean).join(" · "))}</small><div class="pbl"></div></section>`).join("")}</div>
+    <p class="hint">출처 : (재)예술경영지원센터 공연예술통합전산망, <a href="https://www.kopis.or.kr" target="_blank" rel="noopener noreferrer" style="color:inherit">www.kopis.or.kr</a></p>
+    <div class="pbf"><button type="button" class="btn primary" id="pbSave" disabled></button><span class="hint" id="pbCount" role="status"></span></div>`;
+  const root = $(".pbs", el.dlgBody), btn = $("#pbSave"), alive = () => root.isConnected && el.dlg.classList.contains("show");
+  const foot = () => {
+    const n = rows.filter(r => r.pick >= 0).length, left = rows.filter(r => r.state === "wait").length;
+    btn.textContent = n ? `포스터 ${n}개 추가` : "포스터 추가"; btn.disabled = !n;
+    $("#pbCount").textContent = left ? `찾는 중 ${rows.length - left}/${rows.length}` : "";
+  };
+  const paint = (i) => {
+    const r = rows[i], box = $(`.pb[data-i="${i}"] .pbl`, root);
+    if (r.state === "wait") { box.innerHTML = `<span class="spin"></span>`; return; }
+    if (r.state === "err") {
+      box.innerHTML = `<span class="hint">${esc(r.err)} <button type="button" class="linkbtn">다시 검색</button></span>`;
+      $("button", box).onclick = () => { r.state = "wait"; paint(i); foot(); find(i); };
+      return;
+    }
+    if (!r.list.length) { box.innerHTML = `<span class="hint">찾은 공연이 없습니다</span>`; return; }
+    box.innerHTML = r.list.map((h, k) => `<button type="button" class="pbc" data-k="${k}" aria-pressed="${k === r.pick}"><img src="${esc(h.poster)}" alt="" loading="lazy"><i class="pbk">✓</i><span>${esc(h.title)}</span></button>`).join("");
+    $$(".pbc", box).forEach(b => b.onclick = () => {
+      r.pick = r.pick === +b.dataset.k ? -1 : +b.dataset.k;
+      $$(".pbc", box).forEach(o => o.setAttribute("aria-pressed", +o.dataset.k === r.pick));
+      foot();
+    });
+  };
+  const find = async (i) => {
+    const r = rows[i];
+    try { Object.assign(r, await posterCandidates(r.x), { state: "ok" }); } catch (e) { r.state = "err"; r.err = e.message; }
+    if (alive()) { paint(i); foot(); }
+  };
+  btn.onclick = () => {
+    const todo = rows.filter(r => r.pick >= 0).map(r => [item(r.x.id), r.list[r.pick]]).filter(([x]) => x && !x.cover);
+    if (todo.length) { mark("포스터 추가"); todo.forEach(([x, h]) => fillFromKopis(x, h)); save(); render(); if (ui.sheet) renderSheet(); }
+    closeDlg(); toast(`포스터 ${todo.length}개를 추가했습니다`);
+  };
+  rows.forEach((_, i) => paint(i)); foot(); openDlg();
+  let next = 0;
+  const work = async () => { while (next < rows.length && alive()) await find(next++); };
+  for (let n = 0; n < 3; n++) work();
 }
 
 /* ==================== 테마 ==================== */
@@ -3895,6 +3963,7 @@ el.menu.addEventListener("click", (e) => {
   else if (act === "ghcfg") openGHConfig();
   else if (act === "hubcfg") HubLinks.settings();
   else if (act === "search") openSearchConfig(false);
+  else if (act === "posters") openPosterBatch();
 });
 el.file.addEventListener("change", (e) => { const f = e.target.files[0]; if (f) readFile(f); e.target.value = ""; });
 
