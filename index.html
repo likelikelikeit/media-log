@@ -35,7 +35,7 @@
   --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"SF Pro Text","Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
   color-scheme:light;
 }
-[data-theme="dark"]{
+html[data-theme="dark"]{
   --bg:#0d0e14; --elev:#171922; --sunken:#262833;
   --text:#f5f4f0; --text-2:#b4b6c2; --text-3:#8f92a0;
   --sep:rgba(235,238,255,.10); --sep-2:rgba(235,238,255,.18);
@@ -59,10 +59,7 @@ body[data-view="screen"]{--accent:var(--c-screen);--solid:var(--s-screen)}
 body[data-view="games"]{--accent:var(--c-game);--solid:var(--s-game)}
 body[data-view="concerts"]{--accent:var(--c-concert,#a04791);--solid:var(--s-concert)}
 .k-concert{--kc:var(--c-concert,#a04791)}
-[data-theme="dark"]{--c-concert:#e9a6d8}
-.concert-info{display:grid;gap:8px;margin:12px 0;font-size:14px;overflow-wrap:anywhere}
-.concert-info b{color:var(--text-2);font-weight:500;margin-right:8px}
-.concert-info a{color:var(--accent)}
+html[data-theme="dark"]{--c-concert:#e9a6d8}
 #fKind{flex-wrap:wrap}
 body[data-view="wish"]{--accent:var(--c-wish);--solid:var(--s-wish)}
 .k-book{--kc:var(--c-book)} .k-movie,.k-drama{--kc:var(--c-screen)} .k-game{--kc:var(--c-game)}
@@ -103,13 +100,13 @@ input,textarea,select{font-size:16px}
 .btn.primary{background:var(--text);color:var(--bg)}
 .btn.primary:hover{filter:opacity(.86)}
 .btn.accent{background:var(--accent);color:#fff}
-[data-theme="dark"] .btn.accent{color:#111}
+html[data-theme="dark"] .btn.accent{color:#111}
 .btn.accent:hover{filter:brightness(1.06)}
 .btn.icon{padding:7px 9px;display:inline-flex;align-items:center;justify-content:center}
 .btn.ghost{background:none}
 .btn.ghost:hover{background:var(--chip)}
 .btn.del{color:#c4271b}
-[data-theme="dark"] .btn.del{color:#ff6b5e}
+html[data-theme="dark"] .btn.del{color:#ff6b5e}
 .btn[aria-pressed="true"]{background:var(--chip-h);box-shadow:inset 0 0 0 1px var(--sep-2)}
 .btn.sm{padding:5px 11px;font-size:13px;border-radius:9px}
 .savechip .short{display:none}
@@ -176,7 +173,7 @@ input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:20p
   background:var(--field) center/14px no-repeat;box-shadow:inset 0 0 0 1.5px var(--sep-2);transition:background-color .15s,box-shadow .15s}
 input[type=checkbox]:checked{background-color:var(--accent);box-shadow:none;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
-[data-theme="dark"] input[type=checkbox]:checked{
+html[data-theme="dark"] input[type=checkbox]:checked{
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23111' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5'/%3E%3C/svg%3E")}
 input[type=checkbox]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 input[type=search]{-webkit-appearance:none;appearance:none}
@@ -236,12 +233,12 @@ details[open] > summary::before{transform:rotate(45deg)}
 /* 표지가 없으면 제목으로 타이포 표지를 만든다 */
 .ph{width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:12% 11%;text-align:left;
   background:linear-gradient(165deg,hsl(var(--h) 34% 88%),hsl(calc(var(--h) + 24) 30% 80%));color:hsl(var(--h) 42% 20%)}
-[data-theme="dark"] .ph{background:linear-gradient(165deg,hsl(var(--h) 18% 27%),hsl(calc(var(--h) + 24) 20% 20%));color:hsl(var(--h) 38% 86%)}
+html[data-theme="dark"] .ph{background:linear-gradient(165deg,hsl(var(--h) 18% 27%),hsl(calc(var(--h) + 24) 20% 20%));color:hsl(var(--h) 38% 86%)}
 .ph .pt{font-weight:760;font-size:clamp(9px,12cqi,21px);line-height:1.25;letter-spacing:-.035em;
   word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
 .ph .pc{font-size:clamp(7px,7.5cqi,12.5px);font-weight:550;opacity:.72;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ph.book{box-shadow:inset 5.5cqi 0 0 hsl(var(--h) 28% 72% / .7)}
-[data-theme="dark"] .ph.book{box-shadow:inset 5.5cqi 0 0 hsl(var(--h) 20% 15% / .7)}
+html[data-theme="dark"] .ph.book{box-shadow:inset 5.5cqi 0 0 hsl(var(--h) 20% 15% / .7)}
 .ph.tiny{padding:9% 8%}
 .ph.tiny .pt{font-size:clamp(7px,15cqi,13px);-webkit-line-clamp:4}
 .ph.tiny .pc{display:none}
@@ -265,9 +262,9 @@ details[open] > summary::before{transform:rotate(45deg)}
 /* 목록 보기 */
 .list{display:flex;flex-direction:column}
 .lrow{display:grid;grid-template-columns:52px 44px 1fr auto;gap:16px;align-items:center;padding:12px 10px;margin:0 -10px;border-radius:12px;text-align:left;width:calc(100% + 20px);transition:background .14s}
-.lrow + .lrow{box-shadow:0 -.5px 0 var(--sep)}
-.lrow:hover{background:var(--chip);box-shadow:none}
-.lrow:hover + .lrow{box-shadow:none}
+.lrow{position:relative}.lrow + .lrow::before{content:"";position:absolute;left:10px;right:10px;top:0;height:.5px;background:var(--sep-2)}
+.lrow:hover{background:var(--chip)}
+.lrow:hover::before,.lrow:hover + .lrow::before{opacity:0}
 .ld{font-size:13px;color:var(--text-2);font-variant-numeric:tabular-nums;text-align:right;line-height:1.25}
 .ld b{display:block;font-size:16px;color:var(--text);font-weight:720;letter-spacing:-.02em}
 .lrow .cover{width:44px;aspect-ratio:2/3;border-radius:5px;box-shadow:var(--sh-1)}
@@ -527,11 +524,11 @@ body.modal .tabbar{opacity:0;pointer-events:none;transition:opacity .2s}
   .wrow{gap:12px;padding:12px}
 }
 .concert-table-wrap{overflow-x:auto;max-width:100%;border:1px solid var(--sep);border-radius:10px}
-.concert-table{width:100%;min-width:990px;border-collapse:collapse;text-align:left;font-size:13px}
+.concert-table{width:100%;min-width:1080px;table-layout:fixed;border-collapse:collapse;text-align:left;font-size:13px}
 .concert-table th{color:var(--text-2);font-weight:550;background:var(--chip);white-space:nowrap;padding:10px 12px;border-bottom:1px solid var(--sep)}
 .concert-table td{padding:11px 12px;border-bottom:1px solid var(--sep);vertical-align:top;max-width:260px;overflow-wrap:anywhere}
 .concert-table tr:last-child td{border-bottom:0}.concert-table tbody tr:hover{background:var(--chip)}
-.concert-open{text-align:left;font-weight:600;min-width:230px;max-width:330px;line-height:1.45}
+.concert-open{text-align:left;font-weight:600;line-height:1.45}
 .entity-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.entity-list{display:grid;gap:8px;margin:16px 0}.entity-list span{padding:8px 10px;border-bottom:1px solid var(--sep)}
 /* iPhone 가로 화면에서도 입력 시 자동 확대를 막는다. 수동 확대는 허용한다. */
 @supports (-webkit-touch-callout:none){input:not([type=range]),textarea,select{font-size:16px !important}}
@@ -571,7 +568,7 @@ body.modal .tabbar{opacity:0;pointer-events:none;transition:opacity .2s}
 .hub-controls > .btn{min-height:44px;margin-inline-start:auto}
 .hub-controls > .btn:disabled{opacity:.42;cursor:default}
 .hub-error{flex-basis:100%;margin:0;font-size:13px;color:#c4271b}
-[data-theme="dark"] .hub-error{color:#ff6b5e}
+html[data-theme="dark"] .hub-error{color:#ff6b5e}
 .hub-empty{margin:26px 0 12px;text-align:center;font-size:14px;color:var(--text-2)}
 .hub-result{display:block;width:100%;min-height:44px;color:inherit;font:inherit;text-align:left;background:none;border:0;border-bottom:1px solid var(--sep,var(--line));padding:8px 2px}
 @media (hover:hover){.hub-result:hover{background:var(--chip)}}
@@ -671,7 +668,7 @@ body.over #menuBtn{background:rgba(9,10,16,.55)}
 .ev b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:16.5px;font-weight:760;line-height:1.32;letter-spacing:-.025em;overflow-wrap:anywhere}
 .ev .mt{margin-top:7px;font-size:13.5px;gap:3px 12px}
 .ev .cover{flex:none}
-.ev.po{display:flex;gap:18px;align-items:center}
+.ev.po{display:flex;gap:18px;align-items:flex-start}
 .ev.po .cover{width:135px;height:180px;border-radius:16px;box-shadow:0 14px 26px -16px rgba(10,12,40,.7),0 0 0 .5px var(--sep)}
 .ev.po .m{min-width:0;flex:1}.ev.po .mt{flex-direction:column}
 .tag{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;margin-bottom:9px;border-radius:10px;font-size:13px;font-weight:700;background:color-mix(in srgb,var(--kc) 15%,transparent);color:color-mix(in srgb,var(--kc) 80%,var(--text))}
@@ -679,17 +676,14 @@ body.over #menuBtn{background:rgba(9,10,16,.55)}
 .ev.bk{position:relative;height:224px;border-radius:24px;overflow:hidden;color:#fff;background:#14151d}
 .ev.bk .cover{position:absolute;inset:0;background:none}.ev.bk .cover img{object-position:50% 34%}
 .ph.evph{align-items:center;justify-content:center;padding:0;background:linear-gradient(160deg,hsl(var(--h) 56% 78%),hsl(calc(var(--h) + 34) 52% 62%));color:hsl(var(--h) 60% 22%)}
-[data-theme="dark"] .ph.evph{background:linear-gradient(160deg,hsl(var(--h) 40% 38%),hsl(calc(var(--h) + 34) 44% 26%));color:hsl(var(--h) 80% 90%)}
+html[data-theme="dark"] .ph.evph{background:linear-gradient(160deg,hsl(var(--h) 40% 38%),hsl(calc(var(--h) + 34) 44% 26%));color:hsl(var(--h) 80% 90%)}
 .evph .ic{font-size:64px}
-.ev.bk .evph{align-items:flex-end;padding-right:44px}.ev.bk .evph .ic{font-size:104px}
+.ev.bk .evph{align-items:flex-end;justify-content:flex-start;padding:18px 20px}.ev.bk .evph .ic{font-size:84px}
 .ev.bk::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,11,18,.93),rgba(10,11,18,.78) 48%,rgba(10,11,18,.08))}
 .ev.bk .m{position:absolute;z-index:1;inset:20px;display:flex;flex-direction:column;justify-content:space-between}.ev.bk .mt{color:#eceaf4}.ev.bk b{max-width:86%}
-.ev.tk{position:relative;display:flex;min-height:192px;border-radius:24px;overflow:hidden;background:hsl(var(--h) 62% 90%);color:hsl(var(--h) 58% 19%)}
-[data-theme="dark"] .ev.tk{background:hsl(var(--h) 38% 20%);color:hsl(var(--h) 72% 90%)}
-.ev.tk .cover{width:144px;min-height:192px;background:none}.ev.tk .cover img{position:absolute;inset:0}
-.ev.tk::before,.ev.tk::after{content:"";position:absolute;z-index:1;left:133px;width:22px;height:22px;border-radius:50%;background:var(--bg)}.ev.tk::before{top:-11px}.ev.tk::after{bottom:-11px}
-.ev.tk .m{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:18px 16px 16px 22px}
-.ev.tk .up{display:flex;justify-content:space-between;align-items:flex-start}.ev.tk .up>.ic{font-size:27px}.ev.tk .mt{color:inherit}
+.mark{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;font-size:13px;line-height:1}
+.mark .ic{font-size:11px;vertical-align:0}
+.mark.on,.mark.on:hover{background:color-mix(in srgb,var(--accent) 17%,transparent);color:color-mix(in srgb,var(--accent) 80%,var(--text));font-weight:660}
 /* 상세 */
 .hero .wash{opacity:.62}.hero .cover{width:150px;border-radius:16px}
 .sheet.k-concert .hero .cover{aspect-ratio:3/4;width:168px}
@@ -714,6 +708,46 @@ body.over #menuBtn{background:rgba(9,10,16,.55)}
   .lrow{grid-template-columns:54px 1fr auto}.lrow .ld{display:none}
 }
 @media (max-width:520px){.lrow .cover{width:54px}}
+/* ============ 줄 맞춤 ============
+   한 줄에 놓이는 입력칸·선택 칸·버튼은 높이가 같고, 글자와 상자는 좌우 끝선에 맞는다. */
+:root{--ctl:40px;--ctl-s:36px}
+.review{display:block}
+a.btn{color:inherit;text-decoration:none}
+.review,.rview,.tin,.field input:not([type=range]):not([type=checkbox]):not(.numin),.field textarea:not(.review){padding-left:13px;padding-right:13px}
+.epn .tin{padding-left:4px;padding-right:4px}
+.tin,.numin,.field input:not([type=range]):not([type=checkbox]),.inrow > .btn,.entity-line .btn,.entity-line .gbtn,.dpick .gbtn,.field > .gsel .gbtn{height:var(--ctl);padding-top:0;padding-bottom:0;border-radius:11px}
+.inrow > .btn,.entity-line .btn{font-size:14px;padding-left:14px;padding-right:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center}
+.btn .ic{vertical-align:0}
+.btn[hidden]{display:none}
+.toolbar .gbtn,.toolbar .seg,.toolbar .btn{height:var(--ctl-s);padding-top:0;padding-bottom:0}
+.toolbar .seg{padding:3px}.toolbar .seg button{padding-top:0;padding-bottom:0}
+.gbtn{justify-content:space-between}
+.gsel .gbtn{width:100%}
+.lrow .ld,.lrow .ld b{text-align:left}
+#menuBtn{background:var(--field)}
+.field > .gsel{display:flex;margin:0;font-size:inherit}
+.entity-line{flex-wrap:nowrap}.entity-line .gsel{flex:1;min-width:0}.entity-line .gbtn{min-width:0}.entity-line .gbtn .gl{max-width:none}
+.field > .dpick,.dpick{display:grid;grid-template-columns:104px 86px 86px;gap:6px;margin:0}
+.drow{min-height:38px}
+.drow.date{padding:6px 0;color:var(--text-2)}
+.drow.date > span:first-child{display:inline-flex;align-items:center;gap:8px;min-height:32px}
+.rate-actions.wide .btn{flex:1;height:46px;border-radius:14px;font-size:15px}
+.epedit .drow.date{border-top:none;padding:0}
+.entity-list{gap:0}.entity-list span{padding:11px 0}
+.concert-table td,.concert-table th{vertical-align:middle}
+.hub-links{padding:10px 0}.hub-head .hub-controls,.hub-head > div:last-child{margin-right:-13px}
+.dlg-head .btn.icon{margin-right:-9px}
+.hero-row{align-items:center}
+.menu .row{padding:2px 11px 8px}.menu .seg button{gap:5px;width:auto}
+summary::before{margin-left:0}
+@media (max-width:860px){
+  .drow.date{flex-direction:column;align-items:stretch;gap:6px;padding:8px 0}
+  .drow.date > span:first-child{justify-content:space-between}
+  .field > .dpick,.dpick{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1fr)}.dpick .gbtn{padding-left:11px;padding-right:8px}
+  .two.narrow{grid-template-columns:minmax(0,1fr);gap:0}
+  .segs .seg{display:flex;width:100%}.segs .seg button{flex:1;justify-content:center;padding-left:4px;padding-right:4px}
+}
 </style>
 
 <!-- 아이콘: Phosphor Icons 2.1.1 (MIT, icons/LICENSE-phosphor). r- 선, d- 투톤, f- 채움, b- 굵은 선 -->
@@ -781,6 +815,8 @@ body.over #menuBtn{background:rgba(9,10,16,.55)}
 <symbol id="f-table" viewBox="0 0 256 256"><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM40,112H80v32H40Zm56,0H216v32H96ZM40,160H80v32H40Zm176,32H96V160H216v32Z"/></symbol>
 <symbol id="f-gear-six" viewBox="0 0 256 256"><path d="M237.94,107.21a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A111.92,111.92,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.63a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z"/></symbol>
 <symbol id="f-monitor-play" viewBox="0 0 256 256"><path d="M168,224a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224ZM232,64V176a24,24,0,0,1-24,24H48a24,24,0,0,1-24-24V64A24,24,0,0,1,48,40H208A24,24,0,0,1,232,64Zm-68,56a8,8,0,0,0-3.41-6.55l-40-28A8,8,0,0,0,108,92v56a8,8,0,0,0,12.59,6.55l40-28A8,8,0,0,0,164,120Z"/></symbol>
+<symbol id="r-x" viewBox="0 0 256 256"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z"/></symbol>
+<symbol id="b-x" viewBox="0 0 256 256"><path d="M208.49,191.51a12,12,0,0,1-17,17L128,145,64.49,208.49a12,12,0,0,1-17-17L111,128,47.51,64.49a12,12,0,0,1,17-17L128,111l63.51-63.52a12,12,0,0,1,17,17L145,128Z"/></symbol>
 <symbol id="r-magnifying-glass" viewBox="0 0 256 256"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></symbol>
 <symbol id="r-plus" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></symbol>
 <symbol id="r-dots-three" viewBox="0 0 256 256"><path d="M140,128a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm56-12a12,12,0,1,0,12,12A12,12,0,0,0,196,116ZM60,116a12,12,0,1,0,12,12A12,12,0,0,0,60,116Z"/></symbol>
@@ -817,7 +853,10 @@ body.over #menuBtn{background:rgba(9,10,16,.55)}
         <div class="lab">아이콘</div>
         <div class="row"><div class="seg sm" id="iconSeg">
             <button data-icons="regular"><i class="ic" data-ic="film-slate:regular"></i>선</button><button data-icons="duotone"><i class="ic" data-ic="film-slate:duotone"></i>투톤</button><button data-icons="fill"><i class="ic" data-ic="film-slate:fill"></i>채움</button></div></div>
-        <div class="lab">배경</div>
+        <div class="lab">공연 카드</div>
+        <div class="row"><div class="seg sm" id="evSeg">
+            <button data-ev="poster">포스터</button><button data-ev="back">배경</button></div></div>
+        <div class="lab">화면 모드</div>
         <div class="row">
           <div class="seg sm" id="themeSeg" style="flex:1">
             <button data-theme="auto" style="flex:1;justify-content:center">자동</button>
@@ -899,9 +938,9 @@ const VERSION = 5;
 const KINDS = {
   book:  { label: "도서",   who: "저자",      fam: "books",  doing: "읽는 중", doneSt: "다 읽음", finish: "다 읽었어요", start: "읽기 시작",
            endDate: "다 읽은 날", verb: "읽", where: ["읽을 곳/구매할 곳", "읽는 곳/구매한 곳", "읽은 곳/구매한 곳"] },
-  movie: { label: "영화",   who: "감독",      fam: "screen", doing: "보는 중", doneSt: "다 봄",   finish: "다 봤어요",   start: "보기 시작",
+  movie: { label: "영화",   who: "감독",      fam: "screen", doing: "",        doneSt: "다 봄",   finish: "시청",       start: "시청",
            endDate: "본 날",      verb: "보", where: ["볼 곳/구매할 곳", "보는 곳/구매한 곳", "본 곳/구매한 곳"] },
-  drama: { label: "드라마", who: "감독", fam: "screen", doing: "보는 중", doneSt: "다 봄",   finish: "다 봤어요",   start: "보기 시작",
+  drama: { label: "드라마", who: "감독", fam: "screen", doing: "",        doneSt: "다 봄",   finish: "시청",       start: "시청",
            endDate: "다 본 날",   verb: "보", where: ["볼 곳/구매할 곳", "보는 곳/구매한 곳", "본 곳/구매한 곳"] },
   concert: { label: "공연 및 행사", who: "아티스트", fam: "concerts", doing: "관람 중", doneSt: "관람함", finish: "관람했어요", start: "관람", endDate: "관람일", verb: "보", where: ["공연장", "공연장", "공연장"] },
   game:  { label: "게임",   who: "개발사",    fam: "games",  doing: "하는 중", doneSt: "완료",    finish: "다 했어요",   start: "시작했어요",
@@ -912,10 +951,11 @@ const CONCERT_FIELDS = ["eventType", "schedule", "attendance", "ticketVendor", "
 const EVENT_TYPES = ["콘서트", "팬 콘서트", "팬미팅", "기타"];
 const isScreen = (k) => k === "movie" || k === "drama";
 const STATUSES = ["wish", "doing", "done"];
-const statusesFor = (kind) => kind === "concert" ? ["done"] : STATUSES;
+/* 공연은 관람 기록만, 영화·드라마는 하는 중 없이 위시와 완료만 쓴다 */
+const statusesFor = (kind) => kind === "concert" ? ["done"] : isScreen(kind) ? ["wish", "done"] : STATUSES;
 const FAMS = {
   books:  { kinds: ["book"],           title: "도서",       unit: "권", past: "읽었습니다",  doing: "읽는 중" },
-  screen: { kinds: ["movie", "drama"], title: "드라마 · 영화", unit: "편", past: "봤습니다",    doing: "보는 중" },
+  screen: { kinds: ["movie", "drama"], title: "드라마 · 영화", unit: "편", past: "봤습니다",    doing: "" },
   concerts: { kinds: ["concert"], title: "공연 및 행사", unit: "회", past: "관람했습니다", doing: "관람 중" },
   games:  { kinds: ["game"],           title: "게임",       unit: "개", past: "시작했습니다",  doing: "하는 중" }
 };
@@ -1576,11 +1616,11 @@ function syncConcertOptions(data) {
 function concertOptions(group) { syncConcertOptions(db); return db.concertOptions[group]; }
 function entitySelectHTML(group, field, value) {
   return `<div class="entity-line"><select class="sel" data-f="${field}" aria-label="${CONCERT_OPTION_LABELS[group]}"><option value="">미정</option>${concertOptions(group).map(o => `<option value="${esc(o.name)}"${o.name === value ? " selected" : ""}>${esc(o.name)}</option>`).join("")}</select>
-    <button type="button" class="btn sm" data-option-group="${group}">+ 등록</button></div>`;
+    <button type="button" class="btn sm" data-option-group="${group}">${ic("plus", "bold")}등록</button></div>`;
 }
 function concertVenueHTML(list) {
-  return `${list.length ? `<div class="pills">${list.map(w => `<span class="pill">${esc(w)}<button type="button" class="px" data-w="${esc(w)}" aria-label="${esc(w)} 빼기">×</button></span>`).join("")}</div>` : ""}
-    <div class="entity-line" style="margin-top:8px"><select class="sel venuePick" aria-label="공연장 선택"><option value="">공연장 선택</option>${concertOptions("venues").filter(o => !list.includes(o.name)).map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join("")}</select><button type="button" class="btn sm venueManage">+ 공연장 등록</button></div>`;
+  return `${list.length ? `<div class="marks" style="margin-bottom:9px">${list.map(w => `<button type="button" class="mark on px" data-w="${esc(w)}" aria-label="${esc(w)} 삭제">${esc(w)}${ic("x", "bold")}</button>`).join("")}</div>` : ""}
+    <div class="entity-line"><select class="sel venuePick" aria-label="공연장 선택"><option value="">공연장 선택</option>${concertOptions("venues").filter(o => !list.includes(o.name)).map(o => `<option value="${esc(o.id)}">${esc(o.name)}</option>`).join("")}</select><button type="button" class="btn sm venueManage">${ic("plus", "bold")}등록</button></div>`;
 }
 function openConcertOptions(group = "artists", fromForm = false) {
   let back = null;
@@ -1607,7 +1647,7 @@ function openConcertOptions(group = "artists", fromForm = false) {
   paint(); openDlg();
 }
 function concertTableHTML(list) {
-  return `<div class="concert-table-wrap" tabindex="0" aria-label="공연 및 행사 기록 표 · 가로로 스크롤"><table class="concert-table"><thead><tr><th>관람일</th><th>공연</th><th>아티스트</th><th>구분</th><th>관람 회차</th><th>공연장</th><th>예매처</th><th>비고</th></tr></thead><tbody>${list.map(x => `<tr><td>${esc(fmtDate(x.date) || "연도 모름")}</td><td><button class="concert-open" data-id="${esc(x.id)}">${esc(x.title)}</button></td><td>${esc(x.creator || "미정")}</td><td>${esc(x.eventType || "미정")}</td><td>${esc(x.attendance || "–")}</td><td>${esc(x.where.join(" · ") || "미정")}</td><td>${esc(x.ticketVendor || "미정")}</td><td>${esc(mdPlain(x.memo))}</td></tr>`).join("")}</tbody></table></div>`;
+  return `<div class="concert-table-wrap" tabindex="0" aria-label="공연 및 행사 기록 표 · 가로로 스크롤"><table class="concert-table"><colgroup>${[12, 25, 10, 9, 11, 13, 12, 8].map(w => `<col style="width:${w}%">`).join("")}</colgroup><thead><tr><th>관람일</th><th>공연</th><th>아티스트</th><th>구분</th><th>관람 회차</th><th>공연장</th><th>예매처</th><th>비고</th></tr></thead><tbody>${list.map(x => `<tr><td>${esc(fmtDate(x.date) || "연도 모름")}</td><td><button class="concert-open" data-id="${esc(x.id)}">${esc(x.title)}</button></td><td>${esc(x.creator || "미정")}</td><td>${esc(x.eventType || "미정")}</td><td>${esc(x.attendance)}</td><td>${esc(x.where.join(" · ") || "미정")}</td><td>${esc(x.ticketVendor || "미정")}</td><td>${esc(mdPlain(x.memo))}</td></tr>`).join("")}</tbody></table></div>`;
 }
 
 function mkItem(x) {
@@ -1618,7 +1658,7 @@ function mkItem(x) {
   return Object.assign({}, x, {
     id: x.id || uid("m"),
     kind: KIND_IDS.includes(kind) ? kind : "book",
-    status: kind === "concert" ? "done" : STATUSES.includes(x.status) ? x.status : "done",
+    status: statusesFor(KIND_IDS.includes(kind) ? kind : "book").includes(x.status) ? x.status : "done",
     title: String(x.title || "").trim() || "제목 없음",
     ...Object.fromEntries(CONCERT_FIELDS.map(k => [k, String(x[k] || "").trim()])),
     creator: String(x.creator || "").trim(),
@@ -1820,10 +1860,10 @@ function applyTheme() {
 mq.addEventListener("change", () => { if (db.settings.theme === "auto") { applyTheme(); render(); if (ui.sheet) renderSheet(); } });
 
 /* ==================== 화면 ==================== */
-/* 공연 카드 모양: poster(포스터) · back(배경) · ticket(티켓) */
-let EV_CARD = "ticket";
+/* 공연 카드 모양: poster(포스터) · back(배경) */
+const evCard = () => db.settings.evCard === "back" ? "back" : "poster";
 /* 아이콘(Phosphor). 선·투톤·채움은 설정에서 고르고, 검색·추가 같은 조작 아이콘은 늘 선으로 쓴다. */
-const IC_WEIGHTS = ["duotone", "regular", "fill"], IC_LINE = new Set(["magnifying-glass", "plus", "dots-three", "check"]);
+const IC_WEIGHTS = ["duotone", "regular", "fill"], IC_LINE = new Set(["magnifying-glass", "plus", "dots-three", "check", "x"]);
 const icons = () => IC_WEIGHTS.includes(db.settings.icons) ? db.settings.icons : "duotone";
 const look = () => db.settings.look === "theater" ? "theater" : "gallery";
 const icSVG = (n, w) => `<svg viewBox="0 0 256 256" aria-hidden="true"><use href="#${(w || (IC_LINE.has(n) ? "regular" : icons()))[0]}-${n}"/></svg>`;
@@ -1836,6 +1876,7 @@ function applyLook() {
   document.body.dataset.look = look();
   $$("[data-ic]").forEach(i => { const [n, w] = i.dataset.ic.split(":"); i.innerHTML = icSVG(n, w); });
   $$("#lookSeg button").forEach(b => b.classList.toggle("on", b.dataset.look === look()));
+  $$("#evSeg button").forEach(b => b.classList.toggle("on", b.dataset.ev === evCard()));
   $$("#iconSeg button").forEach(b => b.classList.toggle("on", b.dataset.icons === icons()));
 }
 /* 브라우저 탭 아이콘은 보고 있는 화면의 색과 아이콘을 따라간다 */
@@ -1943,15 +1984,14 @@ function concertFacts(x) {
 const DOW = "일월화수목금토";
 function concertDay(x) {
   const d = x.date;
-  if (d.length < 7) return `<span class="dt">${d || "–"}</span>`;
+  if (d.length < 7) return `<span class="dt">${d}</span>`;
   return `<span class="dt">${+d.slice(5, 7)}${d.length === 10 ? `.${d.slice(8)}<small>${DOW[new Date(d + "T00:00").getDay()]}</small>` : "<small>월</small>"}</span>`;
 }
 function concertCardHTML(x) {
   const type = x.eventType || "공연", h = seedHue(x.creator || x.title);
   const open = (c, body) => `<button class="ev ${c} concert-open k-concert" data-id="${esc(x.id)}" style="--h:${h}">${body}</button>`;
   const day = /^\d{4}-\d{2}-\d{2}$/.test(x.date) ? `${+x.date.slice(5, 7)}. ${+x.date.slice(8)} ${DOW[new Date(x.date + "T00:00").getDay()]}` : fmtDate(x.date);
-  if (EV_CARD === "back") return open("bk", `${evCover(x)}<span class="m">${concertDay(x)}<span><b>${esc(x.title)}</b><span class="mt">${concertFacts(x)}</span></span></span>`);
-  if (EV_CARD === "ticket") return open("tk", `${evCover(x)}<span class="m"><span class="up">${concertDay(x)}${ic(itemIC(x))}</span><span><b>${esc(x.title)}</b><span class="mt">${concertFacts(x)}</span></span></span>`);
+  if (evCard() === "back") return open("bk", `${evCover(x)}<span class="m">${concertDay(x)}<span><b>${esc(x.title)}</b><span class="mt">${concertFacts(x)}</span></span></span>`);
   return open("po", `${evCover(x)}<span class="m"><span class="tag">${ic(itemIC(x))}${esc(type)}</span><b>${esc(x.title)}</b><span class="mt">${day ? `<span>${ic("calendar-blank")}${esc(day)}</span>` : ""}${concertFacts(x)}</span></span>`);
 }
 /* ---------- 맨 위 그림 ----------
@@ -2146,6 +2186,7 @@ function renderWish() {
   });
   $$(".wstart", el.wrap).forEach(b => b.onclick = () => {
     const x = item(b.dataset.id);
+    if (isScreen(x.kind)) return finish(x);
     setStatus(x, "doing");
     toast(`${KINDS[x.kind].doing}으로 옮겼습니다 · ${FAMS[famOf(x.kind)].title} 탭 맨 위에 있어요`);
   });
@@ -2153,7 +2194,7 @@ function renderWish() {
 
 /* 상태 바꾸기. 시작한 날·끝낸 날은 비어 있으면 오늘로 채운다. */
 function setStatus(x, st) {
-  if (!x || x.kind === "concert" || x.status === st) return;
+  if (!x || !statusesFor(x.kind).includes(st) || x.status === st) return;
   mark("상태 변경");
   x.status = st;
   if (st === "doing" && !x.started) x.started = today();
@@ -2509,8 +2550,7 @@ function openViewer(get, set, at, done) {
 function whereEditorHTML(list, kind) {
   if (kind === "concert") return concertVenueHTML(list);
   return `
-    ${list.length ? `<div class="pills">${list.map(w => `<span class="pill">${esc(w)}<button type="button" class="px" data-w="${esc(w)}" aria-label="${esc(w)} 빼기">×</button></span>`).join("")}</div>` : ""}
-    <div class="marks">${whereSuggestions(kind, list).map(w => `<button type="button" class="mark wsug" data-w="${esc(w)}">+ ${esc(w)}</button>`).join("")}</div>
+    <div class="marks">${list.map(w => `<button type="button" class="mark on px" data-w="${esc(w)}" aria-label="${esc(w)} 삭제">${esc(w)}${ic("x", "bold")}</button>`).join("")}${whereSuggestions(kind, list).map(w => `<button type="button" class="mark wsug" data-w="${esc(w)}">${ic("plus", "bold")}${esc(w)}</button>`).join("")}</div>
     <div class="inrow" style="margin-top:9px">
       <input class="tin wIn" placeholder="장소나 서비스를 직접 입력" autocomplete="off">
       <button type="button" class="btn wAdd">추가</button>
@@ -2542,7 +2582,7 @@ function rateHint(x) {
 }
 function epHeadHTML(e, open) {
   const first = mdPlain(e.review).split("\n")[0];
-  return `<span class="epno">${esc(epLabel(e)) || "–"}</span>
+  return `<span class="epno">${esc(epLabel(e))}</span>
     <span class="ept">${esc(e.title || "제목 없음")}${first && !open ? `<small>${esc(first)}</small>` : ""}</span>
     ${scHTML(e.rating)}`;
 }
@@ -2564,14 +2604,14 @@ function episodesHTML(x) {
             </div>
             <div class="raterow sm">
               <div class="rangewrap"><input type="range" id="epRng" min="0.5" max="10" step="0.5" value="${e.rating ?? 0.5}" aria-label="에피소드 점수 슬라이더"></div>
-              <input class="numin" id="epNum" inputmode="decimal" value="${isNum(e.rating) ? fmt(e.rating) : ""}" placeholder="–" aria-label="에피소드 점수">
+              <input class="numin" id="epNum" inputmode="decimal" value="${isNum(e.rating) ? fmt(e.rating) : ""}" placeholder="점수" aria-label="에피소드 점수">
             </div>
-            <div class="rate-actions" style="margin:8px 0 12px"><button type="button" class="btn sm" id="epNoRate">평가 안 함</button></div>
+            <div class="rate-actions"><button type="button" class="btn sm" id="epNoRate">평가 안 함</button></div>
             <textarea class="review" data-ef="review" placeholder="이 에피소드는 어땠는지">${esc(e.review)}</textarea>
-            <div class="inrow"><span class="hint">본 날</span>${dateFieldHTML("epDate", e.date)}</div>
+            <div class="drow date"><span>본 날</span>${dateFieldHTML("epDate", e.date)}</div>
             <div class="rate-actions">
               <button type="button" class="btn sm" id="epFold">접기</button>
-              <button type="button" class="btn ghost sm del" id="epDel" style="margin-left:auto">이 에피소드 삭제</button>
+              <button type="button" class="btn sm del" id="epDel" style="margin-left:auto">이 에피소드 삭제</button>
             </div>
           </div>` : ""}
         </div>`;
@@ -2721,9 +2761,8 @@ function renderSheet() {
     ${x.kind === "concert" ? concertInfoHTML(x) : ""}
     ${st === "wish" ? `
     <div class="sec">
-      <div class="callout">
-        <p>${x.kind === "game" ? "해 보고 싶은 게임" : x.kind === "book" ? "읽고 싶은 책" : "보고 싶은 작품"}입니다. 시작하면 <b>${k.doing}</b>으로, 다 끝났으면 바로 기록으로 옮기세요.</p>
-        <div class="rate-actions"><button class="btn" id="goStart">${k.start}</button><button class="btn accent" id="goFinish">${k.finish}</button></div>
+      <div class="rate-actions wide">
+        ${isScreen(x.kind) ? "" : `<button class="btn" id="goStart">${ic("play", "fill")}${k.start}</button>`}<button class="btn accent" id="goFinish">${ic("check", "bold")}${k.finish}</button>
       </div>
     </div>` : st === "doing" ? `
     <div class="sec">
@@ -2737,9 +2776,9 @@ function renderSheet() {
     ${x.kind === "concert" ? "" : `<div class="sec">
       <h3>점수${st === "doing" ? " · 지금까지" : ""}</h3>
       <div class="raterow">
-        <span class="bigscore" id="bigVal" style="background:${isNum(x.rating) ? badgeBG(x.rating) : ""}" tabindex="0" role="slider" aria-valuemin="0.5" aria-valuemax="10" aria-label="점수">${isNum(x.rating) ? scText(x.rating) : "–"}</span>
+        <span class="bigscore" id="bigVal" style="background:${isNum(x.rating) ? badgeBG(x.rating) : ""}" tabindex="0" role="slider" aria-valuemin="0.5" aria-valuemax="10" aria-label="점수">${isNum(x.rating) ? scText(x.rating) : ic("star")}</span>
         <div class="rangewrap"><input type="range" id="rng" min="0.5" max="10" step="0.5" value="${x.rating ?? 0.5}" aria-label="점수 슬라이더"></div>
-        <input class="numin" id="numVal" inputmode="decimal" value="${isNum(x.rating) ? fmt(x.rating) : ""}" placeholder="–" aria-label="점수 입력">
+        <input class="numin" id="numVal" inputmode="decimal" value="${isNum(x.rating) ? fmt(x.rating) : ""}" placeholder="점수" aria-label="점수 입력">
       </div>
       <div class="rate-actions">
         <button type="button" class="btn sm" id="clearRate" aria-pressed="${!isNum(x.rating)}">평가 안 함</button>
@@ -2756,11 +2795,8 @@ function renderSheet() {
 
     <div class="sec">
       <h3>날짜</h3>
-      ${x.kind === "concert" ? "" : `<div class="drow"><span>시작한 날</span>
-        <span class="inrow">${dateFieldHTML("startIn", x.started)}</span></div>`}
-      ${st === "done" ? `<div class="drow"><span>${k.endDate}</span>
-        <span class="inrow">${dateFieldHTML("dateIn", x.date)}
-        <button class="btn ghost sm" id="dateToday">오늘</button></span></div>` : ""}
+      ${x.kind === "concert" ? "" : `<div class="drow date"><span>시작한 날</span>${dateFieldHTML("startIn", x.started)}</div>`}
+      ${st === "done" ? `<div class="drow date"><span>${k.endDate}<button class="btn sm" id="dateToday">오늘</button></span>${dateFieldHTML("dateIn", x.date)}</div>` : ""}
     </div>` : ""}
 
     <div class="sec" id="whereSec">
@@ -2776,14 +2812,14 @@ function renderSheet() {
 
     <div class="sec">
       <h3>상세 정보</h3>
-      <div class="drow"><span>${k.who}</span><b>${esc(x.creator || "–")}</b></div>
-      <div class="drow"><span>작품 연도</span><b>${esc(x.year || "–")}</b></div>
+      ${x.creator ? `<div class="drow"><span>${k.who}</span><b>${esc(x.creator)}</b></div>` : ""}
+      ${x.year ? `<div class="drow"><span>작품 연도</span><b>${esc(x.year)}</b></div>` : ""}
       <div class="drow"><span>추가한 날</span><b>${new Date(x.added).toLocaleDateString("ko-KR")}</b></div>
     </div>
 
     <div class="sec" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
       <button class="btn" id="editMeta">정보 수정</button>
-      <button class="btn ghost del" id="delItem" style="margin-left:auto">삭제</button>
+      <button class="btn del" id="delItem" style="margin-left:auto">삭제</button>
     </div>`;
 
   fillShots(el.sheetBody);
@@ -2801,7 +2837,7 @@ function renderSheet() {
     const apply = (v, from) => {
       x.rating = v;
       $("#clearRate").setAttribute("aria-pressed", String(!isNum(v)));
-      bigv.textContent = isNum(v) ? scText(v) : "–";
+      bigv.innerHTML = isNum(v) ? scText(v) : ic("star");
       bigv.style.background = isNum(v) ? badgeBG(v) : "";
       bigv.setAttribute("aria-valuenow", isNum(v) ? v : "");
       if (from !== "rng") rng.value = isNum(v) ? v : SC_MIN;
@@ -2919,6 +2955,7 @@ function openForm(o) {
   form.orig = formSnap(form);
   const d = o.fresh ? null : drafts()[draftKey(form)];
   if (d && d.f) { Object.assign(form, d.f); form.restored = d.at || now(); }
+  if (!statusesFor(form.kind).includes(form.status)) form.status = "done";
   el.dlgTitle.textContent = x ? "정보 수정" : "추가";
   renderForm();
   openDlg();
@@ -2936,9 +2973,10 @@ function concertFormHTML(f) {
 }
 function concertInfoHTML(x) {
   const rows = [["구분", x.eventType], ["공연 일시", x.schedule], ["관람 회차", x.attendance], ["예매처", x.ticketVendor]];
-  const link = (url, label) => /^https?:\/\//i.test(url || "") ? `<a href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>` : "";
-  return `<div class="sec"><h3>공연 정보</h3><div class="concert-info">${rows.filter(([,v]) => v).map(([k,v]) => `<div><b>${k}</b>${esc(v)}</div>`).join("")}
-    ${link(x.eventLink, "공연 정보")}${link(x.sourceUrl, "Notion 원본")}</div></div>`;
+  const link = (url, label) => /^https?:\/\//i.test(url || "") ? `<a class="btn sm" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${label}</a>` : "";
+  const links = [link(x.eventLink, "공연 정보"), link(x.sourceUrl, "Notion 원본")].filter(Boolean).join("");
+  return `<div class="sec"><h3>공연 정보</h3>${rows.filter(([,v]) => v).map(([k,v]) => `<div class="drow"><span>${k}</span><b>${esc(v)}</b></div>`).join("")}
+    ${links ? `<div class="rate-actions" style="margin-top:10px">${links}</div>` : ""}</div>`;
 }
 
 function renderForm() {
@@ -2950,14 +2988,14 @@ function renderForm() {
       <button class="btn sm" id="fDrop">지우고 새로 쓰기</button></p>` : ""}
     <div class="segs">
       <div class="seg sm" id="fKind">${KIND_IDS.filter(id => f.status !== "wish" || id !== "concert").map(id => `<button data-k="${id}">${KINDS[id].label}</button>`).join("")}</div>
-      ${f.editing || f.kind === "concert" ? "" : `<div class="seg sm" id="fStatus">${["done", "doing", "wish"].map(s => `<button data-s="${s}">${statusLabel(f.kind, s)}</button>`).join("")}</div>`}
+      ${f.editing || f.kind === "concert" ? "" : `<div class="seg sm" id="fStatus">${statusesFor(f.kind).slice().reverse().map(s => `<button data-s="${s}">${statusLabel(f.kind, s)}</button>`).join("")}</div>`}
     </div>
     <div class="field ac"><span>제목</span>
       <input id="fTitle" data-f="title" value="${esc(f.title)}" placeholder="${canSearch(f.kind) ? "제목을 치면 후보가 나옵니다" : "필수"}" autocomplete="off" aria-autocomplete="list" aria-controls="fSugg">
       <div class="sugg" id="fSugg" role="listbox"></div></div>
     ${isScreen(f.kind) && !canSearch(f.kind) ? `<p class="hint acnote">TMDB 키를 넣으면 제목만 쳐도 감독·연도·포스터가 나옵니다 · <button type="button" class="linkbtn" id="fKeys">검색 설정</button></p>` : ""}
     ${f.kind === "game" ? `<p class="hint acnote">${canSearch(f.kind) ? "게임명으로 검색해 후보를 고르면 연도·표지가 채워집니다. 결과가 없으면 영문 제목으로도 찾아보세요." : `RAWG 키를 넣으면 게임 제목으로 검색하고 표지를 가져올 수 있습니다 · <button type="button" class="linkbtn" id="fKeys">검색 설정</button>`}</p>` : ""}
-    <div class="two">
+    <div class="two${f.kind === "concert" ? " narrow" : ""}">
       <label class="field"><span>${k.who}</span>${f.kind === "concert" ? entitySelectHTML("artists", "creator", f.creator) : `<input data-f="creator" value="${esc(f.creator)}" autocomplete="off">`}</label>
       ${f.kind === "concert" ? `<label class="field"><span>공연 구분</span><select class="sel" data-f="eventType"><option value="">미정</option>${EVENT_TYPES.map(t => `<option value="${t}"${f.eventType === t ? " selected" : ""}>${t}</option>`).join("")}</select></label>` : `<label class="field"><span>작품 연도</span><input data-f="year" value="${esc(f.year)}" inputmode="numeric" placeholder="예: 2024" autocomplete="off"></label>`}
     </div>
@@ -2968,7 +3006,7 @@ function renderForm() {
         ${f.kind === "concert" ? "" : `<div class="field"><span>점수</span>
           <div class="raterow sm">
             <div class="rangewrap"><input type="range" id="fRng" min="0.5" max="10" step="0.5" value="${f.rating ?? 0.5}" aria-label="점수 슬라이더"></div>
-            <input class="numin" id="fNum" inputmode="decimal" value="${isNum(f.rating) ? fmt(f.rating) : ""}" placeholder="–" aria-label="점수 입력">
+            <input class="numin" id="fNum" inputmode="decimal" value="${isNum(f.rating) ? fmt(f.rating) : ""}" placeholder="점수" aria-label="점수 입력">
           </div>
           <div class="rate-actions" style="margin-top:8px">
             <button type="button" class="btn sm" id="fNoRate">평가 안 함</button>
@@ -2995,7 +3033,7 @@ function renderForm() {
 
   $$("#fKind button").forEach(b => {
     b.classList.toggle("on", b.dataset.k === f.kind);
-    b.onclick = () => { if (b.dataset.k === f.kind) return; f.kind = b.dataset.k; if (f.kind === "concert") f.status = "done"; f.sugg = null; f.picked = ""; dropAutoCover(f); renderForm(); if (f.title.trim()) queueSuggest(0); };
+    b.onclick = () => { if (b.dataset.k === f.kind) return; f.kind = b.dataset.k; if (!statusesFor(f.kind).includes(f.status)) f.status = "done"; f.sugg = null; f.picked = ""; dropAutoCover(f); renderForm(); if (f.title.trim()) queueSuggest(0); };
   });
   $$("#fStatus button").forEach(b => {
     b.classList.toggle("on", b.dataset.s === f.status);
@@ -3543,7 +3581,7 @@ function openGHConfig() {
     <div class="rate-actions">
       <button class="btn primary" id="ghSave">연결하고 동기화</button>
       <button class="btn" id="ghTest">연결만 확인</button>
-      ${ghOn() ? `<button class="btn ghost del" id="ghOff" style="margin-left:auto">연결 끊기</button>` : ""}
+      ${ghOn() ? `<button class="btn del" id="ghOff" style="margin-left:auto">연결 끊기</button>` : ""}
     </div>
     <p class="hint" id="ghHint" style="margin-top:10px"></p>`;
   const read = () => {
@@ -3731,10 +3769,11 @@ $("#savechip").onclick = () => { if (ghOn()) pull(false); else openGHConfig(); }
 $("#menuBtn").onclick = (e) => { e.stopPropagation(); el.menu.classList.toggle("open"); };
 document.addEventListener("click", () => el.menu.classList.remove("open"));
 el.menu.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-act],[data-theme],[data-look],[data-icons]");
+  const t = e.target.closest("[data-act],[data-theme],[data-look],[data-icons],[data-ev]");
   if (!t) return;
   if (t.dataset.theme) { e.stopPropagation(); db.settings.theme = t.dataset.theme; applyTheme(); save(); render(); if (ui.sheet) renderSheet(); return; }
-  if (t.dataset.look || t.dataset.icons) { e.stopPropagation(); if (t.dataset.look) { db.settings.look = t.dataset.look; scrollTo(0, 0); } else db.settings.icons = t.dataset.icons; save(); render(); if (ui.sheet) renderSheet(); return; }
+  const opt = [["look", "look"], ["icons", "icons"], ["ev", "evCard"]].find(([k]) => t.dataset[k]);
+  if (opt) { e.stopPropagation(); db.settings[opt[1]] = t.dataset[opt[0]]; if (opt[0] === "look") scrollTo(0, 0); save(); render(); if (ui.sheet) renderSheet(); return; }
   el.menu.classList.remove("open");
   const act = t.dataset.act;
   if (act === "json") exportJSON();

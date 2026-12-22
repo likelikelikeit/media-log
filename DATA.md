@@ -13,7 +13,7 @@
 {
   "version": 5,
   "updatedAt": 1760600000000,   // 마지막 저장 시각(ms). 기기끼리 누가 더 최신인지 이 값으로 가린다
-  "settings": { "theme": "auto", "look": "gallery", "icons": "duotone" },
+  "settings": { "theme": "auto", "look": "gallery", "icons": "duotone", "evCard": "poster" },
   "concertOptions": { "artists": [], "venues": [], "ticketVendors": [] },
   "items": [ /* 작품 */ ],
   "episodes": [ /* 드라마 에피소드 */ ]
@@ -26,7 +26,7 @@
 |---|---|---|
 | `id` | 문자열 | 바뀌지 않는 고유 id (`m…`) |
 | `kind` | `book` · `movie` · `drama` · `game` · `concert` | 종류 |
-| `status` | `wish` · `doing` · `done` | 위시 → 하는 중(읽는/보는 중) → 완료 |
+| `status` | `wish` · `doing` · `done` | 위시 → 하는 중 → 완료. `doing`은 도서·게임에만 있다 |
 | `title` | 문자열 | 제목 (비어 있지 않음) |
 | `creator` | 문자열 | 도서는 저자, 영화·드라마는 감독(드라마는 만든 사람일 수 있음), 게임은 개발사 |
 | `year` | 문자열 | 작품 연도 (`"2014"`, 비어 있을 수 있음) |
