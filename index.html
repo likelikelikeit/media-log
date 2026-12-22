@@ -4,43 +4,45 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
 <title>감상 기록</title>
-<link rel="icon" id="favicon" href="icons/books.png">
-<link rel="apple-touch-icon" href="icons/books.png">
+<link rel="icon" id="favicon" href="icons/app.png">
+<link rel="apple-touch-icon" href="icons/app.png">
 <!-- 글꼴은 Pretendard (버전 고정). 못 받으면 기기 기본 고딕으로 보인다. -->
 <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.css">
 <style>
 :root{
-  --bg:#f6f4ef; --elev:#fffdf9; --sunken:#ece9e2;
-  --text:#1d1b18; --text-2:#6b665e; --text-3:#a29d94;
-  --sep:rgba(48,36,16,.10); --sep-2:rgba(48,36,16,.17);
-  --chip:rgba(48,36,16,.05); --chip-h:rgba(48,36,16,.09); --field:rgba(48,36,16,.055);
-  --bar:rgba(246,244,239,.82);
-  --sh-1:0 1px 2px rgba(48,36,16,.06),0 0 0 .5px rgba(48,36,16,.06);
-  --sh-2:0 14px 34px -12px rgba(48,36,16,.24),0 0 0 .5px rgba(48,36,16,.06);
-  --sh-3:0 30px 80px rgba(20,15,5,.28);
-  --c-book:#2f7a56; --c-screen:#4458d8; --c-game:#d14d2b; --c-wish:#a8720f;
+  --bg:#ffffff; --elev:#ffffff; --sunken:#eceef3;
+  --text:#17181f; --text-2:#565865; --text-3:#747785;
+  --sep:rgba(20,24,50,.10); --sep-2:rgba(20,24,50,.17);
+  --chip:rgba(20,24,50,.05); --chip-h:rgba(20,24,50,.09); --field:rgba(20,24,50,.055);
+  --bar:rgba(255,255,255,.86);
+  --sh-1:0 1px 2px rgba(20,24,50,.06),0 0 0 .5px rgba(20,24,50,.06);
+  --sh-2:0 14px 34px -12px rgba(20,24,50,.24),0 0 0 .5px rgba(20,24,50,.06);
+  --sh-3:0 30px 80px rgba(14,16,34,.28);
+  --c-book:#2f7a56; --c-screen:#4458d8; --c-game:#c4431f; --c-wish:#94610a;
   --accent:var(--c-book);
+  /* 흰 글씨를 얹는 진한 강조색 (라이트·다크 공통) */
+  --s-book:#2f7a56; --s-screen:#4458d8; --s-game:#c4431f; --s-concert:#a04791; --s-wish:#94610a; --solid:var(--s-book);
   /* 리퀴드 글래스: 반투명 바탕 + 위쪽 빛 반사 + 얇은 테두리 */
   --g-fill:linear-gradient(180deg,rgba(255,255,255,.82),rgba(255,255,255,.52));
   --g-fill-2:linear-gradient(145deg,rgba(255,255,255,.72),rgba(255,255,255,.42) 45%,rgba(255,255,255,.6));
   --g-edge:rgba(255,255,255,.75);
-  --g-hi:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(48,36,16,.05);
-  --g-sh:0 1px 2px rgba(48,36,16,.07),0 6px 16px -8px rgba(48,36,16,.22);
-  --g-track:rgba(48,36,16,.055);
-  --g-menu:rgba(252,250,246,.74);
+  --g-hi:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(20,24,50,.05);
+  --g-sh:0 1px 2px rgba(20,24,50,.07),0 6px 16px -8px rgba(20,24,50,.22);
+  --g-track:rgba(20,24,50,.055);
+  --g-menu:rgba(255,255,255,.82);
   --g-hover:rgba(255,255,255,.7);
   --sans:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"SF Pro Text","Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
   color-scheme:light;
 }
 [data-theme="dark"]{
-  --bg:#121110; --elev:#1c1b19; --sunken:#272522;
-  --text:#f2eee7; --text-2:#a8a299; --text-3:#78736b;
-  --sep:rgba(255,246,230,.10); --sep-2:rgba(255,246,230,.18);
-  --chip:rgba(255,246,230,.07); --chip-h:rgba(255,246,230,.12); --field:rgba(255,246,230,.07);
-  --bar:rgba(18,17,16,.8);
-  --sh-1:0 1px 2px rgba(0,0,0,.4),0 0 0 .5px rgba(255,246,230,.06);
-  --sh-2:0 14px 34px -12px rgba(0,0,0,.7),0 0 0 .5px rgba(255,246,230,.08);
+  --bg:#0d0e14; --elev:#171922; --sunken:#262833;
+  --text:#f5f4f0; --text-2:#b4b6c2; --text-3:#8f92a0;
+  --sep:rgba(235,238,255,.10); --sep-2:rgba(235,238,255,.18);
+  --chip:rgba(235,238,255,.07); --chip-h:rgba(235,238,255,.12); --field:rgba(235,238,255,.07);
+  --bar:rgba(13,14,20,.84);
+  --sh-1:0 1px 2px rgba(0,0,0,.4),0 0 0 .5px rgba(235,238,255,.06);
+  --sh-2:0 14px 34px -12px rgba(0,0,0,.7),0 0 0 .5px rgba(235,238,255,.08);
   --sh-3:0 30px 80px rgba(0,0,0,.7);
   --c-book:#6fcb9c; --c-screen:#97a4ff; --c-game:#ff8f6d; --c-wish:#efb85a;
   --g-fill:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));
@@ -48,21 +50,21 @@
   --g-edge:rgba(255,255,255,.16);
   --g-hi:inset 0 1px 0 rgba(255,255,255,.2),inset 0 -1px 0 rgba(0,0,0,.25);
   --g-sh:0 1px 2px rgba(0,0,0,.4),0 8px 20px -8px rgba(0,0,0,.6);
-  --g-track:rgba(255,246,230,.07);
-  --g-menu:rgba(40,38,35,.68);
+  --g-track:rgba(235,238,255,.07);
+  --g-menu:rgba(34,36,48,.8);
   --g-hover:rgba(255,255,255,.1);
   color-scheme:dark;
 }
-body[data-view="screen"]{--accent:var(--c-screen)}
-body[data-view="games"]{--accent:var(--c-game)}
-body[data-view="concerts"]{--accent:var(--c-concert,#a04791)}
+body[data-view="screen"]{--accent:var(--c-screen);--solid:var(--s-screen)}
+body[data-view="games"]{--accent:var(--c-game);--solid:var(--s-game)}
+body[data-view="concerts"]{--accent:var(--c-concert,#a04791);--solid:var(--s-concert)}
 .k-concert{--kc:var(--c-concert,#a04791)}
 [data-theme="dark"]{--c-concert:#e9a6d8}
 .concert-info{display:grid;gap:8px;margin:12px 0;font-size:14px;overflow-wrap:anywhere}
 .concert-info b{color:var(--text-2);font-weight:500;margin-right:8px}
 .concert-info a{color:var(--accent)}
 #fKind{flex-wrap:wrap}
-body[data-view="wish"]{--accent:var(--c-wish)}
+body[data-view="wish"]{--accent:var(--c-wish);--solid:var(--s-wish)}
 .k-book{--kc:var(--c-book)} .k-movie,.k-drama{--kc:var(--c-screen)} .k-game{--kc:var(--c-game)}
 
 *{box-sizing:border-box}
@@ -85,9 +87,6 @@ input,textarea,select{font-size:16px}
   -webkit-backdrop-filter:saturate(160%) blur(20px);backdrop-filter:saturate(160%) blur(20px)}
 .bar-in{max-width:1180px;margin:0 auto;padding:0 28px;height:58px;display:flex;align-items:center;gap:14px}
 .brand{font-size:19px;font-weight:750;letter-spacing:-.035em;white-space:nowrap;display:flex;align-items:center;gap:8px}
-.bico{width:26px;height:26px;display:block;flex:none}
-.bico.pop{animation:pop .42s cubic-bezier(.2,.9,.3,1.5)}
-@keyframes pop{0%{transform:scale(.6) rotate(-12deg);opacity:.4}100%{transform:none;opacity:1}}
 .tabs{display:flex;gap:2px;margin-left:14px;height:100%}
 .tabs button{position:relative;padding:0 12px;font-size:14.5px;font-weight:560;color:var(--text-2);transition:color .15s;white-space:nowrap}
 .tabs button:hover{color:var(--text)}
@@ -235,7 +234,7 @@ details[open] > summary::before{transform:rotate(45deg)}
 .cover{position:relative;overflow:hidden;background:var(--sunken);container-type:inline-size}
 .cover img{width:100%;height:100%;object-fit:cover;display:block}
 /* 표지가 없으면 제목으로 타이포 표지를 만든다 */
-.ph{--h:200;width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:12% 11%;text-align:left;
+.ph{width:100%;height:100%;display:flex;flex-direction:column;justify-content:space-between;padding:12% 11%;text-align:left;
   background:linear-gradient(165deg,hsl(var(--h) 34% 88%),hsl(calc(var(--h) + 24) 30% 80%));color:hsl(var(--h) 42% 20%)}
 [data-theme="dark"] .ph{background:linear-gradient(165deg,hsl(var(--h) 18% 27%),hsl(calc(var(--h) + 24) 20% 20%));color:hsl(var(--h) 38% 86%)}
 .ph .pt{font-weight:760;font-size:clamp(9px,12cqi,21px);line-height:1.25;letter-spacing:-.035em;
@@ -251,8 +250,6 @@ details[open] > summary::before{transform:rotate(45deg)}
 .yhead{display:flex;align-items:baseline;gap:12px;margin:40px 0 16px}
 .yhead:first-child{margin-top:0}
 .yhead h2{font-size:23px;font-weight:760;letter-spacing:-.03em;margin:0;font-variant-numeric:tabular-nums}
-.yhead span{font-size:13px;color:var(--text-2);font-variant-numeric:tabular-nums;white-space:nowrap}
-.yhead i{flex:1;height:.5px;background:var(--sep-2);align-self:center}
 .grid{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(138px,1fr));gap:28px 20px}
 .card{text-align:left;width:100%;display:block;min-width:0}
 .card .cover{aspect-ratio:2/3;border-radius:8px;box-shadow:var(--sh-1);transition:transform .2s cubic-bezier(.2,.7,.3,1),box-shadow .2s}
@@ -297,7 +294,7 @@ details[open] > summary::before{transform:rotate(45deg)}
 .dcard .btn{margin-top:8px}
 
 /* ============ 위시리스트 ============ */
-.wlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:12px}
+.wlist{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(340px,100%),1fr));gap:12px}
 .wrow{display:flex;gap:14px;align-items:flex-start;padding:14px;border-radius:16px;background:var(--elev);box-shadow:var(--sh-1);cursor:pointer;transition:box-shadow .18s,transform .18s;text-align:left;position:relative}
 .wrow:hover{box-shadow:var(--sh-2);transform:translateY(-2px)}
 .wrow .cover{width:52px;flex:none;aspect-ratio:2/3;border-radius:6px;box-shadow:var(--sh-1)}
@@ -502,7 +499,7 @@ body.modal .tabbar{opacity:0;pointer-events:none;transition:opacity .2s}
   .meta .a{font-size:12px}
   .dscroll{margin:0 -16px;padding:2px 16px 10px}
   .dcard{flex-basis:270px}
-  .wlist{grid-template-columns:1fr}
+  .wlist{grid-template-columns:minmax(0,1fr)}
   /* 작은 화면의 입력 글씨는 모두 16px 이상으로 유지한다. */
   input:not([type=range]),textarea,select{font-size:16px !important}
 }
@@ -515,8 +512,6 @@ body.modal .tabbar{opacity:0;pointer-events:none;transition:opacity .2s}
   .savechip .short{display:inline}
 }
 @media (max-width:520px){
-  .brand span{display:none}
-  .bico{width:28px;height:28px}
   .savechip .full{display:none}
   .savechip .short{display:inline}
   .searchbox{flex:1 1 auto;min-width:0;padding:6px 9px}
@@ -538,10 +533,6 @@ body.modal .tabbar{opacity:0;pointer-events:none;transition:opacity .2s}
 .concert-table tr:last-child td{border-bottom:0}.concert-table tbody tr:hover{background:var(--chip)}
 .concert-open{text-align:left;font-weight:600;min-width:230px;max-width:330px;line-height:1.45}
 .entity-line{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.entity-list{display:grid;gap:8px;margin:16px 0}.entity-list span{padding:8px 10px;border-bottom:1px solid var(--sep)}
-.concert-heading{padding:8px 0 22px;border-bottom:1px solid var(--sep)}
-.concert-heading h1{margin:10px 0 6px;font-size:26px;line-height:1.3;letter-spacing:-.035em;overflow-wrap:anywhere}
-.concert-heading p{margin:0;color:var(--text-2);font-size:15px}
-@media(max-width:860px){.concert-heading{padding-top:58px}.concert-heading h1{font-size:23px}}
 /* iPhone 가로 화면에서도 입력 시 자동 확대를 막는다. 수동 확대는 허용한다. */
 @supports (-webkit-touch-callout:none){input:not([type=range]),textarea,select{font-size:16px !important}}
 
@@ -588,31 +579,245 @@ body.modal .tabbar{opacity:0;pointer-events:none;transition:opacity .2s}
 .hub-parts label{display:flex;align-items:flex-start;gap:10px;min-height:44px;padding:8px 2px;border-bottom:1px solid var(--sep,var(--line))}
 .hub-parts label span{white-space:pre-line;overflow-wrap:anywhere;user-select:text}
 
+
+/* ============ 디자인: 갤러리(gallery) · 극장(theater) ============
+   body[data-look]로 갈린다. 색·아이콘·카드는 함께 쓰고, 맨 위 그림과 상단 바만 다르다. */
+.ic{display:inline-flex;flex:none;font-size:1.35em;line-height:1;vertical-align:-.24em}
+.ic svg{width:1em;height:1em;fill:currentColor;display:block}
+.bar{border-bottom:none}
+.bar-in{height:68px;gap:8px}
+.brand{width:44px;height:44px;justify-content:center;border-radius:14px;background:var(--text);color:var(--bg);font-size:19px;flex:none}
+.tabs{margin-left:8px;gap:3px;height:auto}
+.tabs button{display:flex;align-items:center;justify-content:center;gap:7px;height:44px;min-width:46px;padding:0 10px;border-radius:14px;font-size:14.5px;font-weight:700;color:color-mix(in srgb,var(--c) 82%,var(--text))}
+.tabs button .ic{font-size:23px}
+.tabs button span{display:none}
+.tabs button:hover{color:var(--c);background:var(--chip)}
+.tabs button.on,.tabs button.on:hover{background:var(--solid);color:#fff;padding:0 15px}
+.tabs button.on span{display:inline}
+.tabs button.on::after{display:none}
+[data-view="books"]{--c:var(--c-book)}[data-view="screen"]{--c:var(--c-screen)}[data-view="games"]{--c:var(--c-game)}[data-view="concerts"]{--c:var(--c-concert,#a04791)}[data-view="wish"]{--c:var(--c-wish)}
+.searchbox{height:44px;border-radius:14px;padding:0 13px}
+.searchbox>.ic{font-size:18px;color:var(--text-2)}
+.bar .btn.icon{width:44px;height:44px;padding:0;border-radius:14px;font-size:16px;flex:none}
+.wrap{padding-top:4px}
+/* 상단 바 안이라 흐림 효과가 먹지 않는다. 뒤가 비치지 않게 불투명하게 둔다. */
+.menu{background:var(--elev);-webkit-backdrop-filter:none;backdrop-filter:none;color:var(--text);max-height:calc(100dvh - 76px);overflow-y:auto;overscroll-behavior:contain}
+.menu .seg{display:flex;flex:1}.menu .seg button{flex:1;justify-content:center;padding:7px 8px}
+/* 한 줄 정보: 아이콘 + 글 */
+.mt{display:flex;flex-wrap:wrap;gap:5px 14px;font-size:14px;color:var(--text-2)}
+.mt span{display:inline-flex;align-items:center;gap:5px;min-width:0;overflow-wrap:anywhere}
+.stats{display:flex;flex-wrap:wrap;gap:8px 18px}
+.st{display:inline-flex;align-items:center;gap:6px;font-weight:720;font-variant-numeric:tabular-nums}
+.phead{align-items:center;justify-content:flex-start;gap:10px 22px;margin:28px 0 18px}
+.phead .stats{font-size:17px}
+.yhead{align-items:center;gap:18px}
+.yhead h2{font-size:25px;font-weight:820;letter-spacing:-.04em}
+.yhead .stats{font-size:15.5px;color:var(--text)}
+.toolbar .seg button .ic{font-size:17px}
+.toolbar .btn.icon{width:36px;height:36px;padding:0;border-radius:12px}
+/* 점수 배지 */
+.sc,.lrow .sc{display:inline-grid;place-items:center;min-width:48px;height:33px;padding:0 9px;border-radius:11px;background:var(--scc);color:#fff;font-size:19px;font-weight:820;letter-spacing:-.03em;text-align:center}
+.bigscore{align-items:center;justify-content:center;min-width:92px;height:76px;padding:0 14px;border-radius:24px;background:var(--sunken);color:#fff;font-size:40px;font-weight:840}
+.bigscore:not([style*="color-mix"]){color:var(--text-3)}
+/* 포스터 카드 */
+.grid{grid-template-columns:repeat(auto-fill,minmax(164px,1fr));gap:28px 20px}
+.card .art{position:relative;transition:transform .2s cubic-bezier(.2,.7,.3,1)}
+.card:hover .art{transform:translateY(-4px)}
+.card .cover,.card:hover .cover,.card:active .cover{border-radius:16px;transform:none;box-shadow:0 14px 26px -16px rgba(10,12,40,.7),0 0 0 .5px var(--sep)}
+.card .sc{position:absolute;left:9px;bottom:9px;min-width:50px;height:35px;font-size:20px}
+.kd{position:absolute;right:9px;top:9px;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:rgba(14,14,24,.68);color:#fff;font-size:14px}
+.meta .t{font-size:15px;font-weight:680}
+.lrow{border-radius:18px;grid-template-columns:52px 54px 1fr auto}
+.lrow .cover{width:54px;border-radius:10px}.lmain .t .ic{color:var(--text-2);font-size:1.15em}
+.lmain .t{font-size:16px;font-weight:690}
+.dcard{border-radius:22px;padding:14px;flex-basis:330px}.dcard .cover{width:76px;border-radius:12px}.dcard .t{font-size:16px;font-weight:720}
+.btn .ic{font-size:1.2em;margin-right:5px;vertical-align:-.22em}.btn.icon .ic{margin:0;font-size:1.35em}
+.wrow{border-radius:22px}.wrow .cover{width:72px;border-radius:12px}.wt{font-size:16px;font-weight:700}.wt .ic{margin-right:6px;color:var(--kc)}
+.eico{width:auto;height:auto;font-size:52px;color:var(--accent)}
+/* 갤러리 배너 */
+.hA{--deep:color-mix(in srgb,var(--solid) 48%,#0b0a20);position:relative;height:236px;margin-bottom:22px;border-radius:28px;overflow:hidden;background:var(--deep);color:#fff}
+.hA .fan{position:absolute;inset:0;display:flex;justify-content:flex-end;gap:16px;padding-right:36px;transform:rotate(-9deg) translate(26px,-58px)}
+.hA .cover{flex:none;width:158px;height:237px;border-radius:16px;margin-top:20px}.hA .cover:nth-child(even){margin-top:82px}
+.hA::before{content:"";position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,var(--deep) 28%,transparent 86%)}
+.hA .in{position:relative;z-index:2;height:100%;padding:30px 36px;display:flex;flex-direction:column;justify-content:space-between}
+.hA h1{margin:0;font-size:44px;font-weight:830;letter-spacing:-.045em;line-height:1.1}
+.hA .stats{font-size:21px}
+/* 극장: 작품 하나를 크게 */
+.hB{position:relative;margin:-72px calc(50% - 50vw) 0;overflow:hidden;color:#fff;background:#0d0e14}
+.hB .back{position:absolute;inset:0;background:linear-gradient(120deg,hsl(var(--h) 45% 16%),hsl(calc(var(--h) + 40) 50% 34%))}
+.hB .back img{position:absolute;inset:-50px;width:calc(100% + 100px);height:calc(100% + 100px);object-fit:cover;filter:blur(26px) saturate(150%)}
+.hB::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(9,10,16,.88),rgba(9,10,16,.6) 55%,rgba(9,10,16,.24)),linear-gradient(rgba(9,10,16,.6),transparent 26%,transparent 60%,rgba(9,10,16,.6))}
+.hB .in{position:relative;z-index:1;max-width:1180px;margin:0 auto;padding:108px 28px 40px;display:flex;align-items:center;justify-content:space-between;gap:40px}
+.hB .hm{min-width:0;flex:1}
+.now{display:flex;align-items:center;gap:7px;font-size:16px;font-weight:690;color:#ffd976}
+.hB h2{margin:8px 0 14px;font-size:clamp(32px,4.6vw,56px);line-height:1.1;font-weight:840;letter-spacing:-.05em;word-break:keep-all;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;padding-bottom:.06em}
+.hB .mt{font-size:16px;color:#e6e7ee}
+.ha{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+.btn.go{height:48px;padding:0 20px;border-radius:16px;font-size:15.5px;font-weight:720;background:#f3f1ea;color:#101116}.btn.go:hover{background:#fff}
+.btn.go.sub{background:rgba(255,255,255,.18);color:#fff}.btn.go.sub:hover{background:rgba(255,255,255,.26)}
+.hc{position:relative;flex:none;width:228px}.hc .cover{aspect-ratio:2/3;border-radius:20px;box-shadow:0 30px 60px -20px rgba(0,0,0,.8)}
+.hB.k-concert .hc .cover{aspect-ratio:3/4}
+.hc .sc{position:absolute;left:12px;bottom:12px;min-width:62px;height:44px;font-size:26px;border-radius:14px}
+body.over .bar{background:none;-webkit-backdrop-filter:none;backdrop-filter:none;color:#fff}
+body.over .brand,body.over .bar .btn.primary{background:#f3f1ea;color:#101116}
+body.over .tabs{background:rgba(9,10,16,.55);border-radius:16px}
+body.over .tabs button:not(.on){color:#eceaf4}body.over .tabs button:not(.on):hover{background:rgba(255,255,255,.14)}
+body.over .searchbox{background:rgba(9,10,16,.55)}body.over .searchbox>.ic,body.over .searchbox input::placeholder,body.over .savechip{color:#dcdde6}
+body.over #menuBtn{background:rgba(9,10,16,.55)}
+/* 공연 카드 */
+.evs{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:18px}
+.ev{min-width:0;max-width:none;width:100%;text-align:left;font-weight:400;line-height:1.4;transition:transform .2s cubic-bezier(.2,.7,.3,1)}
+.ev:hover{transform:translateY(-3px)}
+.ev b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;font-size:16.5px;font-weight:760;line-height:1.32;letter-spacing:-.025em;overflow-wrap:anywhere}
+.ev .mt{margin-top:7px;font-size:13.5px;gap:3px 12px}
+.ev .cover{flex:none}
+.ev.po{display:flex;gap:18px;align-items:center}
+.ev.po .cover{width:135px;height:180px;border-radius:16px;box-shadow:0 14px 26px -16px rgba(10,12,40,.7),0 0 0 .5px var(--sep)}
+.ev.po .m{min-width:0;flex:1}.ev.po .mt{flex-direction:column}
+.tag{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;margin-bottom:9px;border-radius:10px;font-size:13px;font-weight:700;background:color-mix(in srgb,var(--kc) 15%,transparent);color:color-mix(in srgb,var(--kc) 80%,var(--text))}
+.dt{font-size:40px;line-height:.95;font-weight:850;letter-spacing:-.03em;font-variant-numeric:tabular-nums}.dt small{margin-left:7px;font-size:15px;font-weight:650;letter-spacing:0}
+.ev.bk{position:relative;height:224px;border-radius:24px;overflow:hidden;color:#fff;background:#14151d}
+.ev.bk .cover{position:absolute;inset:0;background:none}.ev.bk .cover img{object-position:50% 34%}
+.ph.evph{align-items:center;justify-content:center;padding:0;background:linear-gradient(160deg,hsl(var(--h) 56% 78%),hsl(calc(var(--h) + 34) 52% 62%));color:hsl(var(--h) 60% 22%)}
+[data-theme="dark"] .ph.evph{background:linear-gradient(160deg,hsl(var(--h) 40% 38%),hsl(calc(var(--h) + 34) 44% 26%));color:hsl(var(--h) 80% 90%)}
+.evph .ic{font-size:64px}
+.ev.bk .evph{align-items:flex-end;padding-right:44px}.ev.bk .evph .ic{font-size:104px}
+.ev.bk::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,11,18,.93),rgba(10,11,18,.78) 48%,rgba(10,11,18,.08))}
+.ev.bk .m{position:absolute;z-index:1;inset:20px;display:flex;flex-direction:column;justify-content:space-between}.ev.bk .mt{color:#eceaf4}.ev.bk b{max-width:86%}
+.ev.tk{position:relative;display:flex;min-height:192px;border-radius:24px;overflow:hidden;background:hsl(var(--h) 62% 90%);color:hsl(var(--h) 58% 19%)}
+[data-theme="dark"] .ev.tk{background:hsl(var(--h) 38% 20%);color:hsl(var(--h) 72% 90%)}
+.ev.tk .cover{width:144px;min-height:192px;background:none}.ev.tk .cover img{position:absolute;inset:0}
+.ev.tk::before,.ev.tk::after{content:"";position:absolute;z-index:1;left:133px;width:22px;height:22px;border-radius:50%;background:var(--bg)}.ev.tk::before{top:-11px}.ev.tk::after{bottom:-11px}
+.ev.tk .m{flex:1;min-width:0;display:flex;flex-direction:column;justify-content:space-between;gap:12px;padding:18px 16px 16px 22px}
+.ev.tk .up{display:flex;justify-content:space-between;align-items:flex-start}.ev.tk .up>.ic{font-size:27px}.ev.tk .mt{color:inherit}
+/* 상세 */
+.hero .wash{opacity:.62}.hero .cover{width:150px;border-radius:16px}
+.sheet.k-concert .hero .cover{aspect-ratio:3/4;width:168px}
+.hero h1{font-size:28px;font-weight:820;margin:0 0 10px}.hero .hm{min-width:0}.hero .mt{color:var(--text);font-size:14.5px;flex-direction:column}
+.stseg[hidden]{display:none}
+@media (max-width:1080px) and (min-width:861px){.tabs button{padding:0 6px;min-width:42px}.tabs button.on{padding:0 12px}.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
+@media (max-width:860px){
+  .bar-in{height:60px;gap:7px}.brand{display:none}.bar .grow{display:none}.searchbox{flex:1 1 auto}
+  .wrap{padding-top:4px}
+  .tabbar{border-top:none;padding:7px 6px calc(8px + env(safe-area-inset-bottom))}
+  .tabbar button{gap:3px;font-size:12px;font-weight:600;color:var(--text-2);padding:0}
+  .tabbar .p{display:grid;place-items:center;width:52px;height:31px;border-radius:16px}.tabbar .ic{font-size:25px}
+  .tabbar button.on{color:var(--c);font-weight:740}.tabbar .on .p{background:color-mix(in srgb,var(--c) 17%,transparent)}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:22px 14px}
+  .menu{max-height:calc(100dvh - 150px - env(safe-area-inset-bottom))}
+  .hA{height:188px;border-radius:24px;margin-bottom:18px}.hA .in{padding:22px 22px 20px}.hA h1{font-size:31px}.hA .stats{font-size:18px;gap:16px}
+  .hA .fan{padding-right:0;gap:12px;transform:rotate(-9deg) translate(34px,-46px)}.hA .cover{width:112px;height:168px}.hA .cover:nth-child(even){margin-top:64px}
+  .hA::before{background:linear-gradient(90deg,var(--deep) 42%,color-mix(in srgb,var(--deep) 60%,transparent) 66%,transparent)}
+  .hB{margin-top:-64px}.hB .in{padding:86px 20px 26px;flex-direction:column-reverse;align-items:stretch;gap:18px}.hc{width:172px;align-self:center}.hB h2{font-size:32px}.ha{margin-top:18px}.ha .btn{flex:1}
+  .evs{grid-template-columns:minmax(0,1fr);gap:14px}
+  .hero .cover{width:116px}.sheet.k-concert .hero .cover{width:126px}.hero h1{font-size:23px}
+  .lrow{grid-template-columns:54px 1fr auto}.lrow .ld{display:none}
+}
+@media (max-width:520px){.lrow .cover{width:54px}}
 </style>
 
+<!-- 아이콘: Phosphor Icons 2.1.1 (MIT, icons/LICENSE-phosphor). r- 선, d- 투톤, f- 채움, b- 굵은 선 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="r-book-open" viewBox="0 0 256 256"><path d="M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></symbol>
+<symbol id="r-film-slate" viewBox="0 0 256 256"><path d="M216,104H102.09L210,75.51a8,8,0,0,0,5.68-9.84l-8.16-30a15.93,15.93,0,0,0-19.42-11.13L35.81,64.74a15.75,15.75,0,0,0-9.7,7.4,15.51,15.51,0,0,0-1.55,12L32,111.56c0,.14,0,.29,0,.44v88a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V112A8,8,0,0,0,216,104ZM192.16,40l6,22.07-22.62,6L147.42,51.83Zm-66.69,17.6,28.12,16.24-36.94,9.75L88.53,67.37Zm-79.4,44.62-6-22.08,26.5-7L94.69,89.4ZM208,200H48V120H208v80Z"/></symbol>
+<symbol id="r-game-controller" viewBox="0 0 256 256"><path d="M176,112H152a8,8,0,0,1,0-16h24a8,8,0,0,1,0,16ZM104,96H96V88a8,8,0,0,0-16,0v8H72a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0v-8h8a8,8,0,0,0,0-16ZM241.48,200.65a36,36,0,0,1-54.94,4.81c-.12-.12-.24-.24-.35-.37L146.48,160h-37L69.81,205.09l-.35.37A36.08,36.08,0,0,1,44,216,36,36,0,0,1,8.56,173.75a.68.68,0,0,1,0-.14L24.93,89.52A59.88,59.88,0,0,1,83.89,40H172a60.08,60.08,0,0,1,59,49.25c0,.06,0,.12,0,.18l16.37,84.17a.68.68,0,0,1,0,.14A35.74,35.74,0,0,1,241.48,200.65ZM172,144a44,44,0,0,0,0-88H83.89A43.9,43.9,0,0,0,40.68,92.37l0,.13L24.3,176.59A20,20,0,0,0,58,194.3l41.92-47.59a8,8,0,0,1,6-2.71Zm59.7,32.59-8.74-45A60,60,0,0,1,172,160h-4.2L198,194.31a20.09,20.09,0,0,0,17.46,5.39,20,20,0,0,0,16.23-23.11Z"/></symbol>
+<symbol id="r-ticket" viewBox="0 0 256 256"><path d="M232,104a8,8,0,0,0,8-8V64a16,16,0,0,0-16-16H32A16,16,0,0,0,16,64V96a8,8,0,0,0,8,8,24,24,0,0,1,0,48,8,8,0,0,0-8,8v32a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V160a8,8,0,0,0-8-8,24,24,0,0,1,0-48ZM32,167.2a40,40,0,0,0,0-78.4V64H88V192H32Zm192,0V192H104V64H224V88.8a40,40,0,0,0,0,78.4Z"/></symbol>
+<symbol id="r-bookmark-simple" viewBox="0 0 256 256"><path d="M184,32H72A16,16,0,0,0,56,48V224a8,8,0,0,0,12.24,6.78L128,193.43l59.77,37.35A8,8,0,0,0,200,224V48A16,16,0,0,0,184,32Zm0,177.57-51.77-32.35a8,8,0,0,0-8.48,0L72,209.57V48H184Z"/></symbol>
+<symbol id="r-television-simple" viewBox="0 0 256 256"><path d="M216,64H147.31l34.35-34.34a8,8,0,1,0-11.32-11.32L128,60.69,85.66,18.34A8,8,0,0,0,74.34,29.66L108.69,64H40A16,16,0,0,0,24,80V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V80A16,16,0,0,0,216,64Zm0,136H40V80H216V200Z"/></symbol>
+<symbol id="r-popcorn" viewBox="0 0 256 256"><path d="M229.52,74.21a8,8,0,0,0-7.13-2A44,44,0,0,0,168,41.67a44,44,0,0,0-80,0,44,44,0,0,0-54.4,30.51,8,8,0,0,0-9.4,9.65L54.76,211.67A16,16,0,0,0,70.34,224H185.66a16,16,0,0,0,15.58-12.33L231.79,81.83A8,8,0,0,0,229.52,74.21ZM76,56a27.68,27.68,0,0,1,13.11,3.26,8,8,0,0,0,11.56-5.34,28,28,0,0,1,54.66,0,8,8,0,0,0,11.56,5.34A28,28,0,0,1,207,76.54l-38.56,11-34.49-13.8a16,16,0,0,0-11.88,0L87.57,87.56,49,76.54A28,28,0,0,1,76,56ZM70.34,208,42.91,91.44l37.85,10.81L94.86,208ZM145,208H111L96.75,101.12,128,88.62l31.25,12.5Zm40.66,0H161.14l14.1-105.75,37.85-10.81Z"/></symbol>
+<symbol id="r-microphone-stage" viewBox="0 0 256 256"><path d="M168,16A72.07,72.07,0,0,0,96,88a73.29,73.29,0,0,0,.63,9.42L27.12,192.22A15.93,15.93,0,0,0,28.71,213L43,227.29a15.93,15.93,0,0,0,20.78,1.59l94.81-69.53A73.29,73.29,0,0,0,168,160a72,72,0,1,0,0-144Zm56,72a55.72,55.72,0,0,1-11.16,33.52L134.49,43.16A56,56,0,0,1,224,88ZM54.32,216,40,201.68,102.14,117A72.37,72.37,0,0,0,139,153.86ZM112,88a55.67,55.67,0,0,1,11.16-33.51l78.34,78.34A56,56,0,0,1,112,88Zm-2.35,58.34a8,8,0,0,1,0,11.31l-8,8a8,8,0,1,1-11.31-11.31l8-8A8,8,0,0,1,109.67,146.33Z"/></symbol>
+<symbol id="r-users-three" viewBox="0 0 256 256"><path d="M244.8,150.4a8,8,0,0,1-11.2-1.6A51.6,51.6,0,0,0,192,128a8,8,0,0,1-7.37-4.89,8,8,0,0,1,0-6.22A8,8,0,0,1,192,112a24,24,0,1,0-23.24-30,8,8,0,1,1-15.5-4A40,40,0,1,1,219,117.51a67.94,67.94,0,0,1,27.43,21.68A8,8,0,0,1,244.8,150.4ZM190.92,212a8,8,0,1,1-13.84,8,57,57,0,0,0-98.16,0,8,8,0,1,1-13.84-8,72.06,72.06,0,0,1,33.74-29.92,48,48,0,1,1,58.36,0A72.06,72.06,0,0,1,190.92,212ZM128,176a32,32,0,1,0-32-32A32,32,0,0,0,128,176ZM72,120a8,8,0,0,0-8-8A24,24,0,1,1,87.24,82a8,8,0,1,0,15.5-4A40,40,0,1,0,37,117.51,67.94,67.94,0,0,0,9.6,139.19a8,8,0,1,0,12.8,9.61A51.6,51.6,0,0,1,64,128,8,8,0,0,0,72,120Z"/></symbol>
+<symbol id="r-balloon" viewBox="0 0 256 256"><path d="M128,16a88.1,88.1,0,0,0-88,88c0,23.43,9.4,49.42,25.13,69.5,12.08,15.41,26.5,26,41.91,31.09L96.65,228.85A8,8,0,0,0,104,240h48a8,8,0,0,0,7.35-11.15L149,204.59c15.4-5.07,29.83-15.68,41.91-31.09C206.6,153.42,216,127.43,216,104A88.1,88.1,0,0,0,128,16Zm11.87,208H116.13l6.94-16.19c1.64.12,3.28.19,4.93.19s3.29-.07,4.93-.19Zm38.4-60.37C163.94,181.93,146.09,192,128,192s-35.94-10.07-50.27-28.37C64.12,146.27,56,124,56,104a72,72,0,0,1,144,0C200,124,191.88,146.27,178.27,163.63Zm-1-59.74A8.52,8.52,0,0,1,176,104a8,8,0,0,1-7.88-6.68,41.29,41.29,0,0,0-33.43-33.43,8,8,0,1,1,2.64-15.78,57.5,57.5,0,0,1,46.57,46.57A8,8,0,0,1,177.32,103.89Z"/></symbol>
+<symbol id="r-confetti" viewBox="0 0 256 256"><path d="M111.49,52.63a15.8,15.8,0,0,0-26,5.77L33,202.78A15.83,15.83,0,0,0,47.76,224a16,16,0,0,0,5.46-1l144.37-52.5a15.8,15.8,0,0,0,5.78-26Zm-8.33,135.21-35-35,13.16-36.21,58.05,58.05Zm-55,20,14-38.41,24.45,24.45ZM156,168.64,87.36,100l13-35.87,91.43,91.43ZM160,72a37.8,37.8,0,0,1,3.84-15.58C169.14,45.83,179.14,40,192,40c6.7,0,11-2.29,13.65-7.21A22,22,0,0,0,208,23.94,8,8,0,0,1,224,24c0,12.86-8.52,32-32,32-6.7,0-11,2.29-13.65,7.21A22,22,0,0,0,176,72.06,8,8,0,0,1,160,72ZM136,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm101.66,82.34a8,8,0,1,1-11.32,11.31l-16-16a8,8,0,0,1,11.32-11.32Zm4.87-42.75-24,8a8,8,0,0,1-5.06-15.18l24-8a8,8,0,0,1,5.06,15.18Z"/></symbol>
+<symbol id="r-calendar-blank" viewBox="0 0 256 256"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z"/></symbol>
+<symbol id="r-map-pin" viewBox="0 0 256 256"><path d="M128,64a40,40,0,1,0,40,40A40,40,0,0,0,128,64Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,128Zm0-112a88.1,88.1,0,0,0-88,88c0,31.4,14.51,64.68,42,96.25a254.19,254.19,0,0,0,41.45,38.3,8,8,0,0,0,9.18,0A254.19,254.19,0,0,0,174,200.25c27.45-31.57,42-64.85,42-96.25A88.1,88.1,0,0,0,128,16Zm0,206c-16.53-13-72-60.75-72-118a72,72,0,0,1,144,0C200,161.23,144.53,209,128,222Z"/></symbol>
+<symbol id="r-user" viewBox="0 0 256 256"><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></symbol>
+<symbol id="r-star" viewBox="0 0 256 256"><path d="M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.15a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86a16.46,16.46,0,0,0-9.37,28.86l45,38.83L53,211.75a16.38,16.38,0,0,0,24.5,17.82L128,198.49l50.53,31.08A16.4,16.4,0,0,0,203,211.75l-13.76-58.07,45-38.83A16.43,16.43,0,0,0,239.18,97.26Zm-15.34,5.47-48.7,42a8,8,0,0,0-2.56,7.91l14.88,62.8a.37.37,0,0,1-.17.48c-.18.14-.23.11-.38,0l-54.72-33.65a8,8,0,0,0-8.38,0L69.09,215.94c-.15.09-.19.12-.38,0a.37.37,0,0,1-.17-.48l14.88-62.8a8,8,0,0,0-2.56-7.91l-48.7-42c-.12-.1-.23-.19-.13-.5s.18-.27.33-.29l63.92-5.16A8,8,0,0,0,103,91.86l24.62-59.61c.08-.17.11-.25.35-.25s.27.08.35.25L153,91.86a8,8,0,0,0,6.75,4.92l63.92,5.16c.15,0,.24,0,.33.29S224,102.63,223.84,102.73Z"/></symbol>
+<symbol id="r-play" viewBox="0 0 256 256"><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></symbol>
+<symbol id="r-squares-four" viewBox="0 0 256 256"><path d="M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48Z"/></symbol>
+<symbol id="r-list-bullets" viewBox="0 0 256 256"><path d="M80,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H88A8,8,0,0,1,80,64Zm136,56H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm0,64H88a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16ZM44,52A12,12,0,1,0,56,64,12,12,0,0,0,44,52Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,44,116Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,44,180Z"/></symbol>
+<symbol id="r-table" viewBox="0 0 256 256"><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM40,112H80v32H40Zm56,0H216v32H96ZM216,64V96H40V64ZM40,160H80v32H40Zm176,32H96V160H216v32Z"/></symbol>
+<symbol id="r-gear-six" viewBox="0 0 256 256"><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm109.94-52.79a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A112.1,112.1,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.62a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21Zm-15,34.91-28.57,16.25a8,8,0,0,0-3,3c-.58,1-1.19,2.06-1.81,3.06a7.94,7.94,0,0,0-1.22,4.21l-.15,32.25a95.89,95.89,0,0,1-25.37,14.3L134,199.13a8,8,0,0,0-3.91-1h-.19c-1.21,0-2.43,0-3.64,0a8.08,8.08,0,0,0-4.1,1l-28.84,16.1A96,96,0,0,1,67.88,201l-.11-32.2a8,8,0,0,0-1.22-4.22c-.62-1-1.23-2-1.8-3.06a8.09,8.09,0,0,0-3-3.06l-28.6-16.29a90.49,90.49,0,0,1,0-28.26L61.67,97.63a8,8,0,0,0,3-3c.58-1,1.19-2.06,1.81-3.06a7.94,7.94,0,0,0,1.22-4.21l.15-32.25a95.89,95.89,0,0,1,25.37-14.3L122,56.87a8,8,0,0,0,4.1,1c1.21,0,2.43,0,3.64,0a8.08,8.08,0,0,0,4.1-1l28.84-16.1A96,96,0,0,1,188.12,55l.11,32.2a8,8,0,0,0,1.22,4.22c.62,1,1.23,2,1.8,3.06a8.09,8.09,0,0,0,3,3.06l28.6,16.29A90.49,90.49,0,0,1,222.9,142.12Z"/></symbol>
+<symbol id="r-monitor-play" viewBox="0 0 256 256"><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224Zm-3.56-110.66-48-32A8,8,0,0,0,104,88v64a8,8,0,0,0,12.44,6.66l48-32a8,8,0,0,0,0-13.32ZM120,137.05V103l25.58,17Z"/></symbol>
+<symbol id="d-book-open" viewBox="0 0 256 256"><path d="M232,56V200H160a32,32,0,0,0-32,32,32,32,0,0,0-32-32H24V56H96a32,32,0,0,1,32,32,32,32,0,0,1,32-32Z" opacity="0.2"/><path d="M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z"/></symbol>
+<symbol id="d-film-slate" viewBox="0 0 256 256"><path d="M67.71,64.59l47.79,27.6L40.43,112,32.27,82a7.76,7.76,0,0,1,5.58-9.52ZM199.84,37.76a7.9,7.9,0,0,0-9.66-5.49L126.61,49.05,174.4,76.64,208,67.77Z" opacity="0.2"/><path d="M216,104H102.09L210,75.51a8,8,0,0,0,5.68-9.84l-8.16-30a15.93,15.93,0,0,0-19.42-11.13L35.81,64.74a15.75,15.75,0,0,0-9.7,7.4,15.51,15.51,0,0,0-1.55,12L32,111.56c0,.14,0,.29,0,.44v88a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V112A8,8,0,0,0,216,104ZM192.16,40l6,22.07-22.62,6L147.42,51.83Zm-66.69,17.6,28.12,16.24-36.94,9.75L88.53,67.37Zm-79.4,44.62-6-22.08,26.5-7L94.69,89.4ZM208,200H48V120H208v80Z"/></symbol>
+<symbol id="d-game-controller" viewBox="0 0 256 256"><path d="M216.86,207.57a28,28,0,0,1-24.66-7.77L150.09,152H172a51.94,51.94,0,0,0,51.2-61h0l16.36,84.17A28,28,0,0,1,216.86,207.57Z" opacity="0.2"/><path d="M176,112H152a8,8,0,0,1,0-16h24a8,8,0,0,1,0,16ZM104,96H96V88a8,8,0,0,0-16,0v8H72a8,8,0,0,0,0,16h8v8a8,8,0,0,0,16,0v-8h8a8,8,0,0,0,0-16ZM241.48,200.65a36,36,0,0,1-54.94,4.81c-.12-.12-.24-.24-.35-.37L146.48,160h-37L69.81,205.09l-.35.37A36.08,36.08,0,0,1,44,216,36,36,0,0,1,8.56,173.75a.68.68,0,0,1,0-.14L24.93,89.52A59.88,59.88,0,0,1,83.89,40H172a60.08,60.08,0,0,1,59,49.25c0,.06,0,.12,0,.18l16.37,84.17a.68.68,0,0,1,0,.14A35.74,35.74,0,0,1,241.48,200.65ZM172,144a44,44,0,0,0,0-88H83.89A43.9,43.9,0,0,0,40.68,92.37l0,.13L24.3,176.59A20,20,0,0,0,58,194.3l41.92-47.59a8,8,0,0,1,6-2.71Zm59.7,32.59-8.74-45A60,60,0,0,1,172,160h-4.2L198,194.31a20.09,20.09,0,0,0,17.46,5.39,20,20,0,0,0,16.23-23.11Z"/></symbol>
+<symbol id="d-ticket" viewBox="0 0 256 256"><path d="M200,128a32,32,0,0,0,32,32v32a8,8,0,0,1-8,8H96V56H224a8,8,0,0,1,8,8V96A32,32,0,0,0,200,128Z" opacity="0.2"/><path d="M232,104a8,8,0,0,0,8-8V64a16,16,0,0,0-16-16H32A16,16,0,0,0,16,64V96a8,8,0,0,0,8,8,24,24,0,0,1,0,48,8,8,0,0,0-8,8v32a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V160a8,8,0,0,0-8-8,24,24,0,0,1,0-48ZM32,167.2a40,40,0,0,0,0-78.4V64H88V192H32Zm192,0V192H104V64H224V88.8a40,40,0,0,0,0,78.4Z"/></symbol>
+<symbol id="d-bookmark-simple" viewBox="0 0 256 256"><path d="M192,48V224l-64-40L64,224V48a8,8,0,0,1,8-8H184A8,8,0,0,1,192,48Z" opacity="0.2"/><path d="M184,32H72A16,16,0,0,0,56,48V224a8,8,0,0,0,12.24,6.78L128,193.43l59.77,37.35A8,8,0,0,0,200,224V48A16,16,0,0,0,184,32Zm0,177.57-51.77-32.35a8,8,0,0,0-8.48,0L72,209.57V48H184Z"/></symbol>
+<symbol id="d-television-simple" viewBox="0 0 256 256"><path d="M224,80V200a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V80a8,8,0,0,1,8-8H216A8,8,0,0,1,224,80Z" opacity="0.2"/><path d="M216,64H147.31l34.35-34.34a8,8,0,1,0-11.32-11.32L128,60.69,85.66,18.34A8,8,0,0,0,74.34,29.66L108.69,64H40A16,16,0,0,0,24,80V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V80A16,16,0,0,0,216,64Zm0,136H40V80H216V200Z"/></symbol>
+<symbol id="d-popcorn" viewBox="0 0 256 256"><path d="M88,96l16,120H70.34a8,8,0,0,1-7.79-6.17L32,80Zm80,0L152,216h33.66a8,8,0,0,0,7.79-6.17L224,80Z" opacity="0.2"/><path d="M229.52,74.21a8,8,0,0,0-7.13-2A44,44,0,0,0,168,41.67a44,44,0,0,0-80,0,44,44,0,0,0-54.4,30.51,8,8,0,0,0-9.4,9.65L54.76,211.67A16,16,0,0,0,70.34,224H185.66a16,16,0,0,0,15.58-12.33L231.79,81.83A8,8,0,0,0,229.52,74.21ZM76,56a27.68,27.68,0,0,1,13.11,3.26,8,8,0,0,0,11.56-5.34,28,28,0,0,1,54.66,0,8,8,0,0,0,11.56,5.34A28,28,0,0,1,207,76.54l-38.56,11-34.49-13.8a16,16,0,0,0-11.88,0L87.57,87.56,49,76.54A28,28,0,0,1,76,56Zm83.25,45.11L145,208H111L96.75,101.11,128,88.62ZM42.91,91.44l37.85,10.81L94.86,208H70.34ZM185.66,208H161.14l14.1-105.75,37.85-10.81Z"/></symbol>
+<symbol id="d-microphone-stage" viewBox="0 0 256 256"><path d="M156.5,151,59,222.45a8,8,0,0,1-10.38-.79l-14.3-14.3A8,8,0,0,1,33.55,197L105,99.5l0,0A64,64,0,0,0,156.48,151Z" opacity="0.2"/><path d="M168,16A72.07,72.07,0,0,0,96,88a73.29,73.29,0,0,0,.63,9.42L27.12,192.22A15.93,15.93,0,0,0,28.71,213L43,227.29a15.93,15.93,0,0,0,20.78,1.59l94.81-69.53A73.29,73.29,0,0,0,168,160a72,72,0,1,0,0-144Zm56,72a55.72,55.72,0,0,1-11.16,33.52L134.49,43.16A56,56,0,0,1,224,88ZM54.32,216,40,201.68,102.14,117A72.37,72.37,0,0,0,139,153.86ZM112,88a55.67,55.67,0,0,1,11.16-33.51l78.34,78.34A56,56,0,0,1,112,88Zm-2.35,58.34a8,8,0,0,1,0,11.31l-8,8a8,8,0,1,1-11.31-11.31l8-8A8,8,0,0,1,109.67,146.33Z"/></symbol>
+<symbol id="d-users-three" viewBox="0 0 256 256"><path d="M168,144a40,40,0,1,1-40-40A40,40,0,0,1,168,144ZM64,56A32,32,0,1,0,96,88,32,32,0,0,0,64,56Zm128,0a32,32,0,1,0,32,32A32,32,0,0,0,192,56Z" opacity="0.2"/><path d="M244.8,150.4a8,8,0,0,1-11.2-1.6A51.6,51.6,0,0,0,192,128a8,8,0,0,1,0-16,24,24,0,1,0-23.24-30,8,8,0,1,1-15.5-4A40,40,0,1,1,219,117.51a67.94,67.94,0,0,1,27.43,21.68A8,8,0,0,1,244.8,150.4ZM190.92,212a8,8,0,1,1-13.85,8,57,57,0,0,0-98.15,0,8,8,0,1,1-13.84-8,72.06,72.06,0,0,1,33.74-29.92,48,48,0,1,1,58.36,0A72.06,72.06,0,0,1,190.92,212ZM128,176a32,32,0,1,0-32-32A32,32,0,0,0,128,176ZM72,120a8,8,0,0,0-8-8A24,24,0,1,1,87.24,82a8,8,0,1,0,15.5-4A40,40,0,1,0,37,117.51,67.94,67.94,0,0,0,9.6,139.19a8,8,0,1,0,12.8,9.61A51.6,51.6,0,0,1,64,128,8,8,0,0,0,72,120Z"/></symbol>
+<symbol id="d-balloon" viewBox="0 0 256 256"><path d="M137.89,199.13h0L152,232H104l14.09-32.87h0C78.59,192.18,48,144.83,48,104a80,80,0,0,1,160,0C208,144.83,177.41,192.18,137.89,199.13Z" opacity="0.2"/><path d="M128,16a88.1,88.1,0,0,0-88,88c0,23.43,9.4,49.42,25.13,69.5,12.08,15.41,26.5,26,41.91,31.09L96.65,228.85A8,8,0,0,0,104,240h48a8,8,0,0,0,7.35-11.15L149,204.59c15.4-5.07,29.83-15.68,41.91-31.09C206.6,153.42,216,127.43,216,104A88.1,88.1,0,0,0,128,16Zm11.87,208H116.13l6.94-16.19c1.64.12,3.28.19,4.93.19s3.29-.07,4.93-.19Zm38.4-60.37C163.94,181.93,146.09,192,128,192s-35.94-10.07-50.27-28.37C64.12,146.27,56,124,56,104a72,72,0,0,1,144,0C200,124,191.88,146.27,178.27,163.63Zm-1-59.74A8.52,8.52,0,0,1,176,104a8,8,0,0,1-7.88-6.68,41.29,41.29,0,0,0-33.43-33.43,8,8,0,1,1,2.64-15.78,57.5,57.5,0,0,1,46.57,46.57A8,8,0,0,1,177.32,103.89Z"/></symbol>
+<symbol id="d-confetti" viewBox="0 0 256 256"><path d="M58.89,154.89l42.22,42.22-50.63,18.4a7.79,7.79,0,0,1-10-10Zm138.82-4.72L105.83,58.29A7.79,7.79,0,0,0,93,61.14l-14.9,41,75.82,75.82,41-14.9A7.79,7.79,0,0,0,197.71,150.17Z" opacity="0.2"/><path d="M111.49,52.63a15.8,15.8,0,0,0-26,5.77L33,202.78A15.83,15.83,0,0,0,47.76,224a16,16,0,0,0,5.46-1l144.37-52.5a15.8,15.8,0,0,0,5.78-26Zm-8.33,135.21-35-35,13.16-36.21,58.05,58.05Zm-55,20,14-38.41,24.45,24.45ZM156,168.64,87.36,100l13-35.87,91.43,91.43ZM160,72a37.8,37.8,0,0,1,3.84-15.58C169.14,45.83,179.14,40,192,40c6.7,0,11-2.29,13.65-7.21A22,22,0,0,0,208,23.94,8,8,0,0,1,224,24c0,12.86-8.52,32-32,32-6.7,0-11,2.29-13.65,7.21A22,22,0,0,0,176,72.06,8,8,0,0,1,160,72ZM136,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm101.66,82.34a8,8,0,1,1-11.32,11.31l-16-16a8,8,0,0,1,11.32-11.32Zm4.87-42.75-24,8a8,8,0,0,1-5.06-15.18l24-8a8,8,0,0,1,5.06,15.18Z"/></symbol>
+<symbol id="d-calendar-blank" viewBox="0 0 256 256"><path d="M216,48V88H40V48a8,8,0,0,1,8-8H208A8,8,0,0,1,216,48Z" opacity="0.2"/><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z"/></symbol>
+<symbol id="d-map-pin" viewBox="0 0 256 256"><path d="M128,24a80,80,0,0,0-80,80c0,72,80,128,80,128s80-56,80-128A80,80,0,0,0,128,24Zm0,112a32,32,0,1,1,32-32A32,32,0,0,1,128,136Z" opacity="0.2"/><path d="M128,64a40,40,0,1,0,40,40A40,40,0,0,0,128,64Zm0,64a24,24,0,1,1,24-24A24,24,0,0,1,128,128Zm0-112a88.1,88.1,0,0,0-88,88c0,31.4,14.51,64.68,42,96.25a254.19,254.19,0,0,0,41.45,38.3,8,8,0,0,0,9.18,0A254.19,254.19,0,0,0,174,200.25c27.45-31.57,42-64.85,42-96.25A88.1,88.1,0,0,0,128,16Zm0,206c-16.53-13-72-60.75-72-118a72,72,0,0,1,144,0C200,161.23,144.53,209,128,222Z"/></symbol>
+<symbol id="d-user" viewBox="0 0 256 256"><path d="M192,96a64,64,0,1,1-64-64A64,64,0,0,1,192,96Z" opacity="0.2"/><path d="M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z"/></symbol>
+<symbol id="d-star" viewBox="0 0 256 256"><path d="M229.06,108.79l-48.7,42,14.88,62.79a8.4,8.4,0,0,1-12.52,9.17L128,189.09,73.28,222.74a8.4,8.4,0,0,1-12.52-9.17l14.88-62.79-48.7-42A8.46,8.46,0,0,1,31.73,94L95.64,88.8l24.62-59.6a8.36,8.36,0,0,1,15.48,0l24.62,59.6L224.27,94A8.46,8.46,0,0,1,229.06,108.79Z" opacity="0.2"/><path d="M239.18,97.26A16.38,16.38,0,0,0,224.92,86l-59-4.76L143.14,26.15a16.36,16.36,0,0,0-30.27,0L90.11,81.23,31.08,86a16.46,16.46,0,0,0-9.37,28.86l45,38.83L53,211.75a16.38,16.38,0,0,0,24.5,17.82L128,198.49l50.53,31.08A16.4,16.4,0,0,0,203,211.75l-13.76-58.07,45-38.83A16.43,16.43,0,0,0,239.18,97.26Zm-15.34,5.47-48.7,42a8,8,0,0,0-2.56,7.91l14.88,62.8a.37.37,0,0,1-.17.48c-.18.14-.23.11-.38,0l-54.72-33.65a8,8,0,0,0-8.38,0L69.09,215.94c-.15.09-.19.12-.38,0a.37.37,0,0,1-.17-.48l14.88-62.8a8,8,0,0,0-2.56-7.91l-48.7-42c-.12-.1-.23-.19-.13-.5s.18-.27.33-.29l63.92-5.16A8,8,0,0,0,103,91.86l24.62-59.61c.08-.17.11-.25.35-.25s.27.08.35.25L153,91.86a8,8,0,0,0,6.75,4.92l63.92,5.16c.15,0,.24,0,.33.29S224,102.63,223.84,102.73Z"/></symbol>
+<symbol id="d-play" viewBox="0 0 256 256"><path d="M228.23,134.69,84.15,222.81A8,8,0,0,1,72,216.12V39.88a8,8,0,0,1,12.15-6.69l144.08,88.12A7.82,7.82,0,0,1,228.23,134.69Z" opacity="0.2"/><path d="M232.4,114.49,88.32,26.35a16,16,0,0,0-16.2-.3A15.86,15.86,0,0,0,64,39.87V216.13A15.94,15.94,0,0,0,80,232a16.07,16.07,0,0,0,8.36-2.35L232.4,141.51a15.81,15.81,0,0,0,0-27ZM80,215.94V40l143.83,88Z"/></symbol>
+<symbol id="d-squares-four" viewBox="0 0 256 256"><path d="M112,56v48a8,8,0,0,1-8,8H56a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8h48A8,8,0,0,1,112,56Zm88-8H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V56A8,8,0,0,0,200,48Zm-96,96H56a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,104,144Zm96,0H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,200,144Z" opacity="0.2"/><path d="M200,136H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48ZM104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Z"/></symbol>
+<symbol id="d-list-bullets" viewBox="0 0 256 256"><path d="M216,64V192H88V64Z" opacity="0.2"/><path d="M80,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H88A8,8,0,0,1,80,64Zm136,56H88a8,8,0,1,0,0,16H216a8,8,0,0,0,0-16Zm0,64H88a8,8,0,1,0,0,16H216a8,8,0,0,0,0-16ZM44,52A12,12,0,1,0,56,64,12,12,0,0,0,44,52Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,44,116Zm0,64a12,12,0,1,0,12,12A12,12,0,0,0,44,180Z"/></symbol>
+<symbol id="d-table" viewBox="0 0 256 256"><path d="M88,104v96H32V104Z" opacity="0.2"/><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM40,112H80v32H40Zm56,0H216v32H96ZM216,64V96H40V64ZM40,160H80v32H40Zm176,32H96V160H216v32Z"/></symbol>
+<symbol id="d-gear-six" viewBox="0 0 256 256"><path d="M230.1,108.76,198.25,90.62c-.64-1.16-1.31-2.29-2-3.41l-.12-36A104.61,104.61,0,0,0,162,32L130,49.89c-1.34,0-2.69,0-4,0L94,32A104.58,104.58,0,0,0,59.89,51.25l-.16,36c-.7,1.12-1.37,2.26-2,3.41l-31.84,18.1a99.15,99.15,0,0,0,0,38.46l31.85,18.14c.64,1.16,1.31,2.29,2,3.41l.12,36A104.61,104.61,0,0,0,94,224l32-17.87c1.34,0,2.69,0,4,0L162,224a104.58,104.58,0,0,0,34.08-19.25l.16-36c.7-1.12,1.37-2.26,2-3.41l31.84-18.1A99.15,99.15,0,0,0,230.1,108.76ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z" opacity="0.2"/><path d="M128,80a48,48,0,1,0,48,48A48.05,48.05,0,0,0,128,80Zm0,80a32,32,0,1,1,32-32A32,32,0,0,1,128,160Zm109.94-52.79a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A111.92,111.92,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.63a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21Zm-15,34.91-28.57,16.25a8,8,0,0,0-3,3c-.58,1-1.19,2.06-1.81,3.06a7.94,7.94,0,0,0-1.22,4.21l-.15,32.25a95.89,95.89,0,0,1-25.37,14.3L134,199.13a8,8,0,0,0-3.91-1h-.19c-1.21,0-2.43,0-3.64,0a8.1,8.1,0,0,0-4.1,1l-28.84,16.1A96,96,0,0,1,67.88,201l-.11-32.2a8,8,0,0,0-1.22-4.22c-.62-1-1.23-2-1.8-3.06a8.09,8.09,0,0,0-3-3.06l-28.6-16.29a90.49,90.49,0,0,1,0-28.26L61.67,97.63a8,8,0,0,0,3-3c.58-1,1.19-2.06,1.81-3.06a7.94,7.94,0,0,0,1.22-4.21l.15-32.25a95.89,95.89,0,0,1,25.37-14.3L122,56.87a8,8,0,0,0,4.1,1c1.21,0,2.43,0,3.64,0a8,8,0,0,0,4.1-1l28.84-16.1A96,96,0,0,1,188.12,55l.11,32.2a8,8,0,0,0,1.22,4.22c.62,1,1.23,2,1.8,3.06a8.09,8.09,0,0,0,3,3.06l28.6,16.29A90.49,90.49,0,0,1,222.9,142.12Z"/></symbol>
+<symbol id="d-monitor-play" viewBox="0 0 256 256"><path d="M208,48H48A16,16,0,0,0,32,64V176a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V64A16,16,0,0,0,208,48ZM112,152V88l48,32Z" opacity="0.2"/><path d="M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224Zm-3.56-110.66-48-32A8,8,0,0,0,104,88v64a8,8,0,0,0,12.44,6.66l48-32a8,8,0,0,0,0-13.32ZM120,137.05V103l25.58,17Z"/></symbol>
+<symbol id="f-book-open" viewBox="0 0 256 256"><path d="M240,56V200a8,8,0,0,1-8,8H160a24,24,0,0,0-24,23.94,7.9,7.9,0,0,1-5.12,7.55A8,8,0,0,1,120,232a24,24,0,0,0-24-24H24a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8H88a32,32,0,0,1,32,32v87.73a8.17,8.17,0,0,0,7.47,8.25,8,8,0,0,0,8.53-8V80a32,32,0,0,1,32-32h64A8,8,0,0,1,240,56Z"/></symbol>
+<symbol id="f-film-slate" viewBox="0 0 256 256"><path d="M216,104H102.09L210,75.51a8,8,0,0,0,5.68-9.84l-8.16-30a15.93,15.93,0,0,0-19.42-11.13L35.81,64.74a15.75,15.75,0,0,0-9.7,7.4,15.51,15.51,0,0,0-1.55,12L32,111.56c0,.14,0,.29,0,.44v88a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V112A8,8,0,0,0,216,104ZM192.16,40l6,22.07L164.57,71,136.44,54.72ZM77.55,70.27l28.12,16.24-59.6,15.73-6-22.08Z"/></symbol>
+<symbol id="f-game-controller" viewBox="0 0 256 256"><path d="M247.44,173.75a.68.68,0,0,0,0-.14L231.05,89.44c0-.06,0-.12,0-.18A60.08,60.08,0,0,0,172,40H83.89a59.88,59.88,0,0,0-59,49.52L8.58,173.61a.68.68,0,0,0,0,.14,36,36,0,0,0,60.9,31.71l.35-.37L109.52,160h37l39.71,45.09c.11.13.23.25.35.37A36.08,36.08,0,0,0,212,216a36,36,0,0,0,35.43-42.25ZM104,112H96v8a8,8,0,0,1-16,0v-8H72a8,8,0,0,1,0-16h8V88a8,8,0,0,1,16,0v8h8a8,8,0,0,1,0,16Zm40-8a8,8,0,0,1,8-8h24a8,8,0,0,1,0,16H152A8,8,0,0,1,144,104Zm84.37,87.47a19.84,19.84,0,0,1-12.9,8.23A20.09,20.09,0,0,1,198,194.31L167.8,160H172a60,60,0,0,0,51-28.38l8.74,45A19.82,19.82,0,0,1,228.37,191.47Z"/></symbol>
+<symbol id="f-ticket" viewBox="0 0 256 256"><path d="M232,104a8,8,0,0,0,8-8V64a16,16,0,0,0-16-16H32A16,16,0,0,0,16,64V96a8,8,0,0,0,8,8,24,24,0,0,1,0,48,8,8,0,0,0-8,8v32a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V160a8,8,0,0,0-8-8,24,24,0,0,1,0-48ZM32,167.2a40,40,0,0,0,0-78.4V64H88V192H32Z"/></symbol>
+<symbol id="f-bookmark-simple" viewBox="0 0 256 256"><path d="M184,32H72A16,16,0,0,0,56,48V224a8,8,0,0,0,12.24,6.78L128,193.43l59.77,37.35A8,8,0,0,0,200,224V48A16,16,0,0,0,184,32Z"/></symbol>
+<symbol id="f-television-simple" viewBox="0 0 256 256"><path d="M216,64H147.31l34.35-34.34a8,8,0,1,0-11.32-11.32L128,60.69,85.66,18.34A8,8,0,0,0,74.34,29.66L108.69,64H40A16,16,0,0,0,24,80V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V80A16,16,0,0,0,216,64Zm0,136H40V80H216V200ZM200,100v80a4,4,0,0,1-4,4H60a4,4,0,0,1-4-4V100a4,4,0,0,1,4-4H196A4,4,0,0,1,200,100Z"/></symbol>
+<symbol id="f-popcorn" viewBox="0 0 256 256"><path d="M229.52,74.21a8,8,0,0,0-7.13-2A44,44,0,0,0,168,41.67a44,44,0,0,0-80,0,44,44,0,0,0-54.4,30.51,8,8,0,0,0-9.4,9.65L54.76,211.67A16,16,0,0,0,70.34,224H185.66a16,16,0,0,0,15.58-12.33L231.79,81.83A8,8,0,0,0,229.52,74.21ZM70.34,208,42.91,91.44l37.85,10.81L94.86,208ZM122.06,73.76,87.57,87.56,49,76.54a28,28,0,0,1,40.1-17.28,8,8,0,0,0,11.56-5.34,28,28,0,0,1,54.66,0,8,8,0,0,0,11.56,5.34A28,28,0,0,1,207,76.54l-38.56,11-34.49-13.8A16,16,0,0,0,122.06,73.76ZM185.66,208H161.14l14.1-105.75,37.85-10.81Z"/></symbol>
+<symbol id="f-microphone-stage" viewBox="0 0 256 256"><path d="M115.06,46.36a4,4,0,0,0-6.11.54A71.54,71.54,0,0,0,96,88a73.29,73.29,0,0,0,.63,9.42L27.12,192.22A15.93,15.93,0,0,0,28.71,213L43,227.29a15.93,15.93,0,0,0,20.78,1.59l94.81-69.53A73.29,73.29,0,0,0,168,160a71.54,71.54,0,0,0,41.09-12.93,4,4,0,0,0,.54-6.11Zm2.61,103.28-16,16a8,8,0,1,1-11.31-11.31l16-16a8,8,0,0,1,11.31,11.31Zm109.4-20.56a4,4,0,0,1-6.12.54L126.38,35.05a4,4,0,0,1,.54-6.12A71.93,71.93,0,0,1,227.07,129.08Z"/></symbol>
+<symbol id="f-users-three" viewBox="0 0 256 256"><path d="M64.12,147.8a4,4,0,0,1-4,4.2H16a8,8,0,0,1-7.8-6.17,8.35,8.35,0,0,1,1.62-6.93A67.79,67.79,0,0,1,37,117.51a40,40,0,1,1,66.46-35.8,3.94,3.94,0,0,1-2.27,4.18A64.08,64.08,0,0,0,64,144C64,145.28,64,146.54,64.12,147.8Zm182-8.91A67.76,67.76,0,0,0,219,117.51a40,40,0,1,0-66.46-35.8,3.94,3.94,0,0,0,2.27,4.18A64.08,64.08,0,0,1,192,144c0,1.28,0,2.54-.12,3.8a4,4,0,0,0,4,4.2H240a8,8,0,0,0,7.8-6.17A8.33,8.33,0,0,0,246.17,138.89Zm-89,43.18a48,48,0,1,0-58.37,0A72.13,72.13,0,0,0,65.07,212,8,8,0,0,0,72,224H184a8,8,0,0,0,6.93-12A72.15,72.15,0,0,0,157.19,182.07Z"/></symbol>
+<symbol id="f-balloon" viewBox="0 0 256 256"><path d="M128,16a88.1,88.1,0,0,0-88,88c0,23.43,9.4,49.42,25.13,69.5,12.08,15.41,26.5,26,41.91,31.09L96.65,228.85A8,8,0,0,0,104,240h48a8,8,0,0,0,7.35-11.15L149,204.59c15.4-5.07,29.83-15.68,41.91-31.09C206.6,153.42,216,127.43,216,104A88.1,88.1,0,0,0,128,16Zm49.32,87.89A8.52,8.52,0,0,1,176,104a8,8,0,0,1-7.88-6.68,41.29,41.29,0,0,0-33.43-33.43,8,8,0,1,1,2.64-15.78,57.5,57.5,0,0,1,46.57,46.57A8,8,0,0,1,177.32,103.89Z"/></symbol>
+<symbol id="f-confetti" viewBox="0 0 256 256"><path d="M111.49,52.63a15.8,15.8,0,0,0-26,5.77L33,202.78A15.83,15.83,0,0,0,47.76,224a16,16,0,0,0,5.46-1l144.37-52.5a15.8,15.8,0,0,0,5.78-26ZM65.14,161.13l19.2-52.79,63.32,63.32-52.8,19.2ZM160,72a37.8,37.8,0,0,1,3.84-15.58C169.14,45.83,179.14,40,192,40c6.7,0,11-2.29,13.65-7.21A22,22,0,0,0,208,23.94,8,8,0,0,1,224,24c0,12.86-8.52,32-32,32-6.7,0-11,2.29-13.65,7.21A22,22,0,0,0,176,72.06,8,8,0,0,1,160,72ZM136,40V16a8,8,0,0,1,16,0V40a8,8,0,0,1-16,0Zm101.66,82.34a8,8,0,1,1-11.32,11.31l-16-16a8,8,0,0,1,11.32-11.32Zm4.87-42.75-24,8a8,8,0,0,1-5.06-15.18l24-8a8,8,0,0,1,5.06,15.18Z"/></symbol>
+<symbol id="f-calendar-blank" viewBox="0 0 256 256"><path d="M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32Zm0,48H48V48H72v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24Z"/></symbol>
+<symbol id="f-map-pin" viewBox="0 0 256 256"><path d="M128,16a88.1,88.1,0,0,0-88,88c0,75.3,80,132.17,83.41,134.55a8,8,0,0,0,9.18,0C136,236.17,216,179.3,216,104A88.1,88.1,0,0,0,128,16Zm0,56a32,32,0,1,1-32,32A32,32,0,0,1,128,72Z"/></symbol>
+<symbol id="f-user" viewBox="0 0 256 256"><path d="M230.93,220a8,8,0,0,1-6.93,4H32a8,8,0,0,1-6.92-12c15.23-26.33,38.7-45.21,66.09-54.16a72,72,0,1,1,73.66,0c27.39,8.95,50.86,27.83,66.09,54.16A8,8,0,0,1,230.93,220Z"/></symbol>
+<symbol id="f-star" viewBox="0 0 256 256"><path d="M234.29,114.85l-45,38.83L203,211.75a16.4,16.4,0,0,1-24.5,17.82L128,198.49,77.47,229.57A16.4,16.4,0,0,1,53,211.75l13.76-58.07-45-38.83A16.46,16.46,0,0,1,31.08,86l59-4.76,22.76-55.08a16.36,16.36,0,0,1,30.27,0l22.75,55.08,59,4.76a16.46,16.46,0,0,1,9.37,28.86Z"/></symbol>
+<symbol id="f-play" viewBox="0 0 256 256"><path d="M240,128a15.74,15.74,0,0,1-7.6,13.51L88.32,229.65a16,16,0,0,1-16.2.3A15.86,15.86,0,0,1,64,216.13V39.87a15.86,15.86,0,0,1,8.12-13.82,16,16,0,0,1,16.2.3L232.4,114.49A15.74,15.74,0,0,1,240,128Z"/></symbol>
+<symbol id="f-squares-four" viewBox="0 0 256 256"><path d="M120,56v48a16,16,0,0,1-16,16H56a16,16,0,0,1-16-16V56A16,16,0,0,1,56,40h48A16,16,0,0,1,120,56Zm80-16H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm-96,96H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm96,0H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Z"/></symbol>
+<symbol id="f-list-bullets" viewBox="0 0 256 256"><path d="M208,32H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM68,188a12,12,0,1,1,12-12A12,12,0,0,1,68,188Zm0-48a12,12,0,1,1,12-12A12,12,0,0,1,68,140Zm0-48A12,12,0,1,1,80,80,12,12,0,0,1,68,92Zm124,92H104a8,8,0,0,1,0-16h88a8,8,0,0,1,0,16Zm0-48H104a8,8,0,0,1,0-16h88a8,8,0,0,1,0,16Zm0-48H104a8,8,0,0,1,0-16h88a8,8,0,0,1,0,16Z"/></symbol>
+<symbol id="f-table" viewBox="0 0 256 256"><path d="M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM40,112H80v32H40Zm56,0H216v32H96ZM40,160H80v32H40Zm176,32H96V160H216v32Z"/></symbol>
+<symbol id="f-gear-six" viewBox="0 0 256 256"><path d="M237.94,107.21a8,8,0,0,0-3.89-5.4l-29.83-17-.12-33.62a8,8,0,0,0-2.83-6.08,111.91,111.91,0,0,0-36.72-20.67,8,8,0,0,0-6.46.59L128,41.85,97.88,25a8,8,0,0,0-6.47-.6A111.92,111.92,0,0,0,54.73,45.15a8,8,0,0,0-2.83,6.07l-.15,33.65-29.83,17a8,8,0,0,0-3.89,5.4,106.47,106.47,0,0,0,0,41.56,8,8,0,0,0,3.89,5.4l29.83,17,.12,33.63a8,8,0,0,0,2.83,6.08,111.91,111.91,0,0,0,36.72,20.67,8,8,0,0,0,6.46-.59L128,214.15,158.12,231a7.91,7.91,0,0,0,3.9,1,8.09,8.09,0,0,0,2.57-.42,112.1,112.1,0,0,0,36.68-20.73,8,8,0,0,0,2.83-6.07l.15-33.65,29.83-17a8,8,0,0,0,3.89-5.4A106.47,106.47,0,0,0,237.94,107.21ZM128,168a40,40,0,1,1,40-40A40,40,0,0,1,128,168Z"/></symbol>
+<symbol id="f-monitor-play" viewBox="0 0 256 256"><path d="M168,224a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224ZM232,64V176a24,24,0,0,1-24,24H48a24,24,0,0,1-24-24V64A24,24,0,0,1,48,40H208A24,24,0,0,1,232,64Zm-68,56a8,8,0,0,0-3.41-6.55l-40-28A8,8,0,0,0,108,92v56a8,8,0,0,0,12.59,6.55l40-28A8,8,0,0,0,164,120Z"/></symbol>
+<symbol id="r-magnifying-glass" viewBox="0 0 256 256"><path d="M229.66,218.34l-50.07-50.06a88.11,88.11,0,1,0-11.31,11.31l50.06,50.07a8,8,0,0,0,11.32-11.32ZM40,112a72,72,0,1,1,72,72A72.08,72.08,0,0,1,40,112Z"/></symbol>
+<symbol id="r-plus" viewBox="0 0 256 256"><path d="M224,128a8,8,0,0,1-8,8H136v80a8,8,0,0,1-16,0V136H40a8,8,0,0,1,0-16h80V40a8,8,0,0,1,16,0v80h80A8,8,0,0,1,224,128Z"/></symbol>
+<symbol id="r-dots-three" viewBox="0 0 256 256"><path d="M140,128a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm56-12a12,12,0,1,0,12,12A12,12,0,0,0,196,116ZM60,116a12,12,0,1,0,12,12A12,12,0,0,0,60,116Z"/></symbol>
+<symbol id="r-check" viewBox="0 0 256 256"><path d="M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z"/></symbol>
+<symbol id="b-magnifying-glass" viewBox="0 0 256 256"><path d="M232.49,215.51,185,168a92.12,92.12,0,1,0-17,17l47.53,47.54a12,12,0,0,0,17-17ZM44,112a68,68,0,1,1,68,68A68.07,68.07,0,0,1,44,112Z"/></symbol>
+<symbol id="b-plus" viewBox="0 0 256 256"><path d="M228,128a12,12,0,0,1-12,12H140v76a12,12,0,0,1-24,0V140H40a12,12,0,0,1,0-24h76V40a12,12,0,0,1,24,0v76h76A12,12,0,0,1,228,128Z"/></symbol>
+<symbol id="b-dots-three" viewBox="0 0 256 256"><path d="M144,128a16,16,0,1,1-16-16A16,16,0,0,1,144,128ZM60,112a16,16,0,1,0,16,16A16,16,0,0,0,60,112Zm136,0a16,16,0,1,0,16,16A16,16,0,0,0,196,112Z"/></symbol>
+<symbol id="b-check" viewBox="0 0 256 256"><path d="M232.49,80.49l-128,128a12,12,0,0,1-17,0l-56-56a12,12,0,1,1,17-17L96,183,215.51,63.51a12,12,0,0,1,17,17Z"/></symbol>
+</svg>
 <div class="bar">
   <div class="bar-in">
-    <div class="brand"><img class="bico" id="brandIco" src="icons/books.png" alt="" width="26" height="26"><span>감상 기록</span></div>
+    <div class="brand" aria-label="감상 기록"><i class="ic" data-ic="popcorn:fill"></i></div>
     <nav class="tabs" id="tabs">
-      <button data-view="books">도서</button>
-      <button data-view="screen">드라마·영화</button>
-      <button data-view="games">게임</button>
-      <button data-view="concerts">공연 및 행사</button>
-      <button data-view="wish">위시리스트</button>
+      <button data-view="books" aria-label="도서"><i class="ic" data-ic="book-open"></i><span>도서</span></button>
+      <button data-view="screen" aria-label="드라마 · 영화"><i class="ic" data-ic="film-slate"></i><span>드라마 · 영화</span></button>
+      <button data-view="games" aria-label="게임"><i class="ic" data-ic="game-controller"></i><span>게임</span></button>
+      <button data-view="concerts" aria-label="공연 및 행사"><i class="ic" data-ic="ticket"></i><span>공연 및 행사</span></button>
+      <button data-view="wish" aria-label="위시리스트"><i class="ic" data-ic="bookmark-simple"></i><span>위시리스트</span></button>
     </nav>
     <div class="grow"></div>
     <label class="searchbox">
-      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.2-3.2"/></svg>
+      <i class="ic" data-ic="magnifying-glass"></i>
       <input id="q" placeholder="검색" autocomplete="off">
     </label>
-    <button class="btn primary" id="openAdd">추가</button>
+    <button class="btn primary icon" id="openAdd" aria-label="추가" title="추가"><i class="ic" data-ic="plus:bold"></i></button>
     <span class="savechip" id="savechip">불러오는 중…</span>
     <div class="menuwrap">
-      <button class="btn icon ghost" id="menuBtn" aria-label="메뉴">
-        <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>
+      <button class="btn icon ghost" id="menuBtn" aria-label="메뉴"><i class="ic" data-ic="dots-three:bold"></i>
       </button>
       <div class="menu" id="menu">
-        <div class="lab">모양</div>
+        <div class="lab">디자인</div>
+        <div class="row"><div class="seg sm" id="lookSeg">
+            <button data-look="gallery">갤러리</button><button data-look="theater">극장</button></div></div>
+        <div class="lab">아이콘</div>
+        <div class="row"><div class="seg sm" id="iconSeg">
+            <button data-icons="regular"><i class="ic" data-ic="film-slate:regular"></i>선</button><button data-icons="duotone"><i class="ic" data-ic="film-slate:duotone"></i>투톤</button><button data-icons="fill"><i class="ic" data-ic="film-slate:fill"></i>채움</button></div></div>
+        <div class="lab">배경</div>
         <div class="row">
           <div class="seg sm" id="themeSeg" style="flex:1">
             <button data-theme="auto" style="flex:1;justify-content:center">자동</button>
@@ -648,15 +853,11 @@ body.modal .tabbar{opacity:0;pointer-events:none;transition:opacity .2s}
 
 <div class="tabbar">
   <div class="in">
-    <button data-view="books">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 19.5V5.5A2.5 2.5 0 0 1 6.5 3H20v14H6.5A2.5 2.5 0 0 0 4 19.5z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/></svg>도서</button>
-    <button data-view="screen">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="13.5" rx="2.5"/><path d="M8 2.5l4 4 4-4"/></svg>영상</button>
-    <button data-view="games">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.7 3.4a2.6 2.6 0 0 1-4.4 1.2L14.6 15H9.4l-2.2 2.6a2.6 2.6 0 0 1-4.4-1.2L2.1 13A5 5 0 0 1 7 7z"/><path d="M7.5 10v3M6 11.5h3"/><circle cx="16" cy="11" r=".6" fill="currentColor"/><circle cx="17.6" cy="12.6" r=".6" fill="currentColor"/></svg>게임</button>
-    <button data-view="concerts"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>공연 및 행사</button>
-    <button data-view="wish">
-      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>위시</button>
+    <button data-view="books" aria-label="도서"><span class="p"><i class="ic" data-ic="book-open"></i></span>도서</button>
+    <button data-view="screen" aria-label="드라마 · 영화"><span class="p"><i class="ic" data-ic="film-slate"></i></span>영상</button>
+    <button data-view="games" aria-label="게임"><span class="p"><i class="ic" data-ic="game-controller"></i></span>게임</button>
+    <button data-view="concerts" aria-label="공연 및 행사"><span class="p"><i class="ic" data-ic="ticket"></i></span>공연</button>
+    <button data-view="wish" aria-label="위시리스트"><span class="p"><i class="ic" data-ic="bookmark-simple"></i></span>위시</button>
   </div>
 </div>
 
@@ -714,7 +915,7 @@ const STATUSES = ["wish", "doing", "done"];
 const statusesFor = (kind) => kind === "concert" ? ["done"] : STATUSES;
 const FAMS = {
   books:  { kinds: ["book"],           title: "도서",       unit: "권", past: "읽었습니다",  doing: "읽는 중" },
-  screen: { kinds: ["movie", "drama"], title: "드라마·영화", unit: "편", past: "봤습니다",    doing: "보는 중" },
+  screen: { kinds: ["movie", "drama"], title: "드라마 · 영화", unit: "편", past: "봤습니다",    doing: "보는 중" },
   concerts: { kinds: ["concert"], title: "공연 및 행사", unit: "회", past: "관람했습니다", doing: "관람 중" },
   games:  { kinds: ["game"],           title: "게임",       unit: "개", past: "시작했습니다",  doing: "하는 중" }
 };
@@ -832,7 +1033,9 @@ const RAMP_L = [[0,[142,142,147]],[1.5,[201,98,84]],[3,[218,128,50]],[4.3,[206,1
 const RAMP_D = [[0,[152,152,157]],[1.5,[240,124,108]],[3,[244,160,72]],[4.3,[238,198,58]],[5.5,[204,216,76]],[6.6,[130,216,104]],[7.6,[52,216,184]],[8.6,[44,220,230]],[9.3,[70,224,250]],[10,[110,236,255]]];
 function hue(v) {
   if (!isNum(v)) return "var(--text-3)";
-  const R = document.documentElement.dataset.theme === "dark" ? RAMP_D : RAMP_L;
+  return rampAt(document.documentElement.dataset.theme === "dark" ? RAMP_D : RAMP_L, v);
+}
+function rampAt(R, v) {
   let i = 0;
   while (i < R.length - 2 && v > R[i + 1][0]) i++;
   const [x0, c0] = R[i], [x1, c1] = R[i + 1];
@@ -840,7 +1043,10 @@ function hue(v) {
   const c = c0.map((n, k) => Math.round(n + (c1[k] - n) * t));
   return `rgb(${c[0]} ${c[1]} ${c[2]})`;
 }
-const scHTML = (v) => `<span class="sc ${isNum(v) ? "" : "none"}" style="--scc:${hue(v)}">${isNum(v) ? fmt(v) : "–"}</span>`;
+/* 점수 배지. 흰 글씨가 잘 보이게 점수 색을 어둡게 눌러 쓴다 (라이트·다크 같은 색). */
+const badgeBG = (v) => `color-mix(in srgb,${rampAt(RAMP_L, v)} 62%,#000)`;
+const scText = (v) => v === 10 ? "10" : fmt(v);
+const scHTML = (v) => isNum(v) ? `<span class="sc" style="--scc:${badgeBG(v)}" role="img" aria-label="점수 ${scText(v)}">${scText(v)}</span>` : "";
 
 function seedHue(str) {
   let h = 0;
@@ -1614,23 +1820,43 @@ function applyTheme() {
 mq.addEventListener("change", () => { if (db.settings.theme === "auto") { applyTheme(); render(); if (ui.sheet) renderSheet(); } });
 
 /* ==================== 화면 ==================== */
-/* 탭마다 바뀌는 아이콘 (Microsoft Fluent Emoji 3D, MIT). 로고와 브라우저 탭 아이콘에 쓴다. */
-const ICONS = { books: "icons/books.png", screen: "icons/screen.png", games: "icons/games.png", concerts: "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="80" height="80" viewBox="0 0 24 24"><rect width="24" height="24" rx="6" fill="#a04791"/><g fill="none" stroke="white" stroke-width="1.7"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 10v2a6 6 0 0 0 12 0v-2M12 18v3M9 21h6"/></g></svg>'), wish: "icons/wish.png" };
+/* 공연 카드 모양: poster(포스터) · back(배경) · ticket(티켓) */
+let EV_CARD = "ticket";
+/* 아이콘(Phosphor). 선·투톤·채움은 설정에서 고르고, 검색·추가 같은 조작 아이콘은 늘 선으로 쓴다. */
+const IC_WEIGHTS = ["duotone", "regular", "fill"], IC_LINE = new Set(["magnifying-glass", "plus", "dots-three", "check"]);
+const icons = () => IC_WEIGHTS.includes(db.settings.icons) ? db.settings.icons : "duotone";
+const look = () => db.settings.look === "theater" ? "theater" : "gallery";
+const icSVG = (n, w) => `<svg viewBox="0 0 256 256" aria-hidden="true"><use href="#${(w || (IC_LINE.has(n) ? "regular" : icons()))[0]}-${n}"/></svg>`;
+const ic = (n, w) => `<i class="ic">${icSVG(n, w)}</i>`;
+const VIEW_IC = { books: "book-open", screen: "film-slate", games: "game-controller", concerts: "ticket", wish: "bookmark-simple" };
+const KIND_IC = { book: "book-open", movie: "film-slate", drama: "television-simple", game: "game-controller", concert: "ticket" };
+const EVENT_IC = { "콘서트": "microphone-stage", "팬 콘서트": "confetti", "팬미팅": "balloon" };
+const itemIC = (x) => x.kind === "concert" ? EVENT_IC[x.eventType] || "ticket" : KIND_IC[x.kind];
+function applyLook() {
+  document.body.dataset.look = look();
+  $$("[data-ic]").forEach(i => { const [n, w] = i.dataset.ic.split(":"); i.innerHTML = icSVG(n, w); });
+  $$("#lookSeg button").forEach(b => b.classList.toggle("on", b.dataset.look === look()));
+  $$("#iconSeg button").forEach(b => b.classList.toggle("on", b.dataset.icons === icons()));
+}
+/* 브라우저 탭 아이콘은 보고 있는 화면의 색과 아이콘을 따라간다 */
+const VIEW_COLOR = { books: "#2f7a56", screen: "#4458d8", games: "#c4431f", concerts: "#a04791", wish: "#94610a" };
 function setIcon() {
-  const ico = ICONS[ui.view], img = $("#brandIco");
-  if (img.getAttribute("src") === ico) return;
-  img.src = ico;
-  $("#favicon").href = ico;
-  img.classList.remove("pop"); void img.offsetWidth; img.classList.add("pop");
+  const g = $("#f-" + VIEW_IC[ui.view]).innerHTML;
+  const href = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><rect width="256" height="256" rx="72" fill="${VIEW_COLOR[ui.view]}"/><g fill="#fff" transform="translate(38 38) scale(.703)">${g}</g></svg>`);
+  if ($("#favicon").href !== href) $("#favicon").href = href;
 }
 function render() {
   document.body.dataset.view = ui.view;
   setIcon();
+  applyLook();
   $$("#tabs button, .tabbar button").forEach(b => b.classList.toggle("on", b.dataset.view === ui.view));
   if (ui.view === "wish") renderWish();
   else renderRecords();
+  paintBar();
 }
+const coverShot = (x) => !x.cover && x.kind === "concert" && x.images && x.images[0] ? x.images[0].path : "";
 function coverHTML(x, tiny) {
+  if (coverShot(x)) return `<div class="cover"><img data-shot="${esc(coverShot(x))}" data-id="${esc(x.id)}" alt=""></div>`;
   if (x.cover) return `<div class="cover"><img src="${esc(x.cover)}" alt="" loading="lazy" onerror="coverFail(this)" data-id="${esc(x.id)}"></div>`;
   return `<div class="cover">${phHTML(x, tiny)}</div>`;
 }
@@ -1638,15 +1864,18 @@ function phHTML(x, tiny) {
   return `<div class="ph ${x.kind === "book" ? "book" : ""} ${tiny ? "tiny" : ""}" style="--h:${seedHue(x.title + x.creator)}">
     <span class="pt">${esc(x.title)}</span><span class="pc">${esc(x.creator || KINDS[x.kind].label)}</span></div>`;
 }
+function fillShots(root) {
+  $$("img[data-shot]", root).forEach(img => { const p = img.dataset.shot; img.removeAttribute("data-shot"); imageURL(p).then(u => { img.src = u; }).catch(() => { if (img.isConnected) img.closest(".cover") ? coverFail(img) : img.remove(); }); });
+}
 /* 표지 주소가 죽었을 때 타이포 표지로 갈아끼운다. */
 function coverFail(img) {
   const x = item(img.dataset.id);
   if (!x) { img.remove(); return; }
   const tiny = !!img.closest(".lrow,.dcard,.wrow");
-  img.outerHTML = phHTML(x, tiny);
+  img.outerHTML = img.closest(".ev") ? evBlank(x) : phHTML(x, tiny);
 }
 function emptyHTML(h, p, btn) {
-  return `<div class="empty"><img class="eico" src="${ICONS[ui.view]}" alt=""><h2>${esc(h)}</h2><p>${esc(p)}</p>
+  return `<div class="empty"><span class="eico">${ic(VIEW_IC[ui.view], "duotone")}</span><h2>${esc(h)}</h2><p>${esc(p)}</p>
     <button class="btn primary" onclick="openAdd()">${esc(btn || "추가")}</button></div>`;
 }
 
@@ -1671,12 +1900,10 @@ function recordsVisible() {
 }
 const showKind = () => ui.view === "screen" && ui.sub === "all";
 function cardHTML(x) {
-  const ne = x.kind === "drama" ? epsOf(x).length : 0;
-  const sub = [x.kind === "concert" ? x.eventType : "", showKind() ? KINDS[x.kind].label : "", ne ? `${ne}화` : "", x.creator].filter(Boolean).join(" · ");
-  return `<button class="card k-${x.kind}" data-id="${esc(x.id)}">
-      ${coverHTML(x)}
-      <div class="meta"><div class="t">${esc(x.title)}</div>
-        <div class="r"><span class="a">${esc(sub) || "&nbsp;"}</span>${scHTML(scoreOf(x))}</div></div>
+  const v = scoreOf(x);
+  return `<button class="card k-${x.kind}" data-id="${esc(x.id)}" aria-label="${esc([x.title, showKind() ? KINDS[x.kind].label : "", isNum(v) ? fmt(v) + "점" : ""].filter(Boolean).join(", "))}">
+      <div class="art">${coverHTML(x)}${showKind() ? `<span class="kd">${ic(KIND_IC[x.kind], icons() === "duotone" ? "fill" : "")}</span>` : ""}${scHTML(v)}</div>
+      <div class="meta"><div class="t">${esc(x.title)}</div></div>
     </button>`;
 }
 function rowHTML(x) {
@@ -1687,7 +1914,7 @@ function rowHTML(x) {
       <div class="ld">${ld}</div>
       ${coverHTML(x, true)}
       <div class="lmain">
-        <div class="t">${esc(x.title)}${showKind() ? ` <span class="kchip">${KINDS[x.kind].label}</span>` : ""}</div>
+        <div class="t">${esc(x.title)}${showKind() ? ` ${ic(KIND_IC[x.kind])}` : ""}</div>
         <div class="a">${esc([ne ? `에피소드 ${ne}` : "", x.creator, x.kind === "concert" ? x.eventType : "", x.where.join(" · "), x.kind === "concert" ? x.attendance : ""].filter(Boolean).join(" · ")) || "&nbsp;"}</div>
         ${x.review.trim() ? `<div class="rv">${esc(mdPlain(x.review))}</div>` : ""}
       </div>
@@ -1702,9 +1929,66 @@ function doingHTML(list, F) {
       <div class="dm">
         <div class="t">${esc(x.title)}</div>
         <div class="s">${esc([showKind() ? KINDS[x.kind].label : "", x.creator, x.kind === "drama" && epsOf(x).length ? `에피소드 ${epsOf(x).length}` : sinceText(x.started)].filter(Boolean).join(" · ")) || "&nbsp;"}</div>
-        <button class="btn sm accent dfin" data-id="${esc(x.id)}">${KINDS[x.kind].finish}</button>
+        <button class="btn sm accent dfin" data-id="${esc(x.id)}">${ic("check", "bold")}${KINDS[x.kind].finish}</button>
       </div>
     </div>`).join("")}</div></section>`;
+}
+/* ---------- 공연 카드 ---------- */
+/* 포스터가 없으면 제목은 옆에 있으니 공연 구분 아이콘만 크게 둔다 */
+const evBlank = (x) => `<div class="ph evph">${ic(itemIC(x), "duotone")}</div>`;
+const evCover = (x) => x.cover || coverShot(x) ? coverHTML(x) : `<div class="cover">${evBlank(x)}</div>`;
+function concertFacts(x) {
+  return `${x.creator ? `<span>${ic("user")}${esc(x.creator)}</span>` : ""}${x.where.length ? `<span>${ic("map-pin")}${esc(x.where.join(" · "))}</span>` : ""}`;
+}
+const DOW = "일월화수목금토";
+function concertDay(x) {
+  const d = x.date;
+  if (d.length < 7) return `<span class="dt">${d || "–"}</span>`;
+  return `<span class="dt">${+d.slice(5, 7)}${d.length === 10 ? `.${d.slice(8)}<small>${DOW[new Date(d + "T00:00").getDay()]}</small>` : "<small>월</small>"}</span>`;
+}
+function concertCardHTML(x) {
+  const type = x.eventType || "공연", h = seedHue(x.creator || x.title);
+  const open = (c, body) => `<button class="ev ${c} concert-open k-concert" data-id="${esc(x.id)}" style="--h:${h}">${body}</button>`;
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(x.date) ? `${+x.date.slice(5, 7)}. ${+x.date.slice(8)} ${DOW[new Date(x.date + "T00:00").getDay()]}` : fmtDate(x.date);
+  if (EV_CARD === "back") return open("bk", `${evCover(x)}<span class="m">${concertDay(x)}<span><b>${esc(x.title)}</b><span class="mt">${concertFacts(x)}</span></span></span>`);
+  if (EV_CARD === "ticket") return open("tk", `${evCover(x)}<span class="m"><span class="up">${concertDay(x)}${ic(itemIC(x))}</span><span><b>${esc(x.title)}</b><span class="mt">${concertFacts(x)}</span></span></span>`);
+  return open("po", `${evCover(x)}<span class="m"><span class="tag">${ic(itemIC(x))}${esc(type)}</span><b>${esc(x.title)}</b><span class="mt">${day ? `<span>${ic("calendar-blank")}${esc(day)}</span>` : ""}${concertFacts(x)}</span></span>`);
+}
+/* ---------- 맨 위 그림 ----------
+   갤러리: 최근 표지를 펼친 배너. 극장: 하는 중(없으면 가장 최근) 작품 하나를 크게. */
+function statsHTML(list) {
+  const n = new Map();
+  for (const x of list) { const k = x.kind === "concert" ? x.eventType || "공연" : KINDS[x.kind].label; n.set(k, [itemIC(x), (n.get(k) || [0, 0])[1] + 1]); }
+  const r = list.map(scoreOf).filter(isNum);
+  return [...n].map(([k, [i, c]]) => `<span class="st" title="${esc(k)}" role="img" aria-label="${esc(k)} ${c}">${ic(i)}${c}</span>`).join("")
+    + (r.length ? `<span class="st" title="평균" role="img" aria-label="평균 ${fmt(mean(r))}">${ic("star", "fill")}${fmt(mean(r))}</span>` : "");
+}
+const wideImg = (x) => x.cover ? `<img src="${esc(x.cover)}" alt="" onerror="this.remove()">` : coverShot(x) ? `<img data-shot="${esc(coverShot(x))}" alt="">` : "";
+function heroHTML(title, list, doing) {
+  const has = (x) => !!(x.cover || coverShot(x));
+  const recent = [...list].sort((a, b) => has(b) - has(a) || recordDate(b).localeCompare(recordDate(a)) || b.added - a.added);
+  const x = doing[0] || recent[0];
+  if (look() === "theater" && x && ui.view !== "wish") {
+    const k = KINDS[x.kind], on = x.status === "doing", d = on ? sinceText(x.started) : fmtDate(x.date || x.started);
+    return `<section class="hB k-${x.kind}" data-id="${esc(x.id)}" style="--h:${seedHue(x.title + x.creator)}"><div class="back" aria-hidden="true">${wideImg(x)}</div><div class="in">
+      <div class="hm">${on ? `<span class="now">${ic("play", "fill")}${k.doing}</span>` : ""}<h2>${esc(x.title)}</h2>
+        <div class="mt"><span>${ic(itemIC(x))}${esc(x.kind === "concert" ? x.eventType || k.label : k.label)}</span>${d ? `<span>${ic("calendar-blank")}${esc(d)}</span>` : ""}${x.where.length ? `<span>${ic(x.kind === "concert" || x.kind === "book" ? "map-pin" : "monitor-play")}${esc(x.where.join(" · "))}</span>` : ""}</div>
+        <div class="ha">${on ? `<button class="btn go dfin" data-id="${esc(x.id)}">${ic("check", "bold")}${k.finish}</button>` : ""}<button class="btn go sub hopen" data-id="${esc(x.id)}">${esc("기록 보기")}</button></div></div>
+      <button class="hc hopen" data-id="${esc(x.id)}" aria-label="${esc(x.title)}">${coverHTML(x)}${scHTML(scoreOf(x))}</button></div></section>
+      <header class="phead"><h1>${title}</h1><div class="stats">${statsHTML(list)}</div></header>`;
+  }
+  const fan = recent.slice(0, 5).reverse();
+  return `<header class="hA"><div class="fan" aria-hidden="true">${fan.map(f => coverHTML(f, true)).join("")}</div><div class="in"><h1>${title}</h1><div class="stats">${statsHTML(list)}</div></div></header>`;
+}
+/* 극장에서는 맨 위 그림 위로 상단 바가 비친다. 그림을 지나면 원래 바로 돌아온다. */
+function paintBar() {
+  const h = $(".hB");
+  document.body.classList.toggle("over", !!h && scrollY < h.offsetHeight - 80);
+}
+addEventListener("scroll", paintBar, { passive: true });
+function bindHero(root) {
+  fillShots(root);
+  $$(".hopen", root).forEach(b => b.onclick = () => openSheet(b.dataset.id));
 }
 function countText(list, unit) {
   const r = list.map(scoreOf).filter(isNum);
@@ -1726,16 +2010,9 @@ function renderRecords() {
   }
   const list = recordsVisible();
   const grouped = ui.sort === "date" && ui.year === "all";
-  const thisYear = String(new Date().getFullYear());
-  const famAll = db.items.filter(x => famOf(x.kind) === ui.view);
-  const hasRecords = famAll.some(x => x.status !== "wish");
-  const yearN = famAll.filter(x => (ui.view === "games" ? x.status !== "wish" : x.status === "done") && yearOf(x) === thisYear).length;
-  const doingN = famAll.filter(x => x.status === "doing").length;
-  const sub = hasRecords
-    ? `${thisYear}년에 <b>${yearN}${F.unit}</b> ${F.past}${doingN ? ` · 지금 ${doingN}${F.unit} ${F.doing}` : ""}`
-    : "";
+  const hasRecords = db.items.some(x => famOf(x.kind) === ui.view && x.status !== "wish");
   if (ui.view === "concerts" && ui.sort === "rating") ui.sort = "date";
-  const block = (g) => ui.view === "concerts" ? concertTableHTML(g) : ui.layout === "list" ? `<div class="list">${g.map(rowHTML).join("")}</div>` : `<div class="grid">${g.map(cardHTML).join("")}</div>`;
+  const block = (g) => ui.view === "concerts" ? ui.layout === "list" ? concertTableHTML(g) : `<div class="evs">${g.map(concertCardHTML).join("")}</div>` : ui.layout === "list" ? `<div class="list">${g.map(rowHTML).join("")}</div>` : `<div class="grid">${g.map(cardHTML).join("")}</div>`;
 
   let body = "";
   if (!list.length) {
@@ -1754,17 +2031,17 @@ function renderRecords() {
     for (const y of years) {
       const g = list.filter(x => yearOf(x) === y);
       if (!g.length) continue;
-      body += `<div class="yhead"><h2>${y || "연도 모름"}</h2><span>${countText(g, F.unit)}</span><i></i></div>${block(g)}`;
+      body += `<div class="yhead"><h2>${y || "연도 모름"}</h2><div class="stats">${statsHTML(g)}</div></div>${block(g)}`;
     }
   } else {
     body = block(list);
   }
 
   el.wrap.innerHTML = `
-    <header class="phead"><div><h1>${F.title}</h1>${sub ? `<p>${sub}</p>` : ""}</div></header>
+    ${heroHTML(F.title, all, doing)}
     ${hasRecords || ui.view === "concerts" ? `<div class="toolbar">
       ${ui.view === "screen" ? `<div class="seg sm" id="subSeg">
-        <button data-s="all">전체</button><button data-s="movie">영화</button><button data-s="drama">드라마</button></div>` : ""}
+        <button data-s="all">${ic("squares-four")}전체</button><button data-s="movie">${ic("film-slate")}영화</button><button data-s="drama">${ic("television-simple")}드라마</button></div>` : ""}
       ${ui.view === "concerts" ? `<select class="sel" id="concertTypeSel" aria-label="공연 구분"><option value="">모든 공연</option>${[...new Set(all.map(x => x.eventType).filter(Boolean))].map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("")}</select>
       <select class="sel" id="artistSel" aria-label="아티스트"><option value="">모든 아티스트</option>${[...new Set(all.map(x => x.creator).filter(Boolean))].sort().map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join("")}</select>` : ""}
       <select class="sel" id="sortSel" aria-label="정렬">
@@ -1773,13 +2050,14 @@ function renderRecords() {
       <select class="sel" id="yearSel" aria-label="연도">
         <option value="all">모든 해</option>${years.map(y => `<option value="${y}">${y ? y + "년" : "연도 모름"}</option>`).join("")}
       </select>
-      ${ui.view === "concerts" ? `<button class="btn sm" id="manageConcertOptions">옵션 관리</button>` : `<div class="seg sm" id="layoutSeg">
-        <button data-l="grid" aria-label="격자로 보기" title="격자"><svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor"><rect x="3" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="3" width="7.5" height="7.5" rx="1.5"/><rect x="3" y="13.5" width="7.5" height="7.5" rx="1.5"/><rect x="13.5" y="13.5" width="7.5" height="7.5" rx="1.5"/></svg></button>
-        <button data-l="list" aria-label="목록으로 보기" title="목록 · 감상과 함께"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h10"/></svg></button>
-      </div>`}
-      <span class="count">${countText(list, F.unit)}${all.length !== list.length ? ` / ${all.length}${F.unit}` : ""}</span>
+      <div class="seg sm" id="layoutSeg">
+        <button data-l="grid" aria-label="카드로 보기" title="카드">${ic("squares-four")}</button>
+        <button data-l="list" aria-label="${ui.view === "concerts" ? "표로 보기" : "목록으로 보기"}" title="${ui.view === "concerts" ? "표" : "목록 · 감상과 함께"}">${ic(ui.view === "concerts" ? "table" : "list-bullets")}</button>
+      </div>
+      ${ui.view === "concerts" ? `<button class="btn sm icon" id="manageConcertOptions" aria-label="옵션 관리" title="옵션 관리">${ic("gear-six")}</button>` : ""}
+      ${all.length !== list.length ? `<span class="count">${countText(list, F.unit)} / ${all.length}${F.unit}</span>` : ""}
     </div>` : ""}
-    ${doingHTML(doing, F)}
+    ${doingHTML(look() === "theater" ? doing.slice(1) : doing, F)}
     ${body}`;
   $$("#subSeg button").forEach(b => {
     b.classList.toggle("on", b.dataset.s === ui.sub);
@@ -1798,6 +2076,7 @@ function renderRecords() {
     c.onclick = (e) => { if (!e.target.closest(".dfin")) openSheet(c.dataset.id); };
     c.onkeydown = (e) => { if (e.key === "Enter" && e.target === c) openSheet(c.dataset.id); };
   });
+  bindHero(el.wrap);
   $$(".dfin", el.wrap).forEach(b => b.onclick = () => finish(item(b.dataset.id)));
 }
 
@@ -1820,13 +2099,13 @@ function wishRowHTML(x) {
   return `<div class="wrow k-${x.kind}" data-id="${esc(x.id)}" tabindex="0">
       ${coverHTML(x, true)}
       <div class="wmain">
-        <div class="wt">${esc(x.title)} <span class="kchip">${k.label}</span></div>
+        <div class="wt">${ic(KIND_IC[x.kind])}${esc(x.title)}</div>
         ${x.creator || x.year ? `<div class="ws">${esc([x.creator, x.year].filter(Boolean).join(" · "))}</div>` : ""}
         ${x.where.length ? `<div class="pills">${x.where.map(w => `<span class="pill">${esc(w)}</span>`).join("")}</div>` : ""}
         ${x.memo ? `<div class="wm">${esc(mdPlain(x.memo))}</div>` : ""}
       </div>
       <div class="wact">
-        <button class="btn sm wstart" data-id="${esc(x.id)}">${k.start}</button>
+        <button class="btn sm wstart" data-id="${esc(x.id)}">${ic("play", "fill")}${k.start}</button>
       </div>
     </div>`;
 }
@@ -1839,25 +2118,22 @@ function renderWish() {
   const noPlace = inKind.filter(x => !x.where.length).length;
   if (ui.wWhere && ui.wWhere !== "\u0000none" && !wc.has(ui.wWhere)) ui.wWhere = "";
   const list = wishVisible();
-  const n = (f) => all.filter(x => wFam(x) === f).length;
-  const sub = all.length
-    ? [`책 ${n("books")}`, `영상 ${n("screen")}`, `게임 ${n("games")}`].filter(s => !/ 0$/.test(s)).join(" · ") + " — 넷플릭스 찜 목록 밖에서 기다리는 것들"
-    : "";
   el.wrap.innerHTML = `
-    <header class="phead"><div><h1>위시리스트</h1>${sub ? `<p>${esc(sub)}</p>` : ""}</div></header>
+    ${heroHTML("위시리스트", all, [])}
     ${all.length ? `<div class="toolbar">
-      <div class="seg sm" id="wKind"><button data-k="all">전체</button><button data-k="books">책</button><button data-k="screen">영상</button><button data-k="games">게임</button></div>
+      <div class="seg sm" id="wKind"><button data-k="all">${ic("squares-four")}전체</button><button data-k="books">${ic("book-open")}도서</button><button data-k="screen">${ic("film-slate")}영상</button><button data-k="games">${ic("game-controller")}게임</button></div>
       <select class="sel" id="wWhere" aria-label="볼 수 있는 곳">
         <option value="">어디서든</option>
         ${places.map(([w, c]) => `<option value="${esc(w)}">${esc(w)} (${c})</option>`).join("")}
         ${noPlace ? `<option value="\u0000none">볼 곳 미정 (${noPlace})</option>` : ""}
       </select>
       <select class="sel" id="wSort" aria-label="정렬"><option value="added">최근 추가순</option><option value="title">제목순</option></select>
-      <span class="count">${list.length}개${all.length !== list.length ? ` / ${all.length}개` : ""}</span>
+      ${all.length !== list.length ? `<span class="count">${list.length}개 / ${all.length}개</span>` : ""}
     </div>` : ""}
     ${list.length ? `<div class="wlist">${list.map(wishRowHTML).join("")}</div>`
       : all.length ? `<div class="empty"><h2>조건에 맞는 항목이 없습니다</h2><p>검색어나 필터를 바꿔 보세요.</p></div>`
       : emptyHTML("위시리스트가 비어 있습니다", "넷플릭스에 없어서 찜 목록에 못 넣는 작품, 읽고 싶은 책, 해 보고 싶은 게임을 어디서 볼 수 있는지와 함께 적어 두세요.", "위시 추가")}`;
+  bindHero(el.wrap);
   $$("#wKind button").forEach(b => {
     b.classList.toggle("on", b.dataset.k === ui.wKind);
     b.onclick = () => { ui.wKind = b.dataset.k; ui.wWhere = ""; renderWish(); };
@@ -2430,19 +2706,17 @@ function renderSheet() {
   el.sheet.className = `sheet show k-${x.kind}`;
   el.sheet.style.setProperty("--accent", `var(--kc)`);
   el.sheetBody.innerHTML = `
-    ${x.kind === "concert" ? `<header class="concert-heading"><span class="kchip">${k.label}</span><h1>${esc(x.title)}</h1>${x.creator ? `<p>${esc(x.creator)}</p>` : ""}</header>` : `<div class="hero ${x.cover ? "" : "noimg"}">
-      ${x.cover ? `<img class="wash" src="${esc(x.cover)}" alt="">` : ""}
+    <div class="hero ${x.cover || coverShot(x) ? "" : "noimg"}">
+      ${wideImg(x).replace("<img ", '<img class="wash" ')}
       <div class="hero-row">
         ${coverHTML(x)}
-        <div style="min-width:0">
-          <span class="kchip">${k.label}</span>
+        <div class="hm">
           <h1>${esc(x.title)}</h1>
-          ${x.creator ? `<div class="who">${esc(x.creator)}</div>` : ""}
-          <div class="facts">${esc([x.year ? x.year + "년 작" : "", x.where.join(" · ")].filter(Boolean).join(" · "))}</div>
+          <div class="mt"><span>${ic(itemIC(x))}${esc(x.kind === "concert" ? x.eventType || k.label : k.label)}</span>${x.creator ? `<span>${ic("user")}${esc(x.creator)}</span>` : ""}${x.year || x.kind === "concert" && x.date ? `<span>${ic("calendar-blank")}${esc(x.kind === "concert" ? fmtDate(x.date) : x.year)}</span>` : ""}${x.where.length ? `<span>${ic("map-pin")}${esc(x.where.join(" · "))}</span>` : ""}</div>
         </div>
       </div>
-      <div class="seg stseg" id="stSeg">${statusesFor(x.kind).map(s => `<button data-s="${s}" class="${s === st ? "on" : ""}">${statusLabel(x.kind, s)}</button>`).join("")}</div>
-    </div>`}
+      <div class="seg stseg" id="stSeg"${x.kind === "concert" ? " hidden" : ""}>${statusesFor(x.kind).map(s => `<button data-s="${s}" class="${s === st ? "on" : ""}">${statusLabel(x.kind, s)}</button>`).join("")}</div>
+    </div>
 
     ${x.kind === "concert" ? concertInfoHTML(x) : ""}
     ${st === "wish" ? `
@@ -2463,7 +2737,7 @@ function renderSheet() {
     ${x.kind === "concert" ? "" : `<div class="sec">
       <h3>점수${st === "doing" ? " · 지금까지" : ""}</h3>
       <div class="raterow">
-        <span class="bigscore" id="bigVal" style="color:${hue(x.rating)}" tabindex="0" role="slider" aria-valuemin="0.5" aria-valuemax="10" aria-label="점수">${isNum(x.rating) ? fmt(x.rating) : "–"}<span class="of">/10</span></span>
+        <span class="bigscore" id="bigVal" style="background:${isNum(x.rating) ? badgeBG(x.rating) : ""}" tabindex="0" role="slider" aria-valuemin="0.5" aria-valuemax="10" aria-label="점수">${isNum(x.rating) ? scText(x.rating) : "–"}</span>
         <div class="rangewrap"><input type="range" id="rng" min="0.5" max="10" step="0.5" value="${x.rating ?? 0.5}" aria-label="점수 슬라이더"></div>
         <input class="numin" id="numVal" inputmode="decimal" value="${isNum(x.rating) ? fmt(x.rating) : ""}" placeholder="–" aria-label="점수 입력">
       </div>
@@ -2512,6 +2786,7 @@ function renderSheet() {
       <button class="btn ghost del" id="delItem" style="margin-left:auto">삭제</button>
     </div>`;
 
+  fillShots(el.sheetBody);
   $$("textarea.review", el.sheetBody).forEach(autoGrow);
   $$("#stSeg button").forEach(b => b.onclick = () => {
     const s = b.dataset.s;
@@ -2526,8 +2801,8 @@ function renderSheet() {
     const apply = (v, from) => {
       x.rating = v;
       $("#clearRate").setAttribute("aria-pressed", String(!isNum(v)));
-      bigv.innerHTML = (isNum(v) ? fmt(v) : "–") + `<span class="of">/10</span>`;
-      bigv.style.color = hue(v);
+      bigv.textContent = isNum(v) ? scText(v) : "–";
+      bigv.style.background = isNum(v) ? badgeBG(v) : "";
       bigv.setAttribute("aria-valuenow", isNum(v) ? v : "");
       if (from !== "rng") rng.value = isNum(v) ? v : SC_MIN;
       if (from !== "num") num.value = isNum(v) ? fmt(v) : "";
@@ -3456,9 +3731,10 @@ $("#savechip").onclick = () => { if (ghOn()) pull(false); else openGHConfig(); }
 $("#menuBtn").onclick = (e) => { e.stopPropagation(); el.menu.classList.toggle("open"); };
 document.addEventListener("click", () => el.menu.classList.remove("open"));
 el.menu.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-act],[data-theme]");
+  const t = e.target.closest("[data-act],[data-theme],[data-look],[data-icons]");
   if (!t) return;
   if (t.dataset.theme) { e.stopPropagation(); db.settings.theme = t.dataset.theme; applyTheme(); save(); render(); if (ui.sheet) renderSheet(); return; }
+  if (t.dataset.look || t.dataset.icons) { e.stopPropagation(); if (t.dataset.look) { db.settings.look = t.dataset.look; scrollTo(0, 0); } else db.settings.icons = t.dataset.icons; save(); render(); if (ui.sheet) renderSheet(); return; }
   el.menu.classList.remove("open");
   const act = t.dataset.act;
   if (act === "json") exportJSON();
