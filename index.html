@@ -194,6 +194,25 @@ details[open] > summary::before{transform:rotate(45deg)}
   ::-webkit-scrollbar-thumb:hover{background-color:var(--text-3)}
   @supports not selector(::-webkit-scrollbar){*{scrollbar-color:var(--sep-2) transparent}}
 }
+/* 이미지 첨부 */
+.shots{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:8px}
+.shot,.shot-add{position:relative;aspect-ratio:1;border-radius:12px;overflow:hidden;background:var(--field);display:grid;place-items:center;color:var(--text-2);font-size:12px}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot-add{gap:4px;align-content:center;box-shadow:inset 0 0 0 1px var(--sep-2)}
+.shot-add svg{width:20px;height:20px}
+.shot:focus-visible,.shot-add:focus-visible,.viewer button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.viewer{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:none;background:rgba(10,9,7,.94);color:#fff}
+.viewer:focus{outline:none}
+.viewer::backdrop{background:none}
+.viewer img{position:absolute;inset:0;width:100%;height:100%;padding:calc(64px + env(safe-area-inset-top)) 12px calc(64px + env(safe-area-inset-bottom));object-fit:contain}
+.viewer button{position:absolute;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:rgba(60,58,54,.78);color:#fff}
+.viewer button svg{width:20px;height:20px}
+.viewer .v-close{top:calc(12px + env(safe-area-inset-top));right:12px}
+.viewer .v-del{top:calc(12px + env(safe-area-inset-top));left:12px}
+.viewer .v-prev{left:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
+.viewer .v-next{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
+.viewer .v-no{position:absolute;left:0;right:0;bottom:calc(24px + env(safe-area-inset-bottom));text-align:center;font-size:13px;pointer-events:none}
+.viewer .v-msg{position:absolute;inset:0;display:grid;place-items:center;font-size:14px;pointer-events:none}
 /* 확인 창 (confirm 대신) */
 .ask{width:min(380px,calc(100% - 40px));padding:22px 20px 18px;border:none;border-radius:22px;background:var(--elev);color:var(--text);box-shadow:var(--sh-3)}
 .ask[open]{animation:askpop .2s cubic-bezier(.2,.9,.3,1.15)}
@@ -339,9 +358,32 @@ body.modal .tabbar{opacity:0;pointer-events:none;transition:opacity .2s}
 .stseg button.on{color:var(--kc)}
 .review{width:100%;min-height:84px;resize:none;overflow:hidden;background:var(--field);border:none;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.6;outline:none}
 #rev{min-height:150px}
-.rview{width:100%;min-height:84px;background:var(--field);border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.6;white-space:pre-wrap;overflow-wrap:anywhere;cursor:text}
+.rview{width:100%;min-height:84px;background:var(--field);border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.6;overflow-wrap:anywhere;cursor:text}
 .rview:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .rview a{color:var(--accent);font-weight:560;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:2px}
+.rview s{text-decoration:line-through}
+.rview p,.rview ul,.rview ol,.rview blockquote,.rview pre,.rview .mdtable{margin:0 0 .8em}
+.rview .mh{margin:1.1em 0 .4em;font-weight:720;letter-spacing:-.02em;line-height:1.4}
+.rview .mh1{font-size:1.35em}.rview .mh2{font-size:1.2em}.rview .mh3{font-size:1.08em}
+.rview b{font-weight:720}
+.rview ul,.rview ol{padding-left:1.7em}
+.rview ul{list-style:disc}.rview ol{list-style:decimal}
+.rview li{margin:.15em 0}
+.rview li p,.rview li ul,.rview li ol{margin:.2em 0}
+.rview li.task{list-style:none;display:flex;gap:8px;margin-left:-1.7em}
+.rview li.task input{width:18px;height:18px;margin-top:2px;pointer-events:none}
+.rview blockquote{padding:1px 0 1px 12px;border-left:3px solid var(--sep-2);color:var(--text-2)}
+.rview blockquote > :last-child{margin-bottom:0}
+.rview code{padding:.1em .35em;border-radius:5px;background:var(--chip);font:.92em ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.rview pre{padding:10px 12px;border-radius:9px;background:var(--chip);overflow-x:auto}
+.rview pre code{padding:0;background:none;white-space:pre}
+.rview hr{margin:1em 0;border:none;border-top:1px solid var(--sep-2)}
+.rview .mdtable{overflow-x:auto}
+.rview table{border-collapse:collapse;font-size:.95em}
+.rview th,.rview td{padding:5px 10px;border:1px solid var(--sep-2);text-align:left;vertical-align:top}
+.rview th{font-weight:680}
+.rview > :first-child{margin-top:0 !important}
+.rview > :last-child{margin-bottom:0 !important}
 .rview .ph-text{color:var(--text-3)}
 #rev + .lvhint, .lvhint{margin:6px 2px 0;font-size:12px}
 .review::placeholder{color:var(--text-3)}
@@ -464,6 +506,14 @@ body.modal .tabbar{opacity:0;pointer-events:none;transition:opacity .2s}
   /* 작은 화면의 입력 글씨는 모두 16px 이상으로 유지한다. */
   input:not([type=range]),textarea,select{font-size:16px !important}
 }
+@media (min-width:861px) and (max-width:1080px){
+  .tabs button{padding:0 8px}
+  .searchbox{min-width:80px}
+  .tabs button.on::after{left:8px;right:8px}
+  .savechip{max-width:84px}
+  .savechip .full{display:none}
+  .savechip .short{display:inline}
+}
 @media (max-width:520px){
   .brand span{display:none}
   .bico{width:28px;height:28px}
@@ -547,7 +597,7 @@ body.modal .tabbar{opacity:0;pointer-events:none;transition:opacity .2s}
       <button data-view="books">도서</button>
       <button data-view="screen">드라마·영화</button>
       <button data-view="games">게임</button>
-      <button data-view="concerts">콘서트</button>
+      <button data-view="concerts">공연 및 행사</button>
       <button data-view="wish">위시리스트</button>
     </nav>
     <div class="grow"></div>
@@ -604,7 +654,7 @@ body.modal .tabbar{opacity:0;pointer-events:none;transition:opacity .2s}
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="6.5" width="19" height="13.5" rx="2.5"/><path d="M8 2.5l4 4 4-4"/></svg>영상</button>
     <button data-view="games">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M7 7h10a5 5 0 0 1 4.9 6l-.7 3.4a2.6 2.6 0 0 1-4.4 1.2L14.6 15H9.4l-2.2 2.6a2.6 2.6 0 0 1-4.4-1.2L2.1 13A5 5 0 0 1 7 7z"/><path d="M7.5 10v3M6 11.5h3"/><circle cx="16" cy="11" r=".6" fill="currentColor"/><circle cx="17.6" cy="12.6" r=".6" fill="currentColor"/></svg>게임</button>
-    <button data-view="concerts"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>콘서트</button>
+    <button data-view="concerts"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3M8 22h8"/></svg>공연 및 행사</button>
     <button data-view="wish">
       <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M6 3h12v18l-6-4.5L6 21z"/></svg>위시</button>
   </div>
@@ -652,7 +702,7 @@ const KINDS = {
            endDate: "본 날",      verb: "보", where: ["볼 곳/구매할 곳", "보는 곳/구매한 곳", "본 곳/구매한 곳"] },
   drama: { label: "드라마", who: "감독", fam: "screen", doing: "보는 중", doneSt: "다 봄",   finish: "다 봤어요",   start: "보기 시작",
            endDate: "다 본 날",   verb: "보", where: ["볼 곳/구매할 곳", "보는 곳/구매한 곳", "본 곳/구매한 곳"] },
-  concert: { label: "콘서트", who: "아티스트", fam: "concerts", doing: "관람 중", doneSt: "관람함", finish: "관람했어요", start: "관람", endDate: "관람일", verb: "보", where: ["공연장", "공연장", "공연장"] },
+  concert: { label: "공연 및 행사", who: "아티스트", fam: "concerts", doing: "관람 중", doneSt: "관람함", finish: "관람했어요", start: "관람", endDate: "관람일", verb: "보", where: ["공연장", "공연장", "공연장"] },
   game:  { label: "게임",   who: "개발사",    fam: "games",  doing: "하는 중", doneSt: "완료",    finish: "다 했어요",   start: "시작했어요",
            endDate: "끝낸 날",    verb: "하", where: ["플랫폼", "플랫폼", "플랫폼"] }
 };
@@ -665,7 +715,7 @@ const statusesFor = (kind) => kind === "concert" ? ["done"] : STATUSES;
 const FAMS = {
   books:  { kinds: ["book"],           title: "도서",       unit: "권", past: "읽었습니다",  doing: "읽는 중" },
   screen: { kinds: ["movie", "drama"], title: "드라마·영화", unit: "편", past: "봤습니다",    doing: "보는 중" },
-  concerts: { kinds: ["concert"], title: "콘서트", unit: "회", past: "관람했습니다", doing: "관람 중" },
+  concerts: { kinds: ["concert"], title: "공연 및 행사", unit: "회", past: "관람했습니다", doing: "관람 중" },
   games:  { kinds: ["game"],           title: "게임",       unit: "개", past: "시작했습니다",  doing: "하는 중" }
 };
 const famOf = (k) => KINDS[k].fam;
@@ -841,14 +891,15 @@ const whenText = (ms) => ms
   : "알 수 없는 시각";
 
 /* ---------- GitHub Contents API ---------- */
-const ghURL = () => `https://api.github.com/repos/${gh.repo}/contents/${encodeURI(gh.path)}`;
+const ghFileURL = (path) => `https://api.github.com/repos/${gh.repo}/contents/${encodeURI(path)}`;
+const ghURL = () => ghFileURL(gh.path);
 const ghHead = () => ({ Authorization: "Bearer " + gh.token, Accept: "application/vnd.github+json" });
-function b64encode(text) {
-  const bytes = new TextEncoder().encode(text);
+function b64bytes(bytes) {
   let bin = "";
   for (const b of bytes) bin += String.fromCharCode(b);
   return btoa(bin);
 }
+const b64encode = (text) => b64bytes(new TextEncoder().encode(text));
 function b64decode(b64) {
   const bin = atob(String(b64).replace(/\s/g, ""));
   const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
@@ -878,6 +929,97 @@ async function ghWrite(payload, message, sha) {
   if (!r.ok) throw new Error("저장소에 쓰지 못했습니다 (" + r.status + ")");
   const j = await r.json();
   return j.content.sha;
+}
+
+/* ---------- 이미지 ----------
+   사진은 긴 변 2048px JPEG로 줄여(위치 정보도 함께 빠진다) 데이터 저장소의 images/에 파일로 올린다.
+   기록에는 경로만 둔다. 이 브라우저 IndexedDB(media_images)는 올리기 전 보관함이자 캐시다.
+   기록에서 삭제해도 저장소 파일은 남긴다 (되돌리기·복구 지점에서 다시 보이게). */
+const IMG_PATH = /^images\/[\w-]+\.jpg$/;
+const IMG_MAX = 2048;
+const cleanImages = (list) => {
+  const seen = new Set();
+  return (Array.isArray(list) ? list : []).filter(i => i && IMG_PATH.test(i.path) && !seen.has(i.path) && seen.add(i.path));
+};
+let imgDB = null;
+function imgStore(name, mode, run) {
+  imgDB = imgDB || new Promise((ok, no) => {
+    const r = indexedDB.open("media_images", 1);
+    r.onupgradeneeded = () => { r.result.createObjectStore("files"); r.result.createObjectStore("pending"); };
+    r.onsuccess = () => ok(r.result);
+    r.onerror = () => { imgDB = null; no(r.error); };
+  });
+  return imgDB.then(d => new Promise((ok, no) => {
+    const t = d.transaction(name, mode), r = run(t);
+    t.oncomplete = () => ok(r && r.result);
+    t.onerror = t.onabort = () => no(t.error || new Error("저장 공간 오류"));
+  }));
+}
+const imgRead = (path) => imgStore(["files"], "readonly", t => t.objectStore("files").get(path));
+async function shrinkImage(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = new Image();
+    img.src = url;
+    await img.decode();
+    const k = Math.min(1, IMG_MAX / Math.max(img.naturalWidth, img.naturalHeight));
+    const c = document.createElement("canvas");
+    c.width = Math.max(1, Math.round(img.naturalWidth * k)); c.height = Math.max(1, Math.round(img.naturalHeight * k));
+    const g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height);
+    g.drawImage(img, 0, 0, c.width, c.height);
+    const blob = await new Promise(ok => c.toBlob(ok, "image/jpeg", .86));
+    if (!blob) throw new Error("변환 실패");
+    return { bytes: await blob.arrayBuffer(), w: c.width, h: c.height };
+  } finally { URL.revokeObjectURL(url); }
+}
+async function storeImage(file) {
+  const { bytes, w, h } = await shrinkImage(file);
+  const path = `images/${uid("p")}.jpg`;
+  await imgStore(["files", "pending"], "readwrite", t => { t.objectStore("files").put(bytes, path); t.objectStore("pending").put(1, path); });
+  return { path, w, h, added: now() };
+}
+const imgURLs = new Map();
+/* 이 브라우저에 있으면 바로, 없으면 저장소에서 받아 온다 */
+function imageURL(path) {
+  if (!imgURLs.has(path)) {
+    const p = (async () => {
+      let bytes = await imgRead(path).catch(() => null);
+      if (!bytes) {
+        if (!ghOn()) throw new Error("GitHub 연결 필요");
+        const r = await fetch(`${ghFileURL(path)}?ref=${encodeURIComponent(gh.branch)}`, { headers: { ...ghHead(), Accept: "application/vnd.github.raw+json" } });
+        if (!r.ok) throw new Error("이미지를 불러오지 못했습니다");
+        bytes = await r.arrayBuffer();
+        imgStore(["files"], "readwrite", t => t.objectStore("files").put(bytes, path)).catch(() => {});
+      }
+      return URL.createObjectURL(new Blob([bytes], { type: "image/jpeg" }));
+    })();
+    p.catch(() => imgURLs.delete(path));
+    imgURLs.set(path, p);
+  }
+  return imgURLs.get(path);
+}
+/* 아직 안 올린 사진을 저장소에 올린다. push·pull 안에서만 부른다 (syncing이 켜진 동안 한 장씩).
+   기록 저장은 이미 끝난 뒤라, 실패해도 남겨 두었다가 다음 동기화 때 다시 올린다. */
+async function uploadImages() {
+  let waiting;
+  try { waiting = new Set(await imgStore(["pending"], "readonly", t => t.objectStore("pending").getAllKeys())); } catch (e) { return ""; }
+  if (!waiting.size) return "";
+  const paths = [...new Set(db.items.flatMap(x => (x.images || []).map(i => i.path)))].filter(p => waiting.has(p));
+  try {
+    for (const [i, path] of paths.entries()) {
+      setSave(`이미지 올리는 중… ${i + 1}/${paths.length}`);
+      const bytes = await imgRead(path);
+      if (bytes) {
+        const r = await fetch(ghFileURL(path), { method: "PUT", headers: { "Content-Type": "application/json", ...ghHead() },
+          body: JSON.stringify({ message: "이미지 추가", content: b64bytes(new Uint8Array(bytes)), branch: gh.branch }) });
+        // 422: 지난번에 올라갔는데 응답만 못 받은 경우일 수 있다
+        if (!r.ok && !(r.status === 422 && (await fetch(`${ghFileURL(path)}?ref=${encodeURIComponent(gh.branch)}`, { method: "HEAD", headers: ghHead() })).ok)) throw new Error(String(r.status));
+      }
+      await imgStore(["pending"], "readwrite", t => t.objectStore("pending").delete(path));
+    }
+    return "";
+  } catch (e) { return "이미지 올리기 실패 · 다음 동기화 때 다시 올립니다"; }
 }
 
 /* ---------- 불러오기 ---------- */
@@ -940,7 +1082,7 @@ async function push(force) {
   if (tooNew) { setSave(statusText()); return; }
   syncing = true;
   setSave("동기화 중…");
-  let needFollowUp = false;
+  let needFollowUp = false, imgErr = "";
   try {
     if (!force) {
       const res = await ghFetch();
@@ -967,13 +1109,10 @@ async function push(force) {
     const seq = saveSeq;
     const sha = await ghWrite(db, commitMsg(), gh.sha);
     gh.sha = sha; gh.lastSync = now();
-    if (saveSeq === seq) {
-      gh.pending = false;
-    } else {
-      gh.pending = true;
-      needFollowUp = true;
-    }
+    gh.pending = saveSeq !== seq;
     saveGH();
+    imgErr = await uploadImages();
+    needFollowUp = saveSeq !== seq; // 사진을 올리는 사이에 고친 것도 이어서 올린다
   } catch (e) {
     if (e.conflict && !force) {
       const ok = await resolveConflict();
@@ -991,7 +1130,7 @@ async function push(force) {
     push();
     return;
   }
-  setSave(statusText());
+  setSave(imgErr || statusText());
 }
 function commitMsg() {
   const n = (fam) => db.items.filter(x => x.status === "done" && famOf(x.kind) === fam).length;
@@ -1057,8 +1196,10 @@ async function pull(quiet) {
       push(); // push 안에서 어느 쪽을 남길지 물어본다
     } else {
       gh.sha = res.sha; gh.lastSync = now(); saveGH();
+      const imgErr = await uploadImages();
       syncing = false;
-      setSave(statusText());
+      if (gh.pending) { push(); return; }
+      setSave(imgErr || statusText());
       if (!quiet) toast("이미 최신입니다");
     }
   } catch (e) {
@@ -1075,6 +1216,8 @@ async function resolveConflict() {
   let res;
   try { res = await ghFetch(); } catch (e) { toast("충돌을 확인하지 못했습니다"); return null; }
   if (res.missing) { gh.sha = null; return "push"; }
+  // 기록 파일은 그대로인데 다른 기기가 사진을 올리는 중이라 부딪힌 경우
+  if (gh.sha && res.sha === gh.sha) return "push";
   gh.sha = res.sha;
   const take = await askSide({ title: "다른 기기에서 먼저 수정했습니다",
     body: `고르지 않은 쪽의 최근 변경은 사라집니다. 이 기기 내용은 복구 지점에 남겨 둡니다.\n저장소 마지막 저장: ${whenText(res.data.updatedAt)}` });
@@ -1237,7 +1380,7 @@ function openConcertOptions(group = "artists", fromForm = false) {
   let back = null;
   if (fromForm && form) { saveDraft(); const all = drafts(); all[draftKey(form)] = { at: now(), f: JSON.parse(formSnap(form)) }; LS.set(DRAFT_KEY, JSON.stringify(all)); back = form.editing ? { editing: item(form.editing) } : { kind: form.kind, status: form.status }; form = null; }
   el.dlg.className = "dlg show k-concert";
-  el.dlgTitle.textContent = "콘서트 옵션 관리";
+  el.dlgTitle.textContent = "공연 및 행사 옵션 관리";
   el.dlgBody.innerHTML = `<div class="seg" id="optionGroup">${Object.entries(CONCERT_OPTION_LABELS).map(([k,v]) => `<button type="button" data-group="${k}">${v}</button>`).join("")}</div><div class="entity-list" id="entityList"></div>
     <label class="field"><span id="entityLabel">새 이름</span><input id="entityName" placeholder="등록할 이름"></label><div class="rate-actions"><button class="btn primary" id="entityAdd">등록</button><button class="btn" id="entityBack">${back ? "기록으로 돌아가기" : "닫기"}</button></div><p class="hint" id="entityHint"></p>`;
   const paint = () => { $("#entityLabel").textContent = CONCERT_OPTION_LABELS[group] + " 등록"; $("#entityList").innerHTML = concertOptions(group).map(o => `<span>${esc(o.name)}</span>`).join(""); $$("#optionGroup button").forEach(b => b.classList.toggle("on", b.dataset.group === group)); };
@@ -1258,7 +1401,7 @@ function openConcertOptions(group = "artists", fromForm = false) {
   paint(); openDlg();
 }
 function concertTableHTML(list) {
-  return `<div class="concert-table-wrap" tabindex="0" aria-label="콘서트 기록 표 · 가로로 스크롤"><table class="concert-table"><thead><tr><th>관람일</th><th>공연</th><th>아티스트</th><th>구분</th><th>관람 회차</th><th>공연장</th><th>예매처</th><th>비고</th></tr></thead><tbody>${list.map(x => `<tr><td>${esc(fmtDate(x.date) || "연도 모름")}</td><td><button class="concert-open" data-id="${esc(x.id)}">${esc(x.title)}</button></td><td>${esc(x.creator || "미정")}</td><td>${esc(x.eventType || "미정")}</td><td>${esc(x.attendance || "–")}</td><td>${esc(x.where.join(" · ") || "미정")}</td><td>${esc(x.ticketVendor || "미정")}</td><td>${esc(plainLinks(x.memo))}</td></tr>`).join("")}</tbody></table></div>`;
+  return `<div class="concert-table-wrap" tabindex="0" aria-label="공연 및 행사 기록 표 · 가로로 스크롤"><table class="concert-table"><thead><tr><th>관람일</th><th>공연</th><th>아티스트</th><th>구분</th><th>관람 회차</th><th>공연장</th><th>예매처</th><th>비고</th></tr></thead><tbody>${list.map(x => `<tr><td>${esc(fmtDate(x.date) || "연도 모름")}</td><td><button class="concert-open" data-id="${esc(x.id)}">${esc(x.title)}</button></td><td>${esc(x.creator || "미정")}</td><td>${esc(x.eventType || "미정")}</td><td>${esc(x.attendance || "–")}</td><td>${esc(x.where.join(" · ") || "미정")}</td><td>${esc(x.ticketVendor || "미정")}</td><td>${esc(mdPlain(x.memo))}</td></tr>`).join("")}</tbody></table></div>`;
 }
 
 function mkItem(x) {
@@ -1281,6 +1424,7 @@ function mkItem(x) {
     date: dt(x.date),
     where: [...new Set(where.map(s => String(s).trim()).filter(Boolean))],
     memo: String(x.memo || ""),
+    ...(x.images ? { images: cleanImages(x.images) } : {}),
     added: +x.added || now(),
     tmdbId: +x.tmdbId > 0 ? +x.tmdbId : null,
     updated: +x.updated || +x.added || now()
@@ -1545,7 +1689,7 @@ function rowHTML(x) {
       <div class="lmain">
         <div class="t">${esc(x.title)}${showKind() ? ` <span class="kchip">${KINDS[x.kind].label}</span>` : ""}</div>
         <div class="a">${esc([ne ? `에피소드 ${ne}` : "", x.creator, x.kind === "concert" ? x.eventType : "", x.where.join(" · "), x.kind === "concert" ? x.attendance : ""].filter(Boolean).join(" · ")) || "&nbsp;"}</div>
-        ${x.review.trim() ? `<div class="rv">${esc(plainLinks(x.review))}</div>` : ""}
+        ${x.review.trim() ? `<div class="rv">${esc(mdPlain(x.review))}</div>` : ""}
       </div>
       ${scHTML(scoreOf(x))}
     </button>`;
@@ -1679,7 +1823,7 @@ function wishRowHTML(x) {
         <div class="wt">${esc(x.title)} <span class="kchip">${k.label}</span></div>
         ${x.creator || x.year ? `<div class="ws">${esc([x.creator, x.year].filter(Boolean).join(" · "))}</div>` : ""}
         ${x.where.length ? `<div class="pills">${x.where.map(w => `<span class="pill">${esc(w)}</span>`).join("")}</div>` : ""}
-        ${x.memo ? `<div class="wm">${esc(plainLinks(x.memo))}</div>` : ""}
+        ${x.memo ? `<div class="wm">${esc(mdPlain(x.memo))}</div>` : ""}
       </div>
       <div class="wact">
         <button class="btn sm wstart" data-id="${esc(x.id)}">${k.start}</button>
@@ -1821,7 +1965,7 @@ function bindDateField(id, get, set) {
 /* 감상 속 링크: 보기 화면에서는 눌리는 링크로, 고칠 때는 적힌 그대로.
    [글자](주소)와 맨 주소 둘 다 링크가 된다. 주소를 붙여 넣으면 끝이고,
    글자를 고른 채 주소를 붙여 넣으면 그 글자에 링크가 걸린다(문법을 몰라도 된다). */
-const LINK_RE = /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>"'\]]+)/g;
+const LINK_RE = /\[([^\]\n]+)\]\((https?:\/\/[^\s)]+)\)|(https?:\/\/[^\s<>"'\]\u0000]+)/g;
 function shortUrl(u) {
   try {
     const x = new URL(u);
@@ -1846,11 +1990,107 @@ function linkParts(text, onText, onLink) {
   }
   onText(src.slice(last));
 }
-function linkifyHTML(text) {
+/* 감상·메모의 마크다운. 보기 화면에서만 꾸미고 데이터에는 적힌 글 그대로 둔다.
+   제목, 굵게, 기울임, 취소선, 코드, 인용, 목록, 할 일, 표, 구분선, 링크. HTML은 글자로 보인다. */
+function mdInline(text) {
+  const kept = [];
+  const keep = (html) => "\u0000" + (kept.push(html) - 1) + "\u0000";
+  let src = String(text).replace(/\u0000/g, "")
+    .replace(/(`+)(.+?)\1(?!`)/g, (m, t, code) => keep(`<code>${esc(code.trim())}</code>`))
+    .replace(/\\([\\`*_{}\[\]()#+\-.!~>|])/g, (m, c) => keep(esc(c)))
+    .replace(/!\[([^\]\n]*)\]\((https?:\/\/[^\s)]+)\)/g, (m, alt, url) => `[${alt || "이미지"}](${url})`);
   let out = "";
-  linkParts(text, t => { out += esc(t); }, (u, l) => { out += `<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(l)}</a>`; });
+  linkParts(src, t => { out += esc(t); }, (u, l) => {
+    const open = keep(`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">`);
+    out += open + (l === shortUrl(u) ? keep(esc(l)) : esc(l)) + keep("</a>");
+  });
+  return out
+    .replace(/\*\*\*(\S(?:.*?\S)?)\*\*\*/g, "<b><i>$1</i></b>")
+    .replace(/\*\*(\S(?:.*?\S)?)\*\*/g, "<b>$1</b>")
+    .replace(/(^|[^\w가-힣])__(\S(?:.*?\S)?)__(?![\w가-힣])/g, "$1<b>$2</b>")
+    .replace(/(^|[^*\w])\*([^\s*](?:[^*]*[^\s*])?)\*(?!\*)/g, "$1<i>$2</i>")
+    .replace(/(^|[^\w가-힣])_([^\s_](?:[^_]*[^\s_])?)_(?![\w가-힣])/g, "$1<i>$2</i>")
+    .replace(/~~(\S(?:.*?\S)?)~~/g, "<s>$1</s>")
+    .replace(/\u0000(\d+)\u0000/g, (m, i) => kept[+i]);
+}
+const MD_ITEM = /^( *)([-*+]|\d{1,3}[.)])\s+(.*)$/; // "2026. 5. 2" 같은 날짜는 목록이 아니다
+const MD_HR = /^ {0,3}([-*_])( *\1){2,} *$/, MD_FENCE = /^ {0,3}(`{3,}|~{3,})/, MD_HEAD = /^ {0,3}(#{1,6})\s+(.+?)\s*#*$/, MD_QUOTE = /^ {0,3}>/;
+const mdCells = (line) => line.trim().replace(/^\||\|$/g, "").split("|").map(c => c.trim());
+function mdBlocks(lines, depth) {
+  let out = "", para = [];
+  const flush = () => { if (para.length) out += `<p>${para.map(mdInline).join("<br>")}</p>`; para = []; };
+  const isRule = (l) => l && l.includes("-") && l.includes("|") && /^[\s|:-]+$/.test(l);
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i];
+    let m;
+    if (!line.trim()) { flush(); continue; }
+    if ((m = MD_FENCE.exec(line))) {
+      flush();
+      const code = [];
+      while (++i < lines.length && !lines[i].trim().startsWith(m[1])) code.push(lines[i]);
+      out += `<pre><code>${esc(code.join("\n"))}</code></pre>`;
+      continue;
+    }
+    if (MD_HR.test(line)) { flush(); out += "<hr>"; continue; }
+    if ((m = MD_HEAD.exec(line))) { flush(); out += `<p class="mh mh${Math.min(m[1].length, 4)}" role="heading" aria-level="${Math.min(m[1].length + 3, 6)}">${mdInline(m[2])}</p>`; continue; }
+    if (MD_QUOTE.test(line) && depth < 6) {
+      flush();
+      const inner = [];
+      for (; i < lines.length && MD_QUOTE.test(lines[i]); i++) inner.push(lines[i].replace(/^ {0,3}> ?/, ""));
+      i--;
+      out += `<blockquote>${mdBlocks(inner, depth + 1)}</blockquote>`;
+      continue;
+    }
+    if (line.includes("|") && isRule(lines[i + 1]) && mdCells(line).length === mdCells(lines[i + 1]).length) {
+      flush();
+      const n = mdCells(line).length;
+      const row = (l, tag) => { const c = mdCells(l); return `<tr>${Array.from({ length: n }, (_, k) => `<${tag}>${mdInline(c[k] || "")}</${tag}>`).join("")}</tr>`; };
+      out += `<div class="mdtable"><table><thead>${row(line, "th")}</thead><tbody>`;
+      for (i += 2; i < lines.length && lines[i].includes("|"); i++) out += row(lines[i], "td");
+      i--;
+      out += "</tbody></table></div>";
+      continue;
+    }
+    if ((m = MD_ITEM.exec(line)) && depth < 6) {
+      flush();
+      const base = m[1].length, ordered = /\d/.test(m[2]), items = [];
+      for (; i < lines.length; i++) {
+        const l = lines[i], t = MD_ITEM.exec(l);
+        if (t && t[1].length <= base + 1) {
+          if (/\d/.test(t[2]) !== ordered || MD_HR.test(l)) break;
+          items.push({ no: parseInt(t[2], 10), text: t[3], more: [], pad: t[1].length + t[2].length + 1 });
+        } else if (!l.trim()) {
+          const next = lines[i + 1], nt = next && MD_ITEM.exec(next);
+          if (!next || !(nt || /^ {2,}\S/.test(next))) break;
+          items[items.length - 1].more.push("");
+        } else if (/^ */.exec(l)[0].length > base + 1) {
+          const cur = items[items.length - 1];
+          cur.more.push(l.slice(Math.min(/^ */.exec(l)[0].length, cur.pad)));
+        } else break;
+      }
+      i--;
+      out += ordered ? "<ol>" : "<ul>";
+      for (const it of items) {
+        const task = /^\[([ xX])\]\s+(.*)$/.exec(it.text);
+        const box = task ? `<input type="checkbox" disabled${task[1] === " " ? "" : " checked"}>` : "";
+        out += `<li${ordered ? ` value="${it.no}"` : ""}${task ? ' class="task"' : ""}>${box}<div>${mdInline(task ? task[2] : it.text)}${mdBlocks(it.more, depth + 1)}</div></li>`;
+      }
+      out += ordered ? "</ol>" : "</ul>";
+      continue;
+    }
+    para.push(line.trim());
+  }
+  flush();
   return out;
 }
+const mdHTML = (text) => mdBlocks(String(text || "").replace(/\r\n?/g, "\n").replace(/\t/g, "    ").split("\n"), 0);
+/* 목록·표의 미리보기: 기호만 걷어 낸 글 */
+const mdPlain = (text) => plainLinks(text)
+  .replace(/^ *(```|~~~).*$/gm, "").replace(/^ {0,3}([-*_])( *\1){2,} *$/gm, "")
+  .replace(/^ *(?:#{1,6}\s+|(?:> ?)+|[-*+]\s+(?:\[[ xX]\]\s+)?)/gm, "")
+  .replace(/(\*\*\*|\*\*|~~|`)(\S(?:.*?\S)?)\1/g, "$2")
+  .replace(/(^|[^*\w])\*([^\s*](?:[^*\n]*[^\s*])?)\*(?!\*)/g, "$1$2")
+  .replace(/(^|[^\w가-힣])(__?)([^\s_](?:[^_\n]*[^\s_])?)\2(?![\w가-힣])/g, "$1$3").trim();
 const plainLinks = (text) => { let out = ""; linkParts(text, t => { out += t; }, (u, l) => { out += l; }); return out; };
 /* textarea 하나를 보기/고치기 두 모드로. 보기: 링크가 눌린다. 빈 곳을 누르면 고치기(적힌 그대로). */
 function linkView(ta) {
@@ -1861,20 +2101,20 @@ function linkView(ta) {
   ta.before(view);
   const hint = document.createElement("p");
   hint.className = "hint lvhint";
-  hint.textContent = "주소를 붙여 넣으면 링크가 돼요 · 글자를 고르고 주소를 붙여 넣으면 그 글자에 링크";
+  hint.textContent = "마크다운을 쓸 수 있어요 · 주소를 붙여 넣으면 링크가 돼요 · 글자를 고르고 주소를 붙여 넣으면 그 글자에 링크";
   ta.after(hint);
   const show = (editing) => {
     ta.style.display = editing ? "" : "none";
     hint.style.display = editing ? "" : "none";
     view.style.display = editing ? "none" : "";
-    if (!editing) view.innerHTML = ta.value.trim() ? linkifyHTML(ta.value) : `<span class="ph-text">${esc(ta.placeholder || "")}</span>`;
+    if (!editing) view.innerHTML = ta.value.trim() ? mdHTML(ta.value) : `<span class="ph-text">${esc(ta.placeholder || "")}</span>`;
   };
   const edit = () => {
     show(true);
     ta.dispatchEvent(new Event("lv-show"));
     ta.focus();
     const n = ta.value.length; try { ta.setSelectionRange(n, n); } catch (e) {}
-    ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px";
+    fitHeight(ta);
   };
   view.addEventListener("click", (e) => { if (e.target.closest("a")) return; if (getSelection().toString()) return; edit(); });
   view.addEventListener("keydown", (e) => { if (e.key === "Enter" && e.target === view) { e.preventDefault(); edit(); } });
@@ -1899,10 +2139,94 @@ function linkView(ta) {
 }
 
 /* 감상 칸은 쓰는 만큼 늘어난다 */
+function fitHeight(ta) {
+  // 높이를 다시 재려고 잠깐 접으면 바깥 스크롤이 튄다. 잰 뒤에 원래 자리로 돌려놓는다.
+  const box = ta.closest(".sheet, .dlg-body"), top = box ? box.scrollTop : 0;
+  ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px";
+  if (box && box.scrollTop !== top) box.scrollTop = top;
+}
 function autoGrow(ta) {
-  const fit = () => { ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px"; };
+  const fit = () => fitHeight(ta);
   fit();
   ta.addEventListener("input", fit);
+}
+
+/* 이미지 첨부 칸. get/set으로 기록이나 추가 폼의 목록을 읽고 쓴다. */
+const IMG_ICON = (d) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${d}"/></svg>`;
+function fillImage(img, path, onFail) {
+  imageURL(path).then(u => { img.src = u; }, onFail);
+}
+function bindImages(root, get, set) {
+  const paint = () => {
+    const list = get();
+    root.innerHTML = `<div class="shots">${list.map((_, i) => `<button type="button" class="shot" data-i="${i}" aria-label="이미지 ${i + 1} 보기"><span>…</span></button>`).join("")}
+      <button type="button" class="shot-add">${IMG_ICON("M12 5v14M5 12h14")}이미지 추가</button></div>
+      <input type="file" accept="image/*" multiple hidden>
+      ${list.length && !ghOn() ? `<p class="hint" style="margin:8px 2px 0">이 브라우저에만 저장됩니다. GitHub를 연결하면 다른 기기에서도 보입니다.</p>` : ""}`;
+    $$(".shot", root).forEach(b => {
+      const img = new Image();
+      img.alt = "";
+      img.onload = () => { $("span", b)?.remove(); b.append(img); };
+      fillImage(img, list[+b.dataset.i].path, () => { const t = $("span", b); if (t) t.textContent = "불러오지 못함"; });
+      b.onclick = () => openViewer(get, set, +b.dataset.i, paint);
+    });
+    const input = $("input", root), add = $(".shot-add", root);
+    add.onclick = () => input.click();
+    input.onchange = async () => {
+      const files = [...input.files];
+      if (!files.length) return;
+      add.disabled = true; add.textContent = "추가하는 중…";
+      const added = [];
+      let failed = 0;
+      for (const f of files) { try { added.push(await storeImage(f)); } catch (e) { failed++; } }
+      if (added.length) set([...get(), ...added], "이미지 추가");
+      if (root.isConnected) paint();
+      if (failed) toast(`이미지 ${failed}장을 추가하지 못했습니다`);
+    };
+  };
+  paint();
+}
+function openViewer(get, set, at, done) {
+  const box = document.createElement("dialog");
+  box.className = "viewer";
+  box.setAttribute("aria-label", "이미지 보기");
+  const close = () => { box.close(); box.remove(); };
+  const go = (d) => { const n = get().length; at = (at + d + n) % n; paint(); };
+  const paint = () => {
+    const list = get(), cur = list[at];
+    if (!cur) return close();
+    box.innerHTML = `<div class="v-msg">불러오는 중…</div><img alt="" hidden>
+      <button type="button" class="v-del" aria-label="이미지 삭제">${IMG_ICON("M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 10v7m4-7v7")}</button>
+      <button type="button" class="v-close" aria-label="닫기">${IMG_ICON("M6 6l12 12M18 6L6 18")}</button>
+      ${list.length > 1 ? `<button type="button" class="v-prev" aria-label="이전 이미지">${IMG_ICON("M15 5l-7 7 7 7")}</button>
+      <button type="button" class="v-next" aria-label="다음 이미지">${IMG_ICON("M9 5l7 7-7 7")}</button><div class="v-no">${at + 1} / ${list.length}</div>` : ""}`;
+    const img = $("img", box), msg = $(".v-msg", box);
+    img.onload = () => { img.hidden = false; msg.remove(); };
+    fillImage(img, cur.path, (e) => { msg.textContent = e.message; });
+    $(".v-close", box).onclick = close;
+    if (list.length > 1) { $(".v-prev", box).onclick = () => go(-1); $(".v-next", box).onclick = () => go(1); }
+    $(".v-del", box).onclick = async () => {
+      if (!await askOk("이미지를 삭제할까요?", "", "삭제", true)) return;
+      set(get().filter(i => i.path !== cur.path), "이미지 삭제");
+      done();
+      at = Math.min(at, get().length - 1);
+      paint();
+    };
+    // 버튼을 새로 그리면 포커스가 빠져 Esc가 뒤 화면으로 간다
+    box.focus();
+  };
+  box.addEventListener("click", (e) => { if (e.target === box || e.target.tagName === "IMG") close(); });
+  box.addEventListener("cancel", (e) => { e.preventDefault(); close(); });
+  box.addEventListener("keydown", (e) => {
+    e.stopPropagation();
+    if (e.key === "Escape") { e.preventDefault(); close(); }
+    else if (get().length > 1 && e.key === "ArrowLeft") go(-1);
+    else if (get().length > 1 && e.key === "ArrowRight") go(1);
+  });
+  box.tabIndex = -1;
+  document.body.appendChild(box);
+  box.showModal();
+  paint();
 }
 
 /* 볼 수 있는 곳 편집기: 지금 붙은 꼬리표 + 후보 + 직접 입력 */
@@ -1941,9 +2265,9 @@ function rateHint(x) {
   return "숫자를 좌우로 끌거나 슬라이더로 · 0.5점 단위";
 }
 function epHeadHTML(e, open) {
-  const first = e.review.trim().split("\n")[0];
+  const first = mdPlain(e.review).split("\n")[0];
   return `<span class="epno">${esc(epLabel(e)) || "–"}</span>
-    <span class="ept">${esc(e.title || "제목 없음")}${first && !open ? `<small>${esc(plainLinks(first))}</small>` : ""}</span>
+    <span class="ept">${esc(e.title || "제목 없음")}${first && !open ? `<small>${esc(first)}</small>` : ""}</span>
     ${scHTML(e.rating)}`;
 }
 function episodesHTML(x) {
@@ -2106,7 +2430,7 @@ function renderSheet() {
   el.sheet.className = `sheet show k-${x.kind}`;
   el.sheet.style.setProperty("--accent", `var(--kc)`);
   el.sheetBody.innerHTML = `
-    ${x.kind === "concert" ? `<header class="concert-heading"><span class="kchip">콘서트</span><h1>${esc(x.title)}</h1>${x.creator ? `<p>${esc(x.creator)}</p>` : ""}</header>` : `<div class="hero ${x.cover ? "" : "noimg"}">
+    ${x.kind === "concert" ? `<header class="concert-heading"><span class="kchip">${k.label}</span><h1>${esc(x.title)}</h1>${x.creator ? `<p>${esc(x.creator)}</p>` : ""}</header>` : `<div class="hero ${x.cover ? "" : "noimg"}">
       ${x.cover ? `<img class="wash" src="${esc(x.cover)}" alt="">` : ""}
       <div class="hero-row">
         ${coverHTML(x)}
@@ -2153,6 +2477,7 @@ function renderSheet() {
       <h3>감상</h3>
       <textarea class="review" id="rev" placeholder="어땠는지 자유롭게 적어 두세요. 쓰는 대로 바로 저장됩니다.">${esc(x.review)}</textarea>
     </div>
+    ${x.kind === "concert" ? `<div class="sec"><h3>이미지</h3><div id="shots"></div></div>` : ""}
     ${x.kind === "drama" ? episodesHTML(x) : ""}
 
     <div class="sec">
@@ -2215,6 +2540,12 @@ function renderSheet() {
     }
     $("#rev").addEventListener("input", (e) => { x.review = e.target.value; save(); });
     linkView($("#rev"));
+    // 사진을 줄이는 사이 동기화로 db가 바뀔 수 있어 id로 다시 찾는다
+    if ($("#shots")) bindImages($("#shots"), () => item(x.id)?.images || [], (list, label) => {
+      const cur = item(x.id);
+      if (!cur) return;
+      mark(label); cur.images = list; save();
+    });
     bindDateField("startIn", () => x.started, (v) => { x.started = v; save(); });
     if ($("#dateIn")) {
       bindDateField("dateIn", () => x.date, (v) => { x.date = v; save(); });
@@ -2270,14 +2601,14 @@ let form = null;
 
 /* 임시 저장: 추가 폼은 "new", 수정 폼은 항목 id 로 하나씩. 저장하거나 "지우고 새로 쓰기"를 누르면 지운다. */
 const DRAFT_KEY = "media_drafts";
-const FORM_FIELDS = [...CONCERT_FIELDS, "kind", "status", "title", "creator", "year", "cover", "started", "date", "rating", "review", "where", "memo", "tmdbId"];
+const FORM_FIELDS = [...CONCERT_FIELDS, "kind", "status", "title", "creator", "year", "cover", "started", "date", "rating", "review", "where", "memo", "tmdbId", "images"];
 const draftKey = (f) => f.editing || "new";
 function drafts() { try { return JSON.parse(LS.get(DRAFT_KEY) || "{}") || {}; } catch (e) { return {}; } }
 function formSnap(f) { const o = {}; for (const k of FORM_FIELDS) o[k] = f[k]; return JSON.stringify(o); }
 function formDirty(f) {
   if (!f) return false;
   if (f.editing) return formSnap(f) !== f.orig;
-  return !!(CONCERT_FIELDS.some(k => String(f[k] || "").trim()) || f.title.trim() || f.creator.trim() || f.year.trim() || f.cover.trim() || f.review.trim() || f.memo.trim() || f.where.length || isNum(f.rating));
+  return !!(CONCERT_FIELDS.some(k => String(f[k] || "").trim()) || f.title.trim() || f.creator.trim() || f.year.trim() || f.cover.trim() || f.review.trim() || f.memo.trim() || f.where.length || f.images.length || isNum(f.rating));
 }
 function saveDraft() {
   if (!form) return;
@@ -2304,9 +2635,9 @@ function openForm(o) {
   const x = o.editing;
   form = x
     ? { editing: x.id, kind: x.kind, status: x.status, title: x.title, creator: x.creator, year: x.year, cover: x.cover, tmdbId: x.tmdbId,
-        started: x.started, date: x.date, rating: x.rating, review: x.review, where: x.where.slice(), memo: x.memo }
+        started: x.started, date: x.date, rating: x.rating, review: x.review, where: x.where.slice(), memo: x.memo, images: [] }
     : { editing: null, kind: o.kind || "book", status: o.status || "done", title: "", creator: "", year: "", cover: "", tmdbId: null,
-        started: today(), date: today(), rating: null, review: "", where: [], memo: "" };
+        started: today(), date: today(), rating: null, review: "", where: [], memo: "", images: [] };
   for (const key of CONCERT_FIELDS) form[key] = x ? x[key] || "" : "";
   if (form.kind === "concert") { form.status = "done"; if (!x) form.date = ""; }
   form.sugg = null; form.picked = form.title; form.restored = 0;
@@ -2370,7 +2701,8 @@ function renderForm() {
           </div>
         </div>`}
       </div>
-      <label class="field"><span>감상</span><textarea class="review" data-f="review" rows="4" placeholder="어땠는지 자유롭게 적어 두세요. 한 줄이어도, 아주 길어도 괜찮아요.">${esc(f.review)}</textarea></label>`
+      <label class="field"><span>감상</span><textarea class="review" data-f="review" rows="4" placeholder="어땠는지 자유롭게 적어 두세요. 한 줄이어도, 아주 길어도 괜찮아요.">${esc(f.review)}</textarea></label>
+      ${f.kind === "concert" && !f.editing ? `<div class="field"><span>이미지</span><div id="fShots"></div></div>` : ""}`
     : st === "doing" ? `
       <div class="field"><span>시작한 날</span>${dateFieldHTML("fStarted", f.started)}</div>` : ""}
     <div class="field" id="fWhere"><span>${whereLabel(f.kind, st)}</span>${whereEditorHTML(f.where, f.kind)}</div>
@@ -2402,6 +2734,7 @@ function renderForm() {
     openForm(x ? { editing: x, fresh: true } : { kind: f.kind, status: f.status, fresh: true });
   };
   if (st === "done" && f.kind !== "concert") bindRangePair($("#fRng"), $("#fNum"), () => f.rating, (v) => { f.rating = v; saveDraft(); }, $("#fNoRate"));
+  if ($("#fShots")) bindImages($("#fShots"), () => f.images, (list) => { f.images = list; saveDraft(); });
   bindDateField("fDate", () => f.date, (v) => { f.date = v; saveDraft(); });
   bindDateField("fStarted", () => f.started, (v) => { f.started = v; saveDraft(); });
   bindWhereEditor($("#fWhere"), () => f.where, (list) => { f.where = list; renderForm(); });
@@ -2508,7 +2841,7 @@ function submitForm() {
   dropDraft(draftKey(f));
   const fields = { kind: f.kind, title, creator: f.creator.trim(), year: f.year.trim(), cover: f.cover.trim(), where: f.where, tmdbId: f.kind === "drama" ? f.tmdbId : null };
   for (const key of CONCERT_FIELDS) fields[key] = f[key] || "";
-  if (f.kind === "concert") { fields.memo = f.memo; fields.rating = null; }
+  if (f.kind === "concert") { fields.memo = f.memo; fields.rating = null; if (!f.editing && f.images.length) fields.images = f.images; }
   if (f.status === "done") {
     Object.assign(fields, { rating: f.kind === "concert" ? null : f.rating, review: f.review });
     if (f.kind === "game") fields.started = f.started;
@@ -2627,7 +2960,7 @@ const ALIAS = {
   cover: ["cover", "cover_url", "image", "표지", "포스터"]
 };
 for (const key of CONCERT_FIELDS) ALIAS[key] = [key.toLowerCase()];
-const KIND_WORDS = { concert: /^(concert|콘서트|공연|팬미팅|팬 콘서트)$/i, book: /^(book|책|도서|소설|만화)$/i, movie: /^(movie|film|영화)$/i, drama: /^(drama|tv|series|show|드라마|시리즈|예능|애니)$/i, game: /^(game|게임)$/i };
+const KIND_WORDS = { concert: /^(concert|콘서트|공연|행사|공연 및 행사|팬미팅|팬 콘서트)$/i, book: /^(book|책|도서|소설|만화)$/i, movie: /^(movie|film|영화)$/i, drama: /^(drama|tv|series|show|드라마|시리즈|예능|애니)$/i, game: /^(game|게임)$/i };
 function fromCSV(text) {
   const rows = parseCSV(text);
   if (rows.length < 2) throw new Error("내용이 없습니다");
@@ -2691,6 +3024,7 @@ async function ingest(incoming, name) {
       if (x.review) cur.review = x.review;
       for (const f of ["started", "date", "cover", "year", "creator", "memo", ...CONCERT_FIELDS]) if (x[f] && !cur[f]) cur[f] = x[f];
       cur.where = [...new Set([...cur.where, ...x.where])];
+      if (x.images) cur.images = cleanImages([...(cur.images || []), ...x.images]);
       idMap.set(x.id, cur.id);
       if (RANK[x.status] > RANK[cur.status]) cur.status = x.status;
       upd++;
