@@ -684,6 +684,12 @@ html[data-theme="dark"] .ph.evph{background:linear-gradient(160deg,hsl(var(--h) 
 .mark{display:inline-flex;align-items:center;gap:5px;height:32px;padding:0 12px;font-size:13px;line-height:1}
 .mark .ic{font-size:11px;vertical-align:0}
 .mark.on,.mark.on:hover{background:color-mix(in srgb,var(--accent) 17%,transparent);color:color-mix(in srgb,var(--accent) 80%,var(--text));font-weight:660}
+.pprow{padding:8px}.pprow img,.pprow .noimg{flex:none;width:54px;height:72px;border-radius:8px;object-fit:cover;background:var(--sunken)}
+.pprow .noimg{display:grid;place-items:center;font-size:18px;color:var(--text-3)}
+.ppm{flex:1;min-width:0}.ppm b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;font-weight:650;line-height:1.35;overflow-wrap:anywhere}.ppm small{display:block;margin-top:3px;font-size:12.5px;color:var(--text-2);line-height:1.4}
+.epp-head .tin{height:40px}.epp-head .btn{height:40px;border-radius:11px}
+.ppsrc{margin:6px 6px 2px;font-size:11.5px}.ppsrc a{color:inherit}
+#posterBtn{height:44px}
 /* 상세 */
 .hero .wash{opacity:.62}.hero .cover{width:150px;border-radius:16px}
 .sheet.k-concert .hero .cover{aspect-ratio:3/4;width:168px}
@@ -887,7 +893,7 @@ summary::before{margin-left:0}
 
 <main class="wrap" id="wrap"></main>
 <footer style="max-width:1180px;margin:0 auto;padding:0 28px 90px;font-size:12px;color:var(--text-2)">
-  게임 검색·이미지 제공: <a href="https://rawg.io" target="_blank" rel="noopener noreferrer" style="color:inherit">RAWG</a>
+  게임 검색·이미지 제공: <a href="https://rawg.io" target="_blank" rel="noopener noreferrer" style="color:inherit">RAWG</a> · 공연 정보: <a href="https://www.kopis.or.kr" target="_blank" rel="noopener noreferrer" style="color:inherit">(재)예술경영지원센터 공연예술통합전산망</a>
 </footer>
 
 <div class="tabbar">
@@ -1778,8 +1784,8 @@ function bindRangePair(rng, num, get, onChange, clear) {
    - 게임: RAWG(API 키). 후보를 고르면 연도·이미지를 채우고 개발사를 추가 조회한다.
    키는 이 브라우저에만 둔다(media_search_keys). 기록 파일·내보내기에는 들어가지 않는다. */
 const SK_KEY = "media_search_keys";
-let skeys = { kakao: "", tmdb: "", rawg: "" };
-function loadKeys() { try { skeys = Object.assign({ kakao: "", tmdb: "", rawg: "" }, JSON.parse(LS.get(SK_KEY) || "{}")); } catch (e) { /* 기본값 */ } }
+let skeys = { kakao: "", tmdb: "", rawg: "", kopis: "" };
+function loadKeys() { try { skeys = Object.assign({ kakao: "", tmdb: "", rawg: "", kopis: "" }, JSON.parse(LS.get(SK_KEY) || "{}")); } catch (e) { /* 기본값 */ } }
 function saveKeys() { LS.set(SK_KEY, JSON.stringify(skeys)); }
 const yearIn = (s) => (String(s || "").match(/\d{4}/) || [""])[0];
 async function getJSON(url, headers) {
@@ -1848,6 +1854,83 @@ async function gameCreator(h) {
 }
 const canSearch = (kind) => kind === "book" || (kind === "game" ? !!skeys.rawg.trim() : isScreen(kind) && !!skeys.tmdb.trim());
 const searchTitles = (kind, q) => kind === "book" ? searchBooks(q) : kind === "game" ? searchGames(q) : searchScreen(kind, q);
+
+/* ---------- 공연 포스터 (KOPIS) ----------
+   KOPIS는 브라우저의 직접 요청을 받지 않아 감상 Worker(mcp/src/kopis.js)를 거친다.
+   Worker 주소는 settings.worker(기기끼리 동기화), 인증키는 이 브라우저에만 둔다. */
+const KOPIS_ERR = { kopis_key: "KOPIS 인증키가 맞지 않습니다", kopis_unreachable: "KOPIS가 응답하지 않습니다. 잠시 뒤 다시 해 주세요", kopis_error: "KOPIS에서 오류가 났습니다. 잠시 뒤 다시 해 주세요" };
+const workerURL = () => { try { const u = new URL(db.settings.worker); return u.protocol === "https:" ? u.origin : ""; } catch (e) { return ""; } };
+const canKopis = () => !!(workerURL() && skeys.kopis.trim());
+async function kopisGet(params) {
+  let r, d;
+  try {
+    r = await fetch(`${workerURL()}/kopis?${new URLSearchParams(params)}`, { headers: { "X-Kopis-Key": skeys.kopis.trim() } });
+    d = await r.json();
+  } catch (e) { throw new Error("감상 Worker에 연결하지 못했습니다. 주소와 배포 상태를 확인해 주세요"); }
+  if (!r.ok) throw new Error(KOPIS_ERR[d.error] || "공연을 검색하지 못했습니다");
+  return d.items || [];
+}
+const plain = (s) => String(s || "").normalize("NFKC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
+const words = (s) => [...new Set(String(s || "").normalize("NFKC").toLowerCase().match(/[\p{L}\p{N}_]+/gu) || [])].filter(w => w.length > 1 && !/^(\d{4}|in|the|콘서트|concert|tour|seoul|서울|투어|단독)$/.test(w));
+/* KOPIS의 공연명은 기록과 표기가 다를 때가 많아 아티스트, 공연장, 겹치는 낱말로 비슷한 순서를 정한다 */
+function kopisScore(h, x, q) {
+  const t = plain(h.title);
+  let n = words(q).filter(w => t.includes(plain(w))).length * 5 + words(x.title).filter(w => t.includes(plain(w))).length;
+  if (words(x.creator).some(w => t.includes(plain(w)))) n += 4;
+  if (n && (x.where || []).some(w => sameVenue(w, h.venue))) n += 2;
+  return n;
+}
+const sameVenue = (a, b) => { a = plain(a); b = plain(b); return !!a && !!b && (a.includes(b) || b.includes(a)); };
+const addDays = (d, n) => { const t = new Date(d + "T00:00:00Z"); t.setUTCDate(t.getUTCDate() + n); return t.toISOString().slice(0, 10); };
+/* 관람일을 알면 그날 공연 전부, 아니면 이름으로 찾는다. 직접 친 검색어는 관람일 앞뒤(모르면 그해나 최근)에서 찾는다. */
+async function searchKopis(x, q) {
+  const day = /^\d{4}-\d{2}-\d{2}$/.test(x.date) ? x.date : "", year = String(x.date || "").slice(0, 4);
+  let list;
+  if (day && !q) list = await kopisGet({ day });
+  else {
+    const name = q || x.creator || x.title;
+    if (!String(name || "").trim()) return [];
+    const [from, to] = day ? [addDays(day, -15), addDays(day, 15)] : year ? [year + "-01-01", year + "-12-31"] : [addDays(today(), -430), addDays(today(), 180)];
+    list = await kopisGet({ q: name.trim(), from, to });
+  }
+  return list.map(h => [kopisScore(h, x, q), h]).sort((a, b) => b[0] - a[0] || b[1].from.localeCompare(a[1].from)).map(([, h]) => h);
+}
+function kopisFields(h) {
+  const d = (s) => `${+s.slice(0, 4)}. ${+s.slice(5, 7)}. ${+s.slice(8)}`;
+  const known = concertOptions("venues").find(o => sameVenue(o.name, h.venue));
+  return {
+    schedule: !h.from ? "" : h.to && h.to !== h.from ? `${d(h.from)} ~ ${h.to.slice(0, 7) === h.from.slice(0, 7) ? +h.to.slice(8) : h.to.slice(0, 4) === h.from.slice(0, 4) ? `${+h.to.slice(5, 7)}. ${+h.to.slice(8)}` : d(h.to)}` : d(h.from),
+    where: h.venue ? [known ? known.name : h.venue] : [],
+    eventLink: `https://kopis.or.kr/por/db/pblprfr/pblprfrView.do?menuId=MNU_00020&mt20Id=${h.id}`,
+    eventType: /팬\s*미팅|fan\s*-?\s*meeting/i.test(h.title) ? "팬미팅" : /팬\s*콘|fan\s*-?\s*con/i.test(h.title) ? "팬 콘서트" : "콘서트"
+  };
+}
+/* 이미 적은 칸은 건드리지 않고 포스터와 빈 칸만 채운다 */
+function fillFromKopis(x, h) {
+  if (h.poster) x.cover = h.poster;
+  for (const [k, v] of Object.entries(kopisFields(h))) if (!(x[k] || "").length && v.length) x[k] = v;
+}
+function openPosterPick(host, x, pick) {
+  if (!canKopis()) return openSearchConfig(!!form);
+  if (host.firstChild) { host.innerHTML = ""; return; }
+  host.innerHTML = `<div class="eppick"><div class="epp-head"><input class="tin" placeholder="공연명이나 아티스트로 검색" aria-label="공연 검색" autocomplete="off"><button type="button" class="btn ppGo">검색</button></div>
+    <div class="epp-list" role="status"></div><p class="hint ppsrc">출처 : (재)예술경영지원센터 공연예술통합전산망, <a href="https://www.kopis.or.kr" target="_blank" rel="noopener noreferrer">www.kopis.or.kr</a></p></div>`;
+  const inp = $("input", host), box = $(".epp-list", host);
+  let seq = 0;
+  const run = async () => {
+    const n = ++seq;
+    box.innerHTML = `<div class="sgmsg"><span class="spin"></span> 찾는 중…</div>`;
+    let list = [], err = "";
+    try { list = await searchKopis(x, inp.value.trim()); } catch (e) { err = e.message; }
+    if (n !== seq || !box.isConnected) return;
+    if (err || !list.length) { box.innerHTML = `<div class="sgmsg">${esc(err || "찾은 공연이 없습니다. 이름을 짧게 줄여 검색해 보세요.")}</div>`; return; }
+    box.innerHTML = list.slice(0, 60).map((h, i) => `<button type="button" class="epp-row pprow" data-i="${i}">${h.poster ? `<img src="${esc(h.poster)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<span class="noimg">${ic("ticket")}</span>`}<span class="ppm"><b>${esc(h.title)}</b><small>${esc([kopisFields(h).schedule, h.venue].filter(Boolean).join(" · "))}</small></span></button>`).join("");
+    $$(".pprow", box).forEach(b => b.onclick = () => { host.innerHTML = ""; pick(list[+b.dataset.i]); });
+  };
+  $(".ppGo", host).onclick = run;
+  inp.onkeydown = (e) => { if (e.key === "Enter" && !e.isComposing && !e.metaKey && !e.ctrlKey) { e.preventDefault(); run(); } };
+  if (x.date || x.creator || x.title.trim()) run(); else inp.focus();
+}
 
 /* ==================== 테마 ==================== */
 const mq = window.matchMedia("(prefers-color-scheme: dark)");
@@ -2758,6 +2841,7 @@ function renderSheet() {
       <div class="seg stseg" id="stSeg"${x.kind === "concert" ? " hidden" : ""}>${statusesFor(x.kind).map(s => `<button data-s="${s}" class="${s === st ? "on" : ""}">${statusLabel(x.kind, s)}</button>`).join("")}</div>
     </div>
 
+    ${x.kind === "concert" && !x.cover ? `<div class="sec"><div class="rate-actions wide"><button type="button" class="btn" id="posterBtn">${ic("magnifying-glass", "bold")}포스터 검색</button></div><div id="posterBox"></div></div>` : ""}
     ${x.kind === "concert" ? concertInfoHTML(x) : ""}
     ${st === "wish" ? `
     <div class="sec">
@@ -2823,6 +2907,11 @@ function renderSheet() {
     </div>`;
 
   fillShots(el.sheetBody);
+  if ($("#posterBtn")) $("#posterBtn").onclick = () => openPosterPick($("#posterBox"), x, (h) => {
+    const cur = item(x.id);
+    if (!cur) return;
+    mark("포스터 추가"); fillFromKopis(cur, h); save(); render(); renderSheet(); toast("포스터를 추가했습니다");
+  });
   $$("textarea.review", el.sheetBody).forEach(autoGrow);
   $$("#stSeg button").forEach(b => b.onclick = () => {
     const s = b.dataset.s;
@@ -2962,14 +3051,14 @@ function openForm(o) {
   setTimeout(() => { const t = $("#fTitle"); if (t && !x) t.focus(); }, 80);
 }
 
-/* 콘서트는 직접 입력하고, 같은 공연의 양일·온라인 관람도 글로 보존한다. */
+/* 공연은 직접 입력하거나 KOPIS에서 찾아 채우고, 같은 공연의 양일·온라인 관람도 글로 보존한다. */
 function concertFormHTML(f) {
   return `<label class="field"><span>공연 일시</span><input data-f="schedule" value="${esc(f.schedule)}" placeholder="예: 2026. 5. 2 ~ 3 · 오후 6시"></label>
     <label class="field"><span>관람 회차</span><input data-f="attendance" value="${esc(f.attendance)}" placeholder="예: 양일 / 토요일만 / 일요일은 온라인"></label>
     <label class="field"><span>예매처</span>${entitySelectHTML("ticketVendors", "ticketVendor", f.ticketVendor)}</label>
     <label class="field"><span>공연 정보 링크</span><input data-f="eventLink" value="${esc(f.eventLink)}" placeholder="공식 페이지·나무위키 등" autocapitalize="off"></label>
     <label class="field"><span>비고</span><textarea class="review" data-f="memo" rows="2" placeholder="온라인 시청, 좌석, 기억할 것 등">${esc(f.memo)}</textarea></label>
-    <p class="hint">공연명은 직접 적습니다. 여러 날 관람했다면 아래 관람일에는 첫 관람일을, 관람 회차에는 전체 일정을 적어 주세요.</p>`;
+    <p class="hint">여러 날 관람했다면 아래 관람일에는 첫 관람일을, 관람 회차에는 전체 일정을 적어 주세요.</p>`;
 }
 function concertInfoHTML(x) {
   const rows = [["구분", x.eventType], ["공연 일시", x.schedule], ["관람 회차", x.attendance], ["예매처", x.ticketVendor]];
@@ -2993,6 +3082,7 @@ function renderForm() {
     <div class="field ac"><span>제목</span>
       <input id="fTitle" data-f="title" value="${esc(f.title)}" placeholder="${canSearch(f.kind) ? "제목을 치면 후보가 나옵니다" : "필수"}" autocomplete="off" aria-autocomplete="list" aria-controls="fSugg">
       <div class="sugg" id="fSugg" role="listbox"></div></div>
+    ${f.kind === "concert" ? `<div class="field"><button type="button" class="btn" id="fPoster">${ic("magnifying-glass", "bold")}${f.editing ? "포스터 검색" : "공연 검색"}</button><div id="fPosterBox"></div></div>` : ""}
     ${isScreen(f.kind) && !canSearch(f.kind) ? `<p class="hint acnote">TMDB 키를 넣으면 제목만 쳐도 감독·연도·포스터가 나옵니다 · <button type="button" class="linkbtn" id="fKeys">검색 설정</button></p>` : ""}
     ${f.kind === "game" ? `<p class="hint acnote">${canSearch(f.kind) ? "게임명으로 검색해 후보를 고르면 연도·표지가 채워집니다. 결과가 없으면 영문 제목으로도 찾아보세요." : `RAWG 키를 넣으면 게임 제목으로 검색하고 표지를 가져올 수 있습니다 · <button type="button" class="linkbtn" id="fKeys">검색 설정</button>`}</p>` : ""}
     <div class="two${f.kind === "concert" ? " narrow" : ""}">
@@ -3053,6 +3143,11 @@ function renderForm() {
   bindWhereEditor($("#fWhere"), () => f.where, (list) => { f.where = list; renderForm(); });
   $$("[data-option-group]", el.dlgBody).forEach(b => b.onclick = () => openConcertOptions(b.dataset.optionGroup, true));
   bindSuggest();
+  if ($("#fPoster")) $("#fPoster").onclick = () => openPosterPick($("#fPosterBox"), f, (h) => {
+    if (form !== f) return;
+    if (!f.editing) { if (!f.title.trim()) f.title = h.title; if (!f.date) f.date = h.from; }
+    fillFromKopis(f, h); renderForm();
+  });
   if ($("#fKeys")) $("#fKeys").onclick = () => openSearchConfig(true);
   $("#fSave").onclick = submitForm;
   saveDraft();
@@ -3518,16 +3613,21 @@ function openSearchConfig(fromForm) {
         3. 게임명으로 검색합니다. 한글 결과가 없으면 영문 제목으로도 찾아보세요.
       </div>
     </details>
+    <label class="field"><span>KOPIS 인증키 · 공연 포스터</span>
+      <input id="kKopis" type="password" value="${esc(skeys.kopis)}" placeholder="KOPIS 오픈 API 인증키" autocomplete="new-password" autocapitalize="off" spellcheck="false"></label>
+    <label class="field"><span>감상 Worker 주소 · KOPIS 검색에 필요</span>
+      <input id="kWorker" value="${esc(db.settings.worker || "")}" placeholder="https://media-log-mcp.….workers.dev" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false"></label>
     <div class="rate-actions">
       <button class="btn primary" id="kSave">${back ? "저장하고 돌아가기" : "저장"}</button>
       <button class="btn" id="kTest">시험해 보기</button>
     </div>
     <p class="hint" id="kHint" style="margin-top:10px"></p>`;
-  const read = () => { skeys.kakao = $("#kKakao").value.replace(/\s+/g, ""); skeys.tmdb = $("#kTmdb").value.replace(/\s+/g, ""); skeys.rawg = $("#kRawg").value.replace(/\s+/g, ""); };
+  const read = () => { skeys.kakao = $("#kKakao").value.replace(/\s+/g, ""); skeys.tmdb = $("#kTmdb").value.replace(/\s+/g, ""); skeys.rawg = $("#kRawg").value.replace(/\s+/g, ""); skeys.kopis = $("#kKopis").value.replace(/\s+/g, ""); };
+  const readWorker = () => { const v = $("#kWorker").value.trim(); return v && !/^https?:\/\//i.test(v) ? "https://" + v : v; };
   const hint = (t) => { $("#kHint").innerHTML = t; };
   $("#kTest").onclick = async () => {
-    const before = Object.assign({}, skeys);
-    read();
+    const before = Object.assign({}, skeys), beforeWorker = db.settings.worker;
+    read(); db.settings.worker = readWorker();
     hint(`<span class="spin"></span> 확인 중…`);
     const out = [];
     try { const r = await searchBooks("어린 왕자"); out.push(`도서 ${r.length ? "됩니다" : "결과 없음"}${skeys.kakao ? "" : " (키 없이 Google Books)"}`); }
@@ -3540,11 +3640,20 @@ function openSearchConfig(fromForm) {
       try { const r = await searchGames("Portal"); out.push(`게임 ${r.length ? "됩니다" : "결과 없음"}`); }
       catch (e) { out.push("게임: " + e.message); }
     } else out.push("게임: RAWG 키가 없습니다");
+    if (skeys.kopis || db.settings.worker) {
+      if (!canKopis()) out.push(skeys.kopis ? "공연: 감상 Worker 주소를 확인해 주세요" : "공연: KOPIS 키가 없습니다");
+      else try { const r = await kopisGet({ day: today() }); out.push(`공연 ${r.length ? "됩니다" : "결과 없음"}`); }
+      catch (e) { out.push("공연: " + e.message); }
+    } else out.push("공연: KOPIS 키가 없습니다");
     skeys = before;
+    if (beforeWorker === undefined) delete db.settings.worker; else db.settings.worker = beforeWorker;
     hint(esc(out.join(" · ")));
   };
   $("#kSave").onclick = () => {
+    const worker = readWorker(), old = db.settings.worker || "";
+    if (worker) { try { if (new URL(worker).protocol !== "https:") throw 0; } catch (e) { hint("감상 Worker 주소를 확인해 주세요"); $("#kWorker").focus(); return; } }
     read(); saveKeys();
+    if (worker !== old) { db.settings.worker = worker; save(true); }
     toast("검색 키를 저장했습니다");
     if (back) openForm(back); else closeDlg();
   };

@@ -3,6 +3,8 @@
 // 약속(도구 이름·인자·API 모양)은 home-system 저장소 services/media-log.md가 원본이다.
 // 바꾸면 그 문서와 CHANGELOG, Agent Workshop 중계 목록을 같이 고쳐야 한다.
 
+import { kopis } from "./kopis.js";
+
 const SERVER = { name: "media-log-mcp", version: "1.0.0" };
 const KNOWN_VERSION = 5;
 const PROTOCOLS = ["2025-06-18", "2025-03-26", "2024-11-05"];
@@ -340,6 +342,7 @@ export default {
     const path = url.pathname.replace(/\/+$/, "") || "/";
 
     if (path === "/health") return json({ ok: true });
+    if (path === "/kopis") return kopis(request);
     if (!authorized(request, env)) return json({ error: "unauthorized" }, 401, { "WWW-Authenticate": "Bearer" });
 
     if (path === "/mcp") {

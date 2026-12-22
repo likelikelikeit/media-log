@@ -15,6 +15,7 @@
 | `POST /mcp` | Bearer | MCP JSON-RPC (Streamable HTTP, JSON 응답). `initialize`의 `instructions`에 데이터 해석 규칙 |
 | `GET /api/items?kind=&status=&q=&offset=&limit=` | Bearer | `{total, offset, limit, items}`, 날짜순, limit 최대 200 |
 | `GET /api/summary` | Bearer | `{version, updatedAt, total, episodes, wish, kinds, doing[], recentDone[10]}` |
+| `GET /kopis?day=` 또는 `?q=&from=&to=` | `X-Kopis-Key` | 사이트의 공연 포스터 검색. KOPIS 공연 목록을 `{items:[{id,title,from,to,venue,genre,poster}]}`로 전달한다. 감상 데이터는 다루지 않고 `https://likelikelikeit.github.io`에서만 부를 수 있다. 키는 저장하지 않는다 |
 
 인증 실패는 HTTP 401 `{ "error": "unauthorized" }`. 데이터를 못 읽으면 API는 502, MCP 도구는 `isError: true`.
 
