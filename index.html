@@ -325,29 +325,42 @@ input[type=range]::-moz-range-thumb{width:22px;height:22px;border:none;border-ra
 .hint{font-size:12.5px;color:var(--text-3)}
 .rate-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 
-/* ============ 시트 ============ */
+/* ============ 창 ============
+   기록 상세가 화면 가운데에 뜬다. 왼쪽은 표지와 점수, 오른쪽은 일기와 감상(음악 페이지의 "두 칸"과 같은 구조). */
 .scrim{position:fixed;inset:0;background:rgba(20,15,5,.3);z-index:70;opacity:0;pointer-events:none;transition:opacity .28s}
 .scrim.show{opacity:1;pointer-events:auto}
-.sheet{position:fixed;top:0;right:0;bottom:0;width:min(600px,100%);background:var(--elev);z-index:80;box-shadow:var(--sh-3);
-  transform:translateX(100%);transition:transform .34s cubic-bezier(.32,.72,0,1);overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
-.sheet:not(.show){box-shadow:none}
-.sheet.show{transform:none}
+.sheet{position:fixed;inset:0;z-index:80;display:grid;grid-template:minmax(0,1fr)/minmax(0,1fr);place-items:center;padding:20px;
+  pointer-events:none;opacity:0;visibility:hidden;transition:opacity .2s,visibility 0s .2s}
+.sheet.show{opacity:1;visibility:visible;transition:opacity .2s}
+.scrim:has(~ .sheet.show){-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.win{position:relative;width:980px;height:720px;max-width:100%;max-height:100%;background:var(--elev);border-radius:24px;overflow:hidden;box-shadow:var(--sh-3),0 0 0 .5px var(--sep)}
+.sheet.show .win{pointer-events:auto}
+.sheet.in .win{animation:winin .4s cubic-bezier(.2,.9,.25,1)}
+@keyframes winin{from{transform:scale(.94) translateY(18px)}}
 body.modal .tabbar{opacity:0;pointer-events:none;transition:opacity .2s}
-.sheet-close{position:sticky;top:0;z-index:5;display:flex;justify-content:flex-end;padding:12px 16px;pointer-events:none}
-.sheet-close .btn{pointer-events:auto;background:color-mix(in srgb,var(--elev) 60%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--sh-1)}
-.sheet-body{padding:0 30px 60px}
+.sheet-close{position:sticky;top:0;z-index:5;height:0;display:flex;justify-content:flex-end;gap:7px;pointer-events:none}
+.sheet-close .btn{pointer-events:auto;flex:none;width:44px;height:44px;margin-top:14px;padding:0;border-radius:50%;font-size:16px;background:color-mix(in srgb,var(--elev) 60%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);box-shadow:var(--sh-1)}
+.sheet-close .btn:last-child{margin-right:16px}
+/* 내려 읽는 동안에는 닫기만 남긴다 */
+.sheet-close .btn:not(:last-child){transition:opacity .2s}
+.win.down .sheet-close .btn:not(:last-child){opacity:0;pointer-events:none}
+.sheet-body{display:grid;grid-template:minmax(0,1fr)/340px minmax(0,1fr);height:100%}
+.w-l{position:relative;display:flex;flex-direction:column;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:30px 28px;border-right:.5px solid var(--sep)}
+.w-l>:not(.w-wash){position:relative;flex-shrink:0}
+.w-wash{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:linear-gradient(180deg,color-mix(in srgb,var(--kc) 12%,transparent),transparent)}
+.w-wash img{width:100%;height:100%;object-fit:cover;filter:blur(50px) saturate(150%);opacity:.5;transform:scale(1.7);display:block}
+.w-wash::after{content:"";position:absolute;inset:0;background:color-mix(in srgb,var(--elev) 34%,transparent)}
+.w-l .cover{width:160px;aspect-ratio:2/3;border-radius:16px;box-shadow:0 18px 38px -10px rgba(0,0,0,.4);margin-bottom:22px}
+.k-concert .w-l .cover{width:212px;aspect-ratio:3/4}
+.w-l h1{font-size:25px;font-weight:800;letter-spacing:-.035em;line-height:1.2;margin:0 0 12px;word-break:keep-all;overflow-wrap:anywhere;text-wrap:balance}
+.w-l .mt{color:var(--text);font-size:14.5px;flex-direction:column}
+.w-l .sec{border:0;padding:20px 0 0}
+.w-l .hint{color:color-mix(in srgb,var(--text) 72%,transparent)}
+.w-r{overflow-y:auto;overscroll-behavior:contain;padding:70px 28px 34px}
+.w-r>.sec:first-child,.w-r>.diary[hidden]+.sec{border-top:0;padding-top:0}
 .sec{padding:22px 0;border-top:.5px solid var(--sep)}
 .sec h3{font-size:12.5px;font-weight:650;color:var(--text-2);margin:0 0 12px}
-.hero{position:relative;margin:-58px -30px 0;padding:70px 30px 26px;overflow:hidden}
-.hero .wash{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:blur(60px) saturate(170%);opacity:.5;transform:scale(1.8)}
-.hero.noimg{background:linear-gradient(180deg,color-mix(in srgb,var(--kc) 10%,transparent),transparent)}
-.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 30%,var(--elev) 100%)}
-.hero-row{position:relative;z-index:1;display:flex;gap:20px;align-items:flex-end}
-.hero .cover{width:112px;flex:none;aspect-ratio:2/3;border-radius:9px;box-shadow:0 16px 36px -8px rgba(0,0,0,.35)}
-.hero h1{font-size:26px;font-weight:760;letter-spacing:-.035em;line-height:1.2;margin:8px 0 5px;overflow-wrap:anywhere}
-.hero .who{font-size:15px;color:var(--text);font-weight:540}
-.hero .facts{font-size:13px;color:var(--text-2);margin-top:4px}
-.stseg{position:relative;z-index:1;display:flex;width:100%;margin-top:22px}
+.stseg{display:flex;width:100%;margin-top:20px}
 .stseg button{flex:1;justify-content:center}
 .stseg button.on{color:var(--kc)}
 .review{width:100%;min-height:84px;resize:none;overflow:hidden;background:var(--field);border:none;border-radius:12px;padding:12px 14px;font-size:14.5px;line-height:1.6;outline:none}
@@ -484,12 +497,15 @@ body.modal .tabbar{opacity:0;pointer-events:none;transition:opacity .2s}
   .wrap{padding:24px 16px 120px}
   .tabbar{display:block}
   .tabs{display:none}
-  .sheet{width:100%;top:auto;height:94dvh;border-radius:18px 18px 0 0;transform:translateY(100%)}
-  .sheet.show{transform:none}
-  .sheet-body{padding:0 20px 90px}
-  .hero{margin:-58px -20px 0;padding:60px 20px 20px}
-  .hero .cover{width:92px}
-  .hero h1{font-size:23px}
+  .sheet{padding:calc(10px + env(safe-area-inset-top)) 10px calc(10px + env(safe-area-inset-bottom))}
+  .win{width:100%;height:100%;overflow-y:auto;overscroll-behavior:contain}
+  .sheet-body{display:block;height:auto}
+  .w-l{display:grid;grid-template-columns:auto minmax(0,1fr);gap:0 18px;align-items:center;overflow:hidden;padding:68px 18px 20px;border:0}
+  .w-l .cover,.k-concert .w-l .cover{width:118px;margin:0}
+  .w-l h1{font-size:21px;margin-bottom:9px}
+  .w-l .mt{font-size:13.5px}
+  .w-l>.stseg,.w-l>.sec{grid-column:1/-1}
+  .w-r{overflow:visible;padding:4px 18px 34px}
   .phead h1{font-size:30px}
   .grid{grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:22px 12px}
   .meta .t{font-size:13.5px}
@@ -533,7 +549,35 @@ body.modal .tabbar{opacity:0;pointer-events:none;transition:opacity .2s}
 /* iPhone 가로 화면에서도 입력 시 자동 확대를 막는다. 수동 확대는 허용한다. */
 @supports (-webkit-touch-callout:none){input:not([type=range]),textarea,select{font-size:16px !important}}
 
-/* 기존 상세 시트와 다이얼로그 안의 허브 연결 */
+/* 연결한 일기: 하이라이트가 감상의 중심이 된다 */
+.k-book,.k-movie,.k-drama,.k-game,.k-concert{--dpaper:color-mix(in srgb,var(--kc) 9%,var(--elev));--dhl:color-mix(in srgb,var(--kc) 30%,var(--elev))}
+html[data-theme="dark"] :is(.k-book,.k-movie,.k-drama,.k-game,.k-concert){--dpaper:color-mix(in srgb,var(--kc) 11%,var(--elev));--dhl:color-mix(in srgb,var(--kc) 38%,var(--elev))}
+.diary{scroll-margin-top:70px;margin:0 0 24px;padding:20px 22px 22px;border-radius:24px;background:var(--dpaper);word-break:keep-all;overflow-wrap:anywhere}
+.diary mark{color:inherit;background:linear-gradient(transparent 7%,var(--dhl) 7% 93%,transparent 93%);border-radius:4px;padding:1px 2px;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.dhd{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.dday{font-size:50px;font-weight:800;line-height:1;letter-spacing:-.06em;color:var(--kc);font-variant-numeric:tabular-nums}
+.dwd{flex:1 1 110px;line-height:1.4}.dwd b{display:block;font-size:16px;font-weight:720}.dwd span{font-size:13px;color:var(--text-2)}
+.dhd,.diary .seg,.dft,.dmore{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.diary .seg button{min-height:38px}.diary .seg button:disabled{opacity:.4;cursor:default}
+.diary .dseg{display:flex;margin:16px 0 18px}.dseg button{flex:1;justify-content:center}
+.dbody p{margin:0;font-size:16px;line-height:1.85;white-space:pre-line}.dbody p+p{margin-top:13px}
+.dbody.big p{font-size:19px;line-height:1.75;font-weight:600;letter-spacing:-.02em}
+.dbody.dim .s:not(.h){color:var(--text-2)}
+.dbody.pick .s{cursor:pointer;border-radius:4px}
+@media (hover:hover){.dbody.pick .s:not(.h):hover{background:var(--chip-h)}}
+.diary .dtip{margin:0 0 14px;font-size:13.5px;line-height:1.6;color:var(--text-2)}
+.dgone{margin-top:14px;padding-top:12px;border-top:1px solid var(--sep)}
+.dgone button{display:block;text-align:left;min-height:44px;font-size:15px;line-height:1.7}
+.dft{display:flex;gap:8px;align-items:center;margin-top:18px}.dft span{flex:1;font-size:13px;color:var(--text-2)}
+.dft .btn{min-height:44px}
+.dmore{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;margin-top:10px;font-size:13.5px;color:var(--text-2)}
+.dmore::before,.dmore::after{content:"";flex:1;height:1px;background:var(--sep-2)}
+.dtool{position:fixed;z-index:85;padding:5px;border-radius:17px;background:var(--g-menu);border:.5px solid var(--g-edge);box-shadow:var(--sh-2);-webkit-backdrop-filter:blur(26px);backdrop-filter:blur(26px)}
+.dtool[hidden]{display:none}
+.dtool button{min-height:44px;padding:0 17px;border-radius:12px;background:var(--solid);color:#fff;font-size:15px;font-weight:700}
+@media (max-width:860px){.diary{margin:14px -6px 22px;padding:18px 16px}}
+
+/* 상세 창과 다이얼로그 안의 허브 연결 */
 .hub-links,.hub-dialog{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .hub-head,.hub-head>div,.hub-docrow,.hub-controls,.hub-related-row{display:flex;align-items:center;gap:8px}
 .hub-head{justify-content:space-between}
@@ -700,9 +744,6 @@ html[data-theme="dark"] .ph.evph{background:linear-gradient(160deg,hsl(var(--h) 
 .pbk{position:absolute;right:6px;top:6px;display:none;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--solid);color:#fff;font:700 13px/1 system-ui}.pbc[aria-pressed=true] .pbk{display:grid}
 .pbf{position:sticky;bottom:-22px;display:flex;align-items:center;gap:12px;margin:10px -20px -22px;padding:12px 20px 16px;background:var(--elev);border-top:.5px solid var(--sep);border-radius:0 0 20px 20px}.pbf .hint{margin:0}
 /* 상세 */
-.hero .wash{opacity:.62}.hero .cover{width:150px;border-radius:16px}
-.sheet.k-concert .hero .cover{aspect-ratio:3/4;width:168px}
-.hero h1{font-size:28px;font-weight:820;margin:0 0 10px}.hero .hm{min-width:0}.hero .mt{color:var(--text);font-size:14.5px;flex-direction:column}
 .stseg[hidden]{display:none}
 @media (max-width:1080px) and (min-width:861px){.tabs button{padding:0 6px;min-width:42px}.tabs button.on{padding:0 12px}.grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}}
 @media (max-width:860px){
@@ -719,7 +760,6 @@ html[data-theme="dark"] .ph.evph{background:linear-gradient(160deg,hsl(var(--h) 
   .hA::before{background:linear-gradient(90deg,var(--deep) 42%,color-mix(in srgb,var(--deep) 60%,transparent) 66%,transparent)}
   .hB{margin-top:-64px}.hB .in{padding:86px 20px 26px;flex-direction:column-reverse;align-items:stretch;gap:18px}.hc{width:172px;align-self:center}.hB h2{font-size:32px}.ha{margin-top:18px}.ha .btn{flex:1}
   .evs{grid-template-columns:minmax(0,1fr);gap:14px}
-  .hero .cover{width:116px}.sheet.k-concert .hero .cover{width:126px}.hero h1{font-size:23px}
   .lrow{grid-template-columns:54px 1fr auto}.lrow .ld{display:none}
 }
 @media (max-width:520px){.lrow .cover{width:54px}}
@@ -753,7 +793,6 @@ a.btn{color:inherit;text-decoration:none}
 .concert-table td,.concert-table th{vertical-align:middle}
 .hub-links{padding:10px 0}.hub-head .hub-controls,.hub-head > div:last-child{margin-right:-13px}
 .dlg-head .btn.icon{margin-right:-9px}
-.hero-row{align-items:center}
 .menu .row{padding:2px 11px 8px}.menu .seg button{gap:5px;width:auto}
 summary::before{margin-left:0}
 @media (max-width:860px){
@@ -917,12 +956,16 @@ summary::before{margin-left:0}
 </div>
 
 <div class="scrim" id="scrim"></div>
-<div class="sheet" id="sheet" role="dialog" aria-modal="true">
-  <div class="sheet-close"><button class="btn icon" id="sheetClose" aria-label="닫기">
+<div class="dtool" id="dtool" hidden><button type="button">하이라이트</button></div>
+<div class="sheet" id="sheet" role="dialog" aria-modal="true"><div class="win" id="win">
+  <div class="sheet-close">
+    <button class="btn icon" id="editMeta" aria-label="정보 수정" title="정보 수정"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19zM14.5 6.5l3 3"/></svg></button>
+    <button class="btn icon del" id="delItem" aria-label="삭제" title="삭제"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5m4-5v5"/></svg></button>
+    <button class="btn icon" id="sheetClose" aria-label="닫기">
     <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
   </button></div>
   <div class="sheet-body" id="sheetBody"></div>
-</div>
+</div></div>
 
 <div class="dlg" id="dlg" role="dialog" aria-modal="true">
   <div class="dlg-head">
@@ -1002,7 +1045,7 @@ let storageOK = true, dirty = false, tooNew = false;
 const $ = (s, r) => (r || document).querySelector(s);
 const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
 const el = {
-  wrap: $("#wrap"), sheet: $("#sheet"), sheetBody: $("#sheetBody"), scrim: $("#scrim"),
+  wrap: $("#wrap"), sheet: $("#sheet"), win: $("#win"), sheetBody: $("#sheetBody"), scrim: $("#scrim"),
   dlg: $("#dlg"), dlgBody: $("#dlgBody"), dlgTitle: $("#dlgTitle"), toast: $("#toast"),
   menu: $("#menu"), savechip: $("#savechip"), file: $("#file"), drop: $("#drop")
 };
@@ -2360,7 +2403,7 @@ function finish(x) {
   toast(`${KINDS[x.kind].doneSt} · 감상을 남겨 보세요`);
 }
 
-/* ==================== 시트 ==================== */
+/* ==================== 상세 창 ==================== */
 function hubDeepLink() {
   const id = new URLSearchParams(location.hash.slice(1)).get("item");
   const found = id && item(id);
@@ -2372,15 +2415,16 @@ function hubDeepLink() {
 }
 addEventListener("hashchange", hubDeepLink);
 
+let inT = 0;
 function openSheet(id) {
+  if (!ui.sheet) { el.sheet.classList.add("in"); clearTimeout(inT); inT = setTimeout(() => el.sheet.classList.remove("in"), 500); }
   HubLinks.clearDialog();
   history.replaceState(history.state, "", "#item=" + encodeURIComponent(id));
   ui.sheet = id; ui.openEp = null; epPick = null;
   document.body.classList.add("modal");
   el.sheet.classList.add("show");
   el.scrim.classList.add("show");
-  el.sheet.scrollTop = 0;
-  renderSheet();
+  renderSheet(true);
 }
 function closeSheet() {
   if (!ui.sheet) return;
@@ -2609,9 +2653,9 @@ function linkView(ta) {
 /* 감상 칸은 쓰는 만큼 늘어난다 */
 function fitHeight(ta) {
   // 높이를 다시 재려고 잠깐 접으면 바깥 스크롤이 튄다. 잰 뒤에 원래 자리로 돌려놓는다.
-  const box = ta.closest(".sheet, .dlg-body"), top = box ? box.scrollTop : 0;
+  const boxes = [ta.closest(".w-r"), ta.closest(".win, .dlg-body")].filter(Boolean), tops = boxes.map(b => b.scrollTop);
   ta.style.height = "auto"; ta.style.height = ta.scrollHeight + 2 + "px";
-  if (box && box.scrollTop !== top) box.scrollTop = top;
+  boxes.forEach((b, i) => { if (b.scrollTop !== tops[i]) b.scrollTop = tops[i]; });
 }
 function autoGrow(ta) {
   const fit = () => fitHeight(ta);
@@ -2888,29 +2932,37 @@ function paintEpPick(x) {
   });
 }
 
-function renderSheet() {
+function renderSheet(fresh) {
   if (!ui.sheet) return;
   const x = item(ui.sheet);
   if (!x) return closeSheet();
   const k = KINDS[x.kind];
   const st = x.status;
-  el.sheet.className = `sheet show k-${x.kind}`;
+  /* 다시 그릴 때는 보던 자리를 지킨다 */
+  const panes = () => [el.win, $(".w-l", el.win), $(".w-r", el.win)], at = panes().map(n => n ? n.scrollTop : 0);
+  el.sheet.className = `sheet show k-${x.kind}${el.sheet.classList.contains("in") ? " in" : ""}`;
   el.sheet.style.setProperty("--accent", `var(--kc)`);
   el.sheetBody.innerHTML = `
-    <div class="hero ${x.cover || coverShot(x) ? "" : "noimg"}">
-      ${wideImg(x).replace("<img ", '<img class="wash" ')}
-      <div class="hero-row">
-        ${coverHTML(x)}
-        <div class="hm">
-          <h1>${esc(x.title)}</h1>
-          <div class="mt"><span>${ic(itemIC(x))}${esc(x.kind === "concert" ? x.eventType || k.label : k.label)}</span>${x.creator ? `<span>${ic("user")}${esc(x.creator)}</span>` : ""}${x.year || x.kind === "concert" && x.date ? `<span>${ic("calendar-blank")}${esc(x.kind === "concert" ? fmtDate(x.date) : x.year)}</span>` : ""}${x.where.length ? `<span>${ic("map-pin")}${esc(x.where.join(" · "))}</span>` : ""}</div>
-        </div>
-      </div>
+    <div class="w-l">
+      <div class="w-wash" aria-hidden="true">${wideImg(x)}</div>
+      ${coverHTML(x)}
+      <div><h1>${esc(x.title)}</h1>
+        <div class="mt"><span>${ic(itemIC(x))}${esc(x.kind === "concert" ? x.eventType || k.label : k.label)}</span>${x.creator ? `<span>${ic("user")}${esc(x.creator)}</span>` : ""}${x.year || x.kind === "concert" && x.date ? `<span>${ic("calendar-blank")}${esc(x.kind === "concert" ? fmtDate(x.date) : x.year)}</span>` : ""}${x.where.length ? `<span>${ic("map-pin")}${esc(x.where.join(" · "))}</span>` : ""}</div></div>
       <div class="seg stseg" id="stSeg"${x.kind === "concert" ? " hidden" : ""}>${statusesFor(x.kind).map(s => `<button data-s="${s}" class="${s === st ? "on" : ""}">${statusLabel(x.kind, s)}</button>`).join("")}</div>
+      ${st !== "wish" ? `${x.kind === "concert" ? "" : `<div class="sec">
+      <h3>점수${st === "doing" ? " · 지금까지" : ""}</h3>
+      <div class="raterow">
+        <span class="bigscore" id="bigVal" style="background:${isNum(x.rating) ? badgeBG(x.rating) : ""}" tabindex="0" role="slider" aria-valuemin="0.5" aria-valuemax="10" aria-label="점수">${isNum(x.rating) ? scText(x.rating) : ic("star")}</span>
+        <div class="rangewrap"><input type="range" id="rng" min="0.5" max="10" step="0.5" value="${x.rating ?? 0.5}" aria-label="점수 슬라이더"></div>
+        <input class="numin" id="numVal" inputmode="decimal" value="${isNum(x.rating) ? fmt(x.rating) : ""}" placeholder="점수" aria-label="점수 입력">
+      </div>
+      <div class="rate-actions">
+        <button type="button" class="btn sm" id="clearRate" aria-pressed="${!isNum(x.rating)}">평가 안 함</button>
+        <span class="hint" id="rateHint">${rateHint(x)}</span>
+      </div>
+    </div>`}` : ""}
     </div>
-
-    ${x.kind === "concert" && !x.cover ? `<div class="sec"><div class="rate-actions wide"><button type="button" class="btn" id="posterBtn">${ic("magnifying-glass", "bold")}포스터 검색</button></div><div id="posterBox"></div></div>` : ""}
-    ${x.kind === "concert" ? concertInfoHTML(x) : ""}
+    <div class="w-r">
     ${st === "wish" ? `
     <div class="sec">
       <div class="rate-actions wide">
@@ -2923,27 +2975,16 @@ function renderSheet() {
         <button class="btn accent" id="goFinish">${k.finish}</button>
       </div>
     </div>` : ""}
-
+    <section class="diary" id="diary" aria-label="연결한 일기" hidden></section>
     ${st !== "wish" ? `
-    ${x.kind === "concert" ? "" : `<div class="sec">
-      <h3>점수${st === "doing" ? " · 지금까지" : ""}</h3>
-      <div class="raterow">
-        <span class="bigscore" id="bigVal" style="background:${isNum(x.rating) ? badgeBG(x.rating) : ""}" tabindex="0" role="slider" aria-valuemin="0.5" aria-valuemax="10" aria-label="점수">${isNum(x.rating) ? scText(x.rating) : ic("star")}</span>
-        <div class="rangewrap"><input type="range" id="rng" min="0.5" max="10" step="0.5" value="${x.rating ?? 0.5}" aria-label="점수 슬라이더"></div>
-        <input class="numin" id="numVal" inputmode="decimal" value="${isNum(x.rating) ? fmt(x.rating) : ""}" placeholder="점수" aria-label="점수 입력">
-      </div>
-      <div class="rate-actions">
-        <button type="button" class="btn sm" id="clearRate" aria-pressed="${!isNum(x.rating)}">평가 안 함</button>
-        <span class="hint" id="rateHint">${rateHint(x)}</span>
-      </div>
-    </div>`}
-
     <div class="sec">
-      <h3>감상</h3>
+      <h3 id="revTitle">감상</h3>
       <textarea class="review" id="rev" placeholder="어땠는지 자유롭게 적어 두세요. 쓰는 대로 바로 저장됩니다.">${esc(x.review)}</textarea>
     </div>
     ${x.kind === "concert" ? `<div class="sec"><h3>이미지</h3><div id="shots"></div></div>` : ""}
     ${x.kind === "drama" ? episodesHTML(x) : ""}
+
+    ${x.kind === "concert" ? concertInfoHTML(x) : ""}
 
     <div class="sec">
       <h3>날짜</h3>
@@ -2968,10 +3009,7 @@ function renderSheet() {
       ${x.year ? `<div class="drow"><span>작품 연도</span><b>${esc(x.year)}</b></div>` : ""}
       <div class="drow"><span>추가한 날</span><b>${new Date(x.added).toLocaleDateString("ko-KR")}</b></div>
     </div>
-
-    <div class="sec" style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-      <button class="btn" id="editMeta">정보 수정</button>
-      <button class="btn del" id="delItem" style="margin-left:auto">삭제</button>
+    ${x.kind === "concert" && !x.cover ? `<div class="sec"><div class="rate-actions wide"><button type="button" class="btn" id="posterBtn">${ic("magnifying-glass", "bold")}포스터 검색</button></div><div id="posterBox"></div></div>` : ""}
     </div>`;
 
   fillShots(el.sheetBody);
@@ -3025,7 +3063,7 @@ function renderSheet() {
   const review = $("#rev") || $("#memo");
   (review?.closest(".sec") || el.sheetBody.lastElementChild).after(hubSection);
   HubLinks.mount({
-    root:hubSection, service:"media-log", kind:"item", id:x.id,
+    root:hubSection, diary:$("#diary"), title:$("#revTitle"), service:"media-log", kind:"item", id:x.id,
     target:() => item(x.id), review:review ? () => review : null,
     artist:x.kind === "concert" ? x.creator : "", relatedLabel:"관련 음악 기록",
     mark:() => mark("문서 연결"), save:() => save(),
@@ -3034,6 +3072,8 @@ function renderSheet() {
   if ($("#epSec")) bindEpisodes(x);
   bindWhereEditor($("#whereSec"), () => x.where, (list) => { x.where = list; save(); renderSheet(); });
   $("#editMeta").onclick = () => openForm({ editing: x });
+  if (fresh === true) el.win.classList.remove("down");
+  panes().forEach((n, i) => { if (n) n.scrollTop = fresh === true ? 0 : at[i]; });
   $("#delItem").onclick = async () => {
     if (!await askOk(`"${x.title}"을(를) 삭제할까요?`, "삭제한 뒤에도 Ctrl+Z(맥은 ⌘Z)로 되돌릴 수 있습니다.", "삭제", true)) return;
     mark("삭제");
@@ -3933,6 +3973,7 @@ document.addEventListener("scroll", (e) => { if (gOpen && !gmenu.contains(e.targ
 /* ==================== 이벤트 ==================== */
 $("#openAdd").onclick = openAdd;
 $("#sheetClose").onclick = closeSheet;
+el.win.addEventListener("scroll", (e) => { if (e.target.matches(".win,.w-r")) el.win.classList.toggle("down", e.target.scrollTop > 24); }, { passive: true, capture: true });
 $("#dlgClose").onclick = dismissDlg;
 el.scrim.onclick = () => { if (el.dlg.classList.contains("show")) requestCloseDlg(); else closeSheet(); };
 $("#q").addEventListener("input", (e) => { ui.q = e.target.value; render(); });
@@ -4060,7 +4101,9 @@ const HubLinks = (() => {
   function cleanRef(value) {
     if (typeof value?.path !== 'string' || typeof value?.title !== 'string' || !value.path || !value.title) return null;
     const {path, title, folder, docKind, updatedAt, importedAt} = value;
-    return {path, title, folder, docKind, updatedAt, importedAt};
+    const highlights = (Array.isArray(value.highlights) ? value.highlights : [])
+      .filter(h => typeof h?.text === 'string' && h.text).map(({p, start, text}) => ({p:+p || 0, start:+start || 0, text}));
+    return {path, title, folder, docKind, updatedAt, importedAt, ...(highlights.length ? {highlights} : {})};
   }
   const refs = item => Array.isArray(item?.hubRefs) ? item.hubRefs.map(cleanRef).filter(Boolean) : [];
   function saveRef(context, doc, imported = false) {
@@ -4068,7 +4111,8 @@ const HubLinks = (() => {
     if (!target) return;
     const all = refs(target);
     const current = all.find(item => item.path === doc.path || item.path === doc.requestedPath);
-    const updated = cleanRef({...doc, importedAt: imported ? new Date().toISOString() : current?.importedAt});
+    const updated = cleanRef({...doc, importedAt: imported ? new Date().toISOString() : current?.importedAt,
+      highlights: current?.highlights});
     target.hubRefs = [...all.filter(item => item !== current), updated];
   }
   const hubUrl = path => origin() + '/vault?' + new URLSearchParams({path});
@@ -4139,17 +4183,22 @@ const HubLinks = (() => {
     template.innerHTML = html;
     return template.content.firstElementChild;
   }
-  function render(context) {
-    if (!isAlive(context)) return;
-    const {root, online, links = [], resolved = [], records = []} = context;
-    const local = refs(context.target?.());
+  // 직접 연결한 문서와 허브에서 찾은 백링크를 한 목록으로 합친다
+  function documents(context) {
+    const {links = [], resolved = []} = context;
     const byPath = new Map(links.map(doc => [doc.path, {doc, live:true}]));
-    for (const ref of local) {
+    for (const ref of refs(context.target?.())) {
       const matched = resolved.find(row => row.requestedPath === ref.path)?.document;
       const doc = matched || ref;
       byPath.set(doc.path, {...byPath.get(doc.path), doc:byPath.get(doc.path)?.doc || doc, stored:ref,
         live: !!matched || !!byPath.get(doc.path)?.live});
     }
+    return byPath;
+  }
+  function render(context) {
+    if (!isAlive(context)) return;
+    const {root, online, records = []} = context;
+    const byPath = documents(context);
     const state = online ? '허브 연결됨' : '허브 연결 안 됨';
     const head = node('<div class="hub-head"><h3>연결된 문서 <span class="hub-light' + (online ? ' online' : '') + '" role="img" aria-label="' + state + '" title="' + state + '"></span></h3><div></div></div>');
     if (context.target) {
@@ -4186,13 +4235,14 @@ const HubLinks = (() => {
       }
       if (stored) {
         const remove = node(button('연결 삭제', 'trash'));
-        remove.onclick = () => {
+        remove.onclick = async () => {
+          if (stored.highlights && !await askOk('연결을 삭제할까요?', '이 문서에 표시한 하이라이트도 함께 삭제됩니다.', '삭제', true)) return;
           const target = context.target?.();
           if (!isAlive(context) || !target) return;
           context.mark();
           target.hubRefs = refs(target).filter(ref => ref.path !== stored.path);
           context.save();
-          render(context);
+          render(context); diary.show(context);
         };
         row.append(remove);
       }
@@ -4236,6 +4286,7 @@ const HubLinks = (() => {
     context.resolved = result?.resolved;
     context.records = result && related ? related[service === 'media-log' ? 'music' : 'concerts'] : [];
     render(context);
+    diary.show(context, true);
   }
   async function search(context, importing) {
     const {box, signal} = beginDialog(importing ? '문서에서 가져오기' : '문서 추가');
@@ -4304,14 +4355,194 @@ const HubLinks = (() => {
     };
     box.append(form);
   }
+  /* ---------- 연결한 일기와 하이라이트 ----------
+     일기 전문은 허브에서 받아 화면에만 두고 저장하지 않는다. 하이라이트한 글만 hubRefs[].highlights에
+     {p: 문단 번호, start: 문단 안 위치, text}로 남긴다. 일기가 바뀌면 text로 자리를 다시 찾는다. */
+  const diary = (() => {
+    const tool = $('#dtool'), texts = new Map();
+    let item = null, tab = null, mode = 'hl', shown = null;
+    const dayOf = doc => (/^(\d{4})\.\s*(\d{1,2})\.\s*(\d{1,2})$/.exec(doc.title) || []).slice(1).map(Number);
+    const sentences = text => [...text.matchAll(/\S[^\n]*?(?:[.!?…]+["'”’)\]]*(?=\s|$)|(?=\n|$))/g)].map(m => [m.index, m.index + m[0].length]);
+    const order = list => list.sort((a, b) => a.p - b.p || a.start - b.start);
+    function entries(context) {
+      const key = entry => { const [y = 0, m = 0, d = 0] = dayOf(entry.doc); return y * 10000 + m * 100 + d; };
+      return [...documents(context).values()].filter(({doc}) => doc.docKind === 'diary' || doc.path.startsWith('일기/')).sort((a, b) => key(a) - key(b));
+    }
+    // 처음에는 하이라이트가 있는 일기, 없으면 기록한 날의 일기를 연다
+    function choose(list, context) {
+      const date = String(context.target?.()?.date || '').split('-').map(Number).join('.');
+      return list.find(e => e.doc.path === tab) || list.find(e => e.stored?.highlights) || list.find(e => dayOf(e.doc).join('.') === date) || list[0];
+    }
+    // 저장된 하이라이트를 지금 일기에서 찾는다. 못 찾은 것은 gone
+    function locate(entry) {
+      const text = texts.get(entry.doc.path), found = [], gone = [];
+      for (const h of entry.stored?.highlights || []) {
+        if (!text) { found.push(h); continue; }
+        if (text[h.p]?.startsWith(h.text, h.start)) { found.push(h); continue; }
+        const near = text.map((_, p) => p).sort((a, b) => Math.abs(a - h.p) - Math.abs(b - h.p)).find(p => text[p].includes(h.text));
+        if (near === undefined) gone.push(h);
+        else found.push({p:near, start:text[near].indexOf(h.text), text:h.text});
+      }
+      return {text, found:order(found), gone};
+    }
+    function paragraph(text, p, found, picking) {
+      const marks = found.filter(h => h.p === p).map(h => [h.start, h.start + h.text.length]);
+      const cuts = [...new Set([0, text.length, ...sentences(text).flat(), ...marks.flat()])].sort((a, b) => a - b);
+      return '<p>' + cuts.slice(0, -1).map((a, i) => {
+        const part = text.slice(a, cuts[i + 1]), on = marks.some(([from, to]) => a >= from && a < to), tag = on ? 'mark' : 'span';
+        return '<' + tag + ' class="s' + (on ? ' h' : '') + '" data-p="' + p + '" data-o="' + a + '"'
+          + (picking && part.trim() ? ' role="button" tabindex="0" aria-pressed="' + on + '"' : '') + '>' + esc(part) + '</' + tag + '>';
+      }).join('') + '</p>';
+    }
+    function only(found, text) {
+      const groups = [...new Set(found.map(h => h.p))], rest = text ? text.length - groups.length : 0;
+      return groups.map(p => '<p>' + found.filter(h => h.p === p).map((h, i, all) => {
+        const gap = i && h.start - all[i - 1].start - all[i - 1].text.length > 1;
+        return (gap ? ' … ' : i ? ' ' : '') + '<mark>' + esc(h.text) + '</mark>';
+      }).join('') + '</p>').join('') + (rest > 0 ? '<button type="button" class="dmore" data-m="full">나머지 ' + rest + '문단 보기</button>' : '');
+    }
+    function paint(context) {
+      const box = context.diary, list = entries(context), entry = list.length ? choose(list, context) : null;
+      if (context.title) context.title.textContent = entry ? '덧붙인 감상' : '감상';
+      box.hidden = !entry; shown = entry && {context, entry};
+      if (!entry) { box.replaceChildren(); return; }
+      const {doc} = entry, {text, found, gone} = locate(entry), has = found.length + gone.length > 0;
+      const [y, m, d] = dayOf(doc), week = d ? DOW[new Date(y, m - 1, d).getDay()] : '';
+      const view = !text ? 'hl' : mode === 'hl' && !has ? 'full' : mode;
+      const missing = gone.map((h, i) => view === 'pick' ? '<button type="button" data-gone="' + i + '"><mark>' + esc(h.text) + '</mark></button>' : '<p><mark>' + esc(h.text) + '</mark></p>').join('');
+      const small = list.length > 1 ? '<div class="seg" role="group" aria-label="일기 선택">' + list.map(e => {
+        const [, em, ed] = dayOf(e.doc), on = e === entry;
+        return '<button type="button" data-d="' + esc(e.doc.path) + '" class="' + (on ? 'on' : '') + '" aria-pressed="' + on + '">' + (ed ? em + '.' + ed : esc(e.doc.title)) + '</button>';
+      }).join('') + '</div>' : '';
+      box.innerHTML = '<div class="dhd">' + (d ? '<span class="dday">' + d + '</span><div class="dwd"><b>' + week + '요일 일기</b><span>' + y + '년 ' + m + '월</span></div>'
+          : '<div class="dwd"><b>' + esc(doc.title) + '</b></div>') + small + '</div>'
+        + '<div class="seg dseg" role="group" aria-label="일기 보기">' + [['hl', '하이라이트'], ['full', '전체 일기'], ['pick', '선택']].map(([k, label]) =>
+          '<button type="button" data-m="' + k + '" class="' + (k === view ? 'on' : '') + '" aria-pressed="' + (k === view) + '"' + (k === 'hl' ? has ? '' : ' disabled' : text ? '' : ' disabled') + '>' + label + '</button>').join('') + '</div>'
+        + (view === 'pick' ? '<p class="dtip">문장을 누르면 하이라이트되고, 다시 누르면 취소돼요. 일부만 표시하려면 글자를 길게 눌러 선택하세요.</p>'
+          : !text && !has ? '<p class="dtip" style="margin:0">' + (context.busy ? '일기를 불러오는 중이에요.' : '허브에 연결되면 일기가 여기에 보여요.') + '</p>' : '')
+        + '<div class="dbody ' + (view === 'hl' ? 'big' : view === 'pick' ? 'pick' : has ? 'dim' : '') + '">'
+        + (view === 'hl' ? only(found, text) : text.map((value, p) => paragraph(value, p, found, view === 'pick')).join('')) + '</div>'
+        + (missing ? '<div class="dgone dbody"><p class="dtip">일기에서 바뀌었거나 삭제된 문장' + (view === 'pick' ? '이에요. 누르면 하이라이트가 취소돼요.' : '이에요.') + '</p>' + missing + '</div>' : '')
+        + (view === 'pick' ? '<div class="dft"><span>' + (has ? '하이라이트 ' + (found.length + gone.length) + '개' : '') + '</span><button type="button" class="btn accent" data-m="hl">완료</button></div>'
+          : text && !has ? '<div class="dft"><span></span><button type="button" class="btn accent" data-m="pick">하이라이트 선택</button></div>' : '');
+      tool.hidden = true;
+    }
+    async function show(context, fetched = false) {
+      if (!context.diary || !isAlive(context)) return;
+      if (item !== context.id) { item = context.id; tab = null; mode = 'hl'; }
+      const list = entries(context), entry = list.length ? choose(list, context) : null;
+      context.busy = !fetched || !!(entry?.live && context.online && !texts.has(entry.doc.path));
+      bind(context);
+      if (!selecting()) paint(context);
+      if (!fetched || !entry?.live || !context.online) return;
+      const path = entry.doc.path, result = await request('vault-excerpt', {path}, context.controller?.signal);
+      if (!isAlive(context)) return;
+      context.busy = false;
+      if (Array.isArray(result?.paragraphs)) {
+        const next = result.paragraphs.map(row => String(row.text ?? '')), same = JSON.stringify(next) === JSON.stringify(texts.get(path));
+        texts.set(path, next);
+        if (same) return;
+      }
+      paint(context);
+    }
+    // 바꾼 하이라이트를 저장한다. 백링크로만 이어진 일기는 이때 연결 목록에도 들어간다
+    function change(edit) {
+      const {context, entry} = shown, target = context.target?.();
+      if (!target || !isAlive(context)) return;
+      const {text, found, gone} = locate(entry), next = edit(found, gone, text);
+      if (!next) return;
+      context.mark();
+      const ref = cleanRef({...entry.doc, importedAt:entry.stored?.importedAt, highlights:order(next)});
+      const all = refs(target), at = all.findIndex(row => row.path === entry.stored?.path);
+      if (at < 0) all.push(ref); else all[at] = ref;
+      target.hubRefs = all;
+      tab = entry.doc.path;
+      context.save(); render(context); paint(context);
+    }
+    // 겹치거나 맞닿은 하이라이트는 하나로 합친다
+    function add(list, text, p, a, b) {
+      while (a < b && /\s/.test(text[p][a])) a++;
+      while (b > a && /\s/.test(text[p][b - 1])) b--;
+      if (a >= b) return list;
+      const rest = list.filter(h => {
+        const end = h.start + h.text.length;
+        if (h.p !== p || end < a || h.start > b) return true;
+        a = Math.min(a, h.start); b = Math.max(b, end); return false;
+      });
+      return [...rest, {p, start:a, text:text[p].slice(a, b)}];
+    }
+    function toggle(part) {
+      const p = +part.dataset.p, o = +part.dataset.o;
+      change((found, gone, text) => {
+        if (part.classList.contains('h')) return [...found.filter(h => !(h.p === p && o >= h.start && o < h.start + h.text.length)), ...gone];
+        const hit = sentences(text[p]).find(([a, b]) => o >= a && o < b);
+        return hit && [...add(found, text, p, ...hit), ...gone];
+      });
+    }
+    function picked() {
+      const box = shown?.context.diary.querySelector('.pick'), selection = getSelection();
+      if (!box?.isConnected || !selection.rangeCount || selection.isCollapsed) return [];
+      const range = selection.getRangeAt(0), byP = new Map();
+      if (!range.intersectsNode(box)) return [];
+      for (const part of box.querySelectorAll('.s')) {
+        if (!range.intersectsNode(part)) continue;
+        const node = part.firstChild, base = +part.dataset.o, p = +part.dataset.p;
+        const a = base + (range.startContainer === node ? range.startOffset : 0), b = base + (range.endContainer === node ? range.endOffset : node.length);
+        if (b > a) byP.set(p, byP.has(p) ? [Math.min(byP.get(p)[0], a), Math.max(byP.get(p)[1], b)] : [a, b]);
+      }
+      return [...byP].map(([p, [a, b]]) => [p, a, b]);
+    }
+    const selecting = () => picked().length > 0;
+    function place() {
+      tool.hidden = !selecting();
+      if (tool.hidden) return;
+      const at = getSelection().getRangeAt(0).getBoundingClientRect(), w = tool.offsetWidth, h = tool.offsetHeight;
+      tool.style.left = Math.max(10, Math.min(innerWidth - w - 10, at.left + at.width / 2 - w / 2)) + 'px';
+      tool.style.top = Math.max(10, at.bottom + h + 34 < innerHeight ? at.bottom + 24 : at.top - h - 60) + 'px';
+    }
+    document.addEventListener('selectionchange', place);
+    el.win.addEventListener('scroll', place, {passive:true, capture:true});
+    tool.onpointerdown = event => event.preventDefault();
+    tool.onclick = () => {
+      const ranges = picked();
+      getSelection().removeAllRanges(); tool.hidden = true;
+      if (ranges.length) change((found, gone, text) => [...ranges.reduce((list, range) => add(list, text, ...range), found), ...gone]);
+    };
+    function bind(context) {
+      const box = context.diary;
+      if (box.onclick) return;
+      box.onclick = event => {
+        const button = event.target.closest('button'), part = event.target.closest('.pick .s');
+        if (button?.dataset.m) {
+          mode = button.dataset.m; paint(context);
+          // 길이가 줄어 일기 윗부분이 화면 밖이면 머리로 돌아간다
+          if (box.getBoundingClientRect().top < el.win.getBoundingClientRect().top) box.scrollIntoView();
+        }
+        else if (button?.dataset.d) { tab = button.dataset.d; if (mode === 'full') mode = 'hl'; show(context, true); }
+        else if (button?.dataset.gone) change((found, gone) => [...found, ...gone.filter((_, i) => i !== +button.dataset.gone)]);
+        else if (part && getSelection().isCollapsed) toggle(part);
+      };
+      box.onkeydown = event => {
+        if (event.key !== 'Enter' && event.key !== ' ' || !event.target.matches('.pick .s')) return;
+        event.preventDefault();
+        const {p, o} = event.target.dataset;
+        toggle(event.target);
+        box.querySelector('.s[data-p="' + p + '"][data-o="' + o + '"]')?.focus();
+      };
+    }
+    function clear() { item = shown = null; texts.clear(); tool.hidden = true; }
+    return {show, clear};
+  })();
   function mount(context) {
     active?.controller?.abort();
     active = context;
+    diary.show(context);
     refresh(context);
   }
   function unmount() {
     active?.controller?.abort();
     active = null;
+    diary.clear();
     clearDialog();
   }
   addEventListener('offline', () => {
