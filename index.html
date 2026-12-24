@@ -873,10 +873,10 @@ html[data-theme="dark"] .sheet{--dpaper:color-mix(in srgb,var(--kc) 11%,var(--el
 .card .art:has(.sc) .pc{visibility:hidden}
 .lmain .mt{gap:2px 12px;margin-top:4px;font-size:13px}
 /* ============ 추가 창 ============ */
-.fm{--pad:24px;border-radius:26px}
-.fm .dlg-head{position:absolute;right:0;top:0;z-index:3;padding:16px 22px;border:0}
-.fm .dlg-head h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-.fm .dlg-head .btn{width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--text) 6%,transparent)}
+.fm,.setw{--pad:24px;border-radius:26px}
+:is(.fm,.setw) .dlg-head{position:absolute;right:0;top:0;z-index:3;padding:16px 22px;border:0}
+:is(.fm,.setw) .dlg-head h2{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+:is(.fm,.setw) .dlg-head .btn{width:44px;height:44px;border-radius:50%;background:color-mix(in srgb,var(--text) 6%,transparent)}
 .fm .dlg-body{padding:16px var(--pad) 0;overscroll-behavior:contain;border-radius:inherit}
 .fm-kind{display:flex;gap:2px;margin:0 52px 18px -8px}
 .fm-kind button{display:flex;align-items:center;justify-content:center;gap:7px;height:44px;min-width:44px;padding:0 9px;border-radius:14px;font-size:14.5px;font-weight:700;white-space:nowrap;color:color-mix(in srgb,var(--kc) 82%,var(--text))}
@@ -918,12 +918,74 @@ html[data-theme="dark"] .fm-kind [aria-pressed=true]{color:#101116}
 .fm-foot .btn{width:100%;height:50px;border-radius:16px;font-size:16px;font-weight:700}
 @media (max-width:860px){
   .fm{--pad:18px;width:calc(100% - 20px);max-height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
-  .fm .dlg-head{padding:14px 14px}.fm .dlg-head .btn.icon{margin-right:0}
+  :is(.fm,.setw) .dlg-head{padding:14px 14px}:is(.fm,.setw) .dlg-head .btn.icon{margin-right:0}
   .fm-kind{gap:0;margin-right:46px}.fm-kind button{padding:0;min-width:0;flex:0 1 42px}.fm-kind [aria-pressed=true]{flex:none}.fm-kind [aria-pressed=true]{padding:0 11px}
   .seg.fold button:not(.on) span{display:none}
   .wlist{gap:24px}
   .dscroll .tile:only-child{flex:1 0 100%}
   .dscroll .tile{flex-basis:290px;scroll-margin-left:16px}
+}
+
+/* ============ 설정 창 ============ */
+.setw{width:min(900px,calc(100% - 32px));height:min(88vh,700px)}
+.setw .dlg-body{display:grid;grid-template:minmax(0,1fr)/188px minmax(0,1fr);height:100%;padding:0;overflow:hidden;border-radius:inherit}
+.st-nav{display:flex;flex-direction:column;gap:3px;padding:24px 14px;background:color-mix(in srgb,var(--text) 4%,transparent)}
+.st-nav b{margin:0 12px 16px;font-size:22px;font-weight:800;letter-spacing:-.04em}
+.st-nav button{display:flex;align-items:center;gap:10px;height:44px;padding:0 12px;border-radius:13px;font-size:15px;font-weight:600;color:var(--text-2)}
+.st-nav .ic{font-size:20px}
+.st-nav [aria-current]{background:color-mix(in srgb,var(--text) 9%,transparent);color:var(--text);font-weight:700}
+.st-body{overflow-y:auto;overscroll-behavior:contain;padding:26px 28px 34px}
+.st-body h3{margin:30px 0 12px;font-size:15px;font-weight:700;letter-spacing:-.02em}
+.st-body>h3:first-child,.st-body>section:first-child h3{margin-top:0;line-height:32px}
+.st-tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.st-tiles.n2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.st-tile{min-width:0;font-size:14px;font-weight:560;color:var(--text-2);text-align:center}
+.st-tile[aria-pressed=true]{color:var(--text);font-weight:720}
+.st-row{display:flex;align-items:center;gap:13px;width:calc(100% + 24px);min-height:52px;margin:0 -12px;padding:6px 12px;border-radius:14px;font-size:15px;font-weight:560;text-align:left}
+.st-row .ic{font-size:21px;color:var(--text-2)}.st-row span{flex:1;min-width:0}.st-row small{font-size:13px;color:var(--text-2);text-align:right}
+@media (hover:hover){.st-row:hover,.st-nav button:not([aria-current]):hover{background:var(--chip)}.st-tile:hover .sx{transform:translateY(-2px)}}
+.setw .dlg-head .btn{background:color-mix(in srgb,var(--text) 7%,var(--elev))}
+/* 예시 그림 */
+.sx{position:relative;display:block;aspect-ratio:16/10;margin-bottom:9px;border-radius:16px;overflow:hidden;container-type:inline-size;background:var(--bg);color:var(--text);box-shadow:0 0 0 1px var(--sep);text-align:left;transition:transform .16s,box-shadow .16s}
+[aria-pressed=true]>.sx{box-shadow:0 0 0 2px var(--elev),0 0 0 5px var(--accent)}
+.sx span{display:block}.sx .ic{display:inline-block}
+.sx u{display:block;width:100%;height:2.4cqw;border-radius:2cqw;background:currentColor;opacity:.2;text-decoration:none}
+.sx b{display:block;font-weight:800;letter-spacing:-.04em;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sx .cover{flex:none;border-radius:2cqw;aspect-ratio:2/3}
+.sx .ph{padding:9% 8%}.sx .ph .pt{font-size:15cqi}.sx .ph .pc{display:none}
+.sx .r{position:absolute;left:6cqw;right:6cqw;bottom:-12cqw;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:3.4cqw}
+.sx .pg{position:absolute;inset:0;background:#fff;color:#14151c}.sx .pg.dark{background:#0d0e14;color:#f3f1ea}.sx .half{clip-path:polygon(62% 0,100% 0,100% 100%,38% 100%)}
+.pg s{position:absolute;left:6cqw;top:5cqw;width:7cqw;height:7cqw;border-radius:2.2cqw;background:currentColor}.pg s::after{content:"";position:absolute;left:10cqw;top:0;width:18cqw;height:7cqw;border-radius:2.2cqw;background:var(--solid)}
+.pg em{position:absolute;inset:16cqw 6cqw auto;height:17cqw;border-radius:3cqw;background:color-mix(in srgb,var(--solid) 48%,#0b0a20)}
+.pg q{aspect-ratio:2/3;border-radius:2cqw;background:color-mix(in srgb,currentColor 14%,transparent);quotes:none}.pg .r{bottom:-4cqw}
+.sx .ga{position:absolute;inset:4cqw 4cqw auto;height:30cqw;border-radius:4cqw;overflow:hidden;background:color-mix(in srgb,var(--solid) 48%,#0b0a20);color:#fff}
+.sx .ga b{position:absolute;left:5cqw;top:4cqw;font-size:8.5cqw}
+.sx .fan{position:absolute;right:3cqw;top:-7cqw;display:flex;gap:2.4cqw;transform:rotate(-9deg)}.sx .fan .cover{width:18cqw}.sx .fan .cover:nth-child(2){margin-top:7cqw}
+.sx .th{position:absolute;inset:0 0 auto;height:39cqw;overflow:hidden;color:#fff;background:linear-gradient(120deg,hsl(var(--h) 45% 16%),hsl(calc(var(--h) + 40) 50% 34%))}
+.sx .th>img{position:absolute;inset:-6cqw;width:calc(100% + 12cqw);height:calc(100% + 12cqw);object-fit:cover;filter:blur(3cqw) brightness(.55) saturate(1.4)}
+.sx .th .cover{position:absolute;right:7cqw;top:5cqw;width:19cqw}
+.sx .tt{position:absolute;left:6cqw;top:10cqw;width:56cqw}.sx .tt b{margin-bottom:3cqw;font-size:8cqw}.sx .tt .bt{width:17cqw;height:6cqw;margin-top:4cqw;border-radius:2cqw;opacity:.9}
+.x-look .r{top:43cqw;bottom:auto}.x-look .ga~.r{top:38cqw}
+.sx .icg{position:absolute;inset:0;display:grid;grid-template-columns:auto auto;place-content:center;gap:5cqw 11cqw;font-size:20cqw;line-height:1}
+.sx .ec{position:absolute;display:flex}
+.sx .ec.poster{inset:8cqw 7cqw;gap:5cqw;align-items:center}.sx .ec.poster .cover{width:34cqw;aspect-ratio:3/4;border-radius:3cqw}
+.sx .et{min-width:0;flex:1}.sx .et small{display:flex;align-items:center;gap:1.2cqw;font-size:4.4cqw;font-weight:700;color:var(--c-concert,#a04791)}.sx .evph .ic{font-size:20cqw}.sx .ec.back .evph{padding:0 8cqw 8cqw 0;align-items:flex-end;justify-content:flex-end}
+.sx .et b{word-break:keep-all;margin:1.6cqw 0 3cqw;font-size:6.6cqw;white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.sx .et u+u{margin-top:2cqw}
+.sx .ec.back{inset:7cqw 5cqw;border-radius:5cqw;overflow:hidden;color:#fff;background:#14151d}.sx .ec.back .cover{position:absolute;inset:0;aspect-ratio:auto;border-radius:0}.sx .ec.back .cover img{object-position:50% 34%}
+.sx .ec.back::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(10,11,18,.93),rgba(10,11,18,.76) 48%,rgba(10,11,18,.08))}
+.sx .ec.back .et{position:absolute;z-index:1;left:6cqw;bottom:6cqw;width:64cqw}.sx .ec.back small{color:#fff}
+.x-winLook{background:color-mix(in srgb,var(--text) 26%,var(--bg))}
+.sx .wi{position:absolute;inset:7cqw 8cqw;border-radius:4cqw;overflow:hidden;background:var(--elev);display:grid;grid-template-columns:38% minmax(0,1fr)}
+.sx .wh{position:relative;padding:5cqw 4cqw;min-width:0;background:color-mix(in srgb,var(--solid) 13%,transparent)}.sx .wh .cover{width:19cqw}
+.sx .wn{min-width:0;margin-top:2.6cqw}.sx .wn b{margin-bottom:1.6cqw;font-size:4.8cqw}
+.sx .wt{padding:6cqw 5cqw}.sx .wt u+u{margin-top:2.6cqw}.sx .wt .q{height:3.6cqw;opacity:.55;background:var(--accent)}.sx .wt .q+u:not(.q){margin-top:5cqw}
+.sx .wi.poster{grid-template-columns:46% minmax(0,1fr)}.sx .wi.poster .wh{padding:0;color:#fff}.sx .wi.poster .cover{position:absolute;inset:0;width:auto;aspect-ratio:auto;border-radius:0}.sx .wi.poster .ph>*{visibility:hidden}
+.sx .wi.poster .wn{position:absolute;inset:0;padding:0 4cqw 4cqw;display:flex;flex-direction:column;justify-content:flex-end;background:linear-gradient(transparent 30%,rgba(8,8,14,.88))}.sx .wi.poster .wn u{opacity:.6}
+.sx .wi.page{inset:5cqw 19cqw -4cqw;display:block}.sx .wi.page .wh{display:flex;gap:3cqw;align-items:flex-end;padding:5cqw 5cqw 3cqw}.sx .wi.page .cover{width:14cqw}.sx .wi.page .wt{padding:4cqw 5cqw}
+@media (max-width:860px){
+  .setw{width:calc(100% - 20px);height:calc(100dvh - 20px - env(safe-area-inset-top) - env(safe-area-inset-bottom));max-height:none}
+  .setw .dlg-body{grid-template:auto minmax(0,1fr)/minmax(0,1fr)}
+  .st-nav{flex-direction:row;padding:14px 66px 12px 12px;background:none}.st-nav b{display:none}.st-nav button{padding:0 11px;gap:6px;font-size:14.5px;white-space:nowrap}
+  .st-body{padding:12px 18px 28px}.st-tiles{gap:12px 10px}
 }
 </style>
 
@@ -975,6 +1037,19 @@ html[data-theme="dark"] .fm-kind [aria-pressed=true]{color:#101116}
 <symbol id="f-ticket" viewBox="0 0 256 256"><path d="M232,104a8,8,0,0,0,8-8V64a16,16,0,0,0-16-16H32A16,16,0,0,0,16,64V96a8,8,0,0,0,8,8,24,24,0,0,1,0,48,8,8,0,0,0-8,8v32a16,16,0,0,0,16,16H224a16,16,0,0,0,16-16V160a8,8,0,0,0-8-8,24,24,0,0,1,0-48ZM32,167.2a40,40,0,0,0,0-78.4V64H88V192H32Z"/></symbol>
 <symbol id="f-bookmark-simple" viewBox="0 0 256 256"><path d="M184,32H72A16,16,0,0,0,56,48V224a8,8,0,0,0,12.24,6.78L128,193.43l59.77,37.35A8,8,0,0,0,200,224V48A16,16,0,0,0,184,32Z"/></symbol>
 <symbol id="f-television-simple" viewBox="0 0 256 256"><path d="M216,64H147.31l34.35-34.34a8,8,0,1,0-11.32-11.32L128,60.69,85.66,18.34A8,8,0,0,0,74.34,29.66L108.69,64H40A16,16,0,0,0,24,80V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V80A16,16,0,0,0,216,64Zm0,136H40V80H216V200ZM200,100v80a4,4,0,0,1-4,4H60a4,4,0,0,1-4-4V100a4,4,0,0,1,4-4H196A4,4,0,0,1,200,100Z"/></symbol>
+<symbol id="r-palette" viewBox="0 0 256 256"><path d="M200.77,53.89A103.27,103.27,0,0,0,128,24h-1.07A104,104,0,0,0,24,128c0,43,26.58,79.06,69.36,94.17A32,32,0,0,0,136,192a16,16,0,0,1,16-16h46.21a31.81,31.81,0,0,0,31.2-24.88,104.43,104.43,0,0,0,2.59-24A103.28,103.28,0,0,0,200.77,53.89Zm13,93.71A15.89,15.89,0,0,1,198.21,160H152a32,32,0,0,0-32,32,16,16,0,0,1-21.31,15.07C62.49,194.3,40,164,40,128a88,88,0,0,1,87.09-88h.9a88.35,88.35,0,0,1,88,87.25A88.86,88.86,0,0,1,213.81,147.6ZM140,76a12,12,0,1,1-12-12A12,12,0,0,1,140,76ZM96,100A12,12,0,1,1,84,88,12,12,0,0,1,96,100Zm0,56a12,12,0,1,1-12-12A12,12,0,0,1,96,156Zm88-56a12,12,0,1,1-12-12A12,12,0,0,1,184,100Z"/></symbol>
+<symbol id="r-database" viewBox="0 0 256 256"><path d="M128,24C74.17,24,32,48.6,32,80v96c0,31.4,42.17,56,96,56s96-24.6,96-56V80C224,48.6,181.83,24,128,24Zm80,104c0,9.62-7.88,19.43-21.61,26.92C170.93,163.35,150.19,168,128,168s-42.93-4.65-58.39-13.08C55.88,147.43,48,137.62,48,128V111.36c17.06,15,46.23,24.64,80,24.64s62.94-9.68,80-24.64ZM69.61,53.08C85.07,44.65,105.81,40,128,40s42.93,4.65,58.39,13.08C200.12,60.57,208,70.38,208,80s-7.88,19.43-21.61,26.92C170.93,115.35,150.19,120,128,120s-42.93-4.65-58.39-13.08C55.88,99.43,48,89.62,48,80S55.88,60.57,69.61,53.08ZM186.39,202.92C170.93,211.35,150.19,216,128,216s-42.93-4.65-58.39-13.08C55.88,195.43,48,185.62,48,176V159.36c17.06,15,46.23,24.64,80,24.64s62.94-9.68,80-24.64V176C208,185.62,200.12,195.43,186.39,202.92Z"/></symbol>
+<symbol id="r-plugs-connected" viewBox="0 0 256 256"><path d="M237.66,18.34a8,8,0,0,0-11.32,0l-52.4,52.41-5.37-5.38a32.05,32.05,0,0,0-45.26,0L100,88.69l-6.34-6.35A8,8,0,0,0,82.34,93.66L88.69,100,65.37,123.31a32,32,0,0,0,0,45.26l5.38,5.37-52.41,52.4a8,8,0,0,0,11.32,11.32l52.4-52.41,5.37,5.38a32,32,0,0,0,45.26,0L156,167.31l6.34,6.35a8,8,0,0,0,11.32-11.32L167.31,156l23.32-23.31a32,32,0,0,0,0-45.26l-5.38-5.37,52.41-52.4A8,8,0,0,0,237.66,18.34Zm-116.29,161a16,16,0,0,1-22.62,0L76.69,157.25a16,16,0,0,1,0-22.62L100,111.31,144.69,156Zm57.94-57.94L156,144.69,111.31,100l23.32-23.31a16,16,0,0,1,22.62,0l22.06,22A16,16,0,0,1,179.31,121.37ZM88.57,35A8,8,0,0,1,103.43,29l8,20A8,8,0,0,1,96.57,55ZM24.57,93A8,8,0,0,1,35,88.57l20,8A8,8,0,0,1,49,111.43l-20-8A8,8,0,0,1,24.57,93ZM231.43,163a8,8,0,0,1-10.4,4.46l-20-8A8,8,0,1,1,207,144.57l20,8A8,8,0,0,1,231.43,163Zm-64,58.06A8,8,0,0,1,152.57,227l-8-20A8,8,0,0,1,159.43,201Z"/></symbol>
+<symbol id="r-download-simple" viewBox="0 0 256 256"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z"/></symbol>
+<symbol id="r-upload-simple" viewBox="0 0 256 256"><path d="M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0ZM93.66,77.66,120,51.31V144a8,8,0,0,0,16,0V51.31l26.34,26.35a8,8,0,0,0,11.32-11.32l-40-40a8,8,0,0,0-11.32,0l-40,40A8,8,0,0,0,93.66,77.66Z"/></symbol>
+<symbol id="r-clock-counter-clockwise" viewBox="0 0 256 256"><path d="M136,80v43.47l36.12,21.67a8,8,0,0,1-8.24,13.72l-40-24A8,8,0,0,1,120,128V80a8,8,0,0,1,16,0Zm-8-48A95.44,95.44,0,0,0,60.08,60.15C52.81,67.51,46.35,74.59,40,82V64a8,8,0,0,0-16,0v40a8,8,0,0,0,8,8H72a8,8,0,0,0,0-16H49c7.15-8.42,14.27-16.35,22.39-24.57a80,80,0,1,1,1.66,114.75,8,8,0,1,0-11,11.64A96,96,0,1,0,128,32Z"/></symbol>
+<symbol id="r-arrows-clockwise" viewBox="0 0 256 256"><path d="M224,48V96a8,8,0,0,1-8,8H168a8,8,0,0,1,0-16h28.69L182.06,73.37a79.56,79.56,0,0,0-56.13-23.43h-.45A79.52,79.52,0,0,0,69.59,72.71,8,8,0,0,1,58.41,61.27a96,96,0,0,1,135,.79L208,76.69V48a8,8,0,0,1,16,0ZM186.41,183.29a80,80,0,0,1-112.47-.66L59.31,168H88a8,8,0,0,0,0-16H40a8,8,0,0,0-8,8v48a8,8,0,0,0,16,0V179.31l14.63,14.63A95.43,95.43,0,0,0,130,222.06h.53a95.36,95.36,0,0,0,67.07-27.33,8,8,0,0,0-11.18-11.44Z"/></symbol>
+<symbol id="r-git-branch" viewBox="0 0 256 256"><path d="M232,64a32,32,0,1,0-40,31v17a8,8,0,0,1-8,8H96a23.84,23.84,0,0,0-8,1.38V95a32,32,0,1,0-16,0v66a32,32,0,1,0,16,0V144a8,8,0,0,1,8-8h88a24,24,0,0,0,24-24V95A32.06,32.06,0,0,0,232,64ZM64,64A16,16,0,1,1,80,80,16,16,0,0,1,64,64ZM96,192a16,16,0,1,1-16-16A16,16,0,0,1,96,192ZM200,80a16,16,0,1,1,16-16A16,16,0,0,1,200,80Z"/></symbol>
+<symbol id="r-cloud-arrow-down" viewBox="0 0 256 256"><path d="M248,128a87.34,87.34,0,0,1-17.6,52.81,8,8,0,1,1-12.8-9.62A71.34,71.34,0,0,0,232,128a72,72,0,0,0-144,0,8,8,0,0,1-16,0,88,88,0,0,1,3.29-23.88C74.2,104,73.1,104,72,104a48,48,0,0,0,0,96H96a8,8,0,0,1,0,16H72A64,64,0,1,1,81.29,88.68,88,88,0,0,1,248,128Zm-69.66,42.34L160,188.69V128a8,8,0,0,0-16,0v60.69l-18.34-18.35a8,8,0,0,0-11.32,11.32l32,32a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Z"/></symbol>
+<symbol id="r-github-logo" viewBox="0 0 256 256"><path d="M208.31,75.68A59.78,59.78,0,0,0,202.93,28,8,8,0,0,0,196,24a59.75,59.75,0,0,0-48,24H124A59.75,59.75,0,0,0,76,24a8,8,0,0,0-6.93,4,59.78,59.78,0,0,0-5.38,47.68A58.14,58.14,0,0,0,56,104v8a56.06,56.06,0,0,0,48.44,55.47A39.8,39.8,0,0,0,96,192v8H72a24,24,0,0,1-24-24A40,40,0,0,0,8,136a8,8,0,0,0,0,16,24,24,0,0,1,24,24,40,40,0,0,0,40,40H96v16a8,8,0,0,0,16,0V192a24,24,0,0,1,48,0v40a8,8,0,0,0,16,0V192a39.8,39.8,0,0,0-8.44-24.53A56.06,56.06,0,0,0,216,112v-8A58.14,58.14,0,0,0,208.31,75.68ZM200,112a40,40,0,0,1-40,40H112a40,40,0,0,1-40-40v-8a41.74,41.74,0,0,1,6.9-22.48A8,8,0,0,0,80,73.83a43.81,43.81,0,0,1,.79-33.58,43.88,43.88,0,0,1,32.32,20.06A8,8,0,0,0,119.82,64h32.35a8,8,0,0,0,6.74-3.69,43.87,43.87,0,0,1,32.32-20.06A43.81,43.81,0,0,1,192,73.83a8.09,8.09,0,0,0,1,7.65A41.72,41.72,0,0,1,200,104Z"/></symbol>
+<symbol id="r-house-line" viewBox="0 0 256 256"><path d="M240,208H224V136l2.34,2.34A8,8,0,0,0,237.66,127L139.31,28.68a16,16,0,0,0-22.62,0L18.34,127a8,8,0,0,0,11.32,11.31L32,136v72H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM48,120l80-80,80,80v88H160V152a8,8,0,0,0-8-8H104a8,8,0,0,0-8,8v56H48Zm96,88H112V160h32Z"/></symbol>
+<symbol id="r-key" viewBox="0 0 256 256"><path d="M216.57,39.43A80,80,0,0,0,83.91,120.78L28.69,176A15.86,15.86,0,0,0,24,187.31V216a16,16,0,0,0,16,16H72a8,8,0,0,0,8-8V208H96a8,8,0,0,0,8-8V184h16a8,8,0,0,0,5.66-2.34l9.56-9.57A79.73,79.73,0,0,0,160,176h.1A80,80,0,0,0,216.57,39.43ZM224,98.1c-1.09,34.09-29.75,61.86-63.89,61.9H160a63.7,63.7,0,0,1-23.65-4.51,8,8,0,0,0-8.84,1.68L116.69,168H96a8,8,0,0,0-8,8v16H72a8,8,0,0,0-8,8v16H40V187.31l58.83-58.82a8,8,0,0,0,1.68-8.84A63.72,63.72,0,0,1,96,95.92c0-34.14,27.81-62.8,61.9-63.89A64,64,0,0,1,224,98.1ZM192,76a12,12,0,1,1-12-12A12,12,0,0,1,192,76Z"/></symbol>
+<symbol id="r-images" viewBox="0 0 256 256"><path d="M216,40H72A16,16,0,0,0,56,56V72H40A16,16,0,0,0,24,88V200a16,16,0,0,0,16,16H184a16,16,0,0,0,16-16V184h16a16,16,0,0,0,16-16V56A16,16,0,0,0,216,40ZM72,56H216v62.75l-10.07-10.06a16,16,0,0,0-22.63,0l-20,20-44-44a16,16,0,0,0-22.62,0L72,109.37ZM184,200H40V88H56v80a16,16,0,0,0,16,16H184Zm32-32H72V132l36-36,49.66,49.66a8,8,0,0,0,11.31,0L194.63,120,216,141.38V168ZM160,84a12,12,0,1,1,12,12A12,12,0,0,1,160,84Z"/></symbol>
 <symbol id="f-shelf" viewBox="0 0 256 256"><rect x="34" y="44" width="50" height="168" rx="12"/><rect x="96" y="76" width="38" height="136" rx="12"/><rect x="153" y="49" width="50" height="164" rx="12" transform="rotate(-14 178 131)"/></symbol>
 <symbol id="f-microphone-stage" viewBox="0 0 256 256"><path d="M115.06,46.36a4,4,0,0,0-6.11.54A71.54,71.54,0,0,0,96,88a73.29,73.29,0,0,0,.63,9.42L27.12,192.22A15.93,15.93,0,0,0,28.71,213L43,227.29a15.93,15.93,0,0,0,20.78,1.59l94.81-69.53A73.29,73.29,0,0,0,168,160a71.54,71.54,0,0,0,41.09-12.93,4,4,0,0,0,.54-6.11Zm2.61,103.28-16,16a8,8,0,1,1-11.31-11.31l16-16a8,8,0,0,1,11.31,11.31Zm109.4-20.56a4,4,0,0,1-6.12.54L126.38,35.05a4,4,0,0,1,.54-6.12A71.93,71.93,0,0,1,227.07,129.08Z"/></symbol>
 <symbol id="f-users-three" viewBox="0 0 256 256"><path d="M64.12,147.8a4,4,0,0,1-4,4.2H16a8,8,0,0,1-7.8-6.17,8.35,8.35,0,0,1,1.62-6.93A67.79,67.79,0,0,1,37,117.51a40,40,0,1,1,66.46-35.8,3.94,3.94,0,0,1-2.27,4.18A64.08,64.08,0,0,0,64,144C64,145.28,64,146.54,64.12,147.8Zm182-8.91A67.76,67.76,0,0,0,219,117.51a40,40,0,1,0-66.46-35.8,3.94,3.94,0,0,0,2.27,4.18A64.08,64.08,0,0,1,192,144c0,1.28,0,2.54-.12,3.8a4,4,0,0,0,4,4.2H240a8,8,0,0,0,7.8-6.17A8.33,8.33,0,0,0,246.17,138.89Zm-89,43.18a48,48,0,1,0-58.37,0A72.13,72.13,0,0,0,65.07,212,8,8,0,0,0,72,224H184a8,8,0,0,0,6.93-12A72.15,72.15,0,0,0,157.19,182.07Z"/></symbol>
@@ -1022,43 +1097,8 @@ html[data-theme="dark"] .fm-kind [aria-pressed=true]{color:#101116}
       <button class="btn icon ghost" id="menuBtn" aria-label="메뉴"><i class="ic" data-ic="dots-three:bold"></i>
       </button>
       <div class="menu" id="menu">
-        <div class="lab">디자인</div>
-        <div class="row"><div class="seg sm" id="lookSeg">
-            <button data-look="gallery">갤러리</button><button data-look="theater">극장</button></div></div>
-        <div class="lab">아이콘</div>
-        <div class="row"><div class="seg sm" id="iconSeg">
-            <button data-icons="regular"><i class="ic" data-ic="film-slate:regular"></i>선</button><button data-icons="duotone"><i class="ic" data-ic="film-slate:duotone"></i>투톤</button><button data-icons="fill"><i class="ic" data-ic="film-slate:fill"></i>채움</button></div></div>
-        <div class="lab">공연 카드</div>
-        <div class="row"><div class="seg sm" id="evSeg">
-            <button data-ev="poster">포스터</button><button data-ev="back">배경</button></div></div>
-        <div class="lab">기록 창</div>
-        <div class="row"><div class="seg sm" id="winSeg">
-            <button data-win="split">두 칸</button><button data-win="poster">포스터</button><button data-win="page">한 장</button></div></div>
-        <div class="lab">화면 모드</div>
-        <div class="row">
-          <div class="seg sm" id="themeSeg" style="flex:1">
-            <button data-theme="auto" style="flex:1;justify-content:center">자동</button>
-            <button data-theme="light" style="flex:1;justify-content:center">라이트</button>
-            <button data-theme="dark" style="flex:1;justify-content:center">다크</button>
-          </div>
-        </div>
-        <div class="div"></div>
-        <div class="lab">데이터</div>
-        <button data-act="json">JSON으로 내보내기</button>
-        <button data-act="csv">CSV로 내보내기</button>
-        <button data-act="import">파일에서 가져오기</button>
-        <button data-act="snaps">복구 지점 열기</button>
-        <div class="div"></div>
-        <div class="lab">동기화</div>
-        <button data-act="sync">지금 동기화</button>
-        <button data-act="history">저장소 이력에서 되돌리기</button>
-        <button data-act="forcepull">저장소에서 다시 받기</button>
-        <button data-act="hubcfg">허브 연결 설정</button>
-        <button data-act="ghcfg">GitHub 연결 설정…</button>
-        <div class="div"></div>
-        <div class="lab">작품 검색</div>
-        <button data-act="search">검색 키 설정…</button>
-        <button data-act="posters">공연 포스터 일괄 검색</button>
+        <button data-act="settings"><i class="ic" data-ic="gear-six:regular"></i>설정</button>
+        <button data-act="sync"><i class="ic" data-ic="arrows-clockwise"></i>지금 동기화</button>
       </div>
     </div>
   </div>
@@ -2201,7 +2241,6 @@ function applyTheme() {
   const t = db.settings.theme;
   const dark = t === "dark" || (t === "auto" && mq.matches);
   document.documentElement.dataset.theme = dark ? "dark" : "light";
-  $$("#themeSeg button").forEach(b => b.classList.toggle("on", b.dataset.theme === t));
 }
 mq.addEventListener("change", () => { if (db.settings.theme === "auto") { applyTheme(); render(); if (ui.sheet) renderSheet(); } });
 
@@ -2209,7 +2248,8 @@ mq.addEventListener("change", () => { if (db.settings.theme === "auto") { applyT
 /* 공연 카드 모양: poster(포스터) · back(배경) */
 const evCard = () => db.settings.evCard === "back" ? "back" : "poster";
 /* 아이콘(Phosphor). 선·투톤·채움은 설정에서 고르고, 검색·추가 같은 조작 아이콘은 늘 선으로 쓴다. */
-const IC_WEIGHTS = ["duotone", "regular", "fill"], IC_LINE = new Set(["magnifying-glass", "plus", "dots-three", "check", "x"]);
+const IC_WEIGHTS = ["duotone", "regular", "fill"], IC_LINE = new Set(["magnifying-glass", "plus", "dots-three", "check", "x",
+  "palette", "database", "plugs-connected", "download-simple", "upload-simple", "clock-counter-clockwise", "arrows-clockwise", "git-branch", "cloud-arrow-down", "github-logo", "house-line", "key", "images"]);
 const icons = () => IC_WEIGHTS.includes(db.settings.icons) ? db.settings.icons : "duotone";
 /* 기록 창 모양: 음악 페이지와 같은 이름(settings.winLook)을 쓴다 */
 const WIN_LOOKS = ["split", "poster", "page"];
@@ -2225,10 +2265,6 @@ const itemIC = (x) => x.kind === "concert" ? EVENT_IC[x.eventType] || "ticket" :
 function applyLook() {
   document.body.dataset.look = look();
   $$("[data-ic]").forEach(i => { const [n, w] = i.dataset.ic.split(":"); i.innerHTML = icSVG(n, w); });
-  $$("#lookSeg button").forEach(b => b.classList.toggle("on", b.dataset.look === look()));
-  $$("#winSeg button").forEach(b => b.classList.toggle("on", b.dataset.win === winLook()));
-  $$("#evSeg button").forEach(b => b.classList.toggle("on", b.dataset.ev === evCard()));
-  $$("#iconSeg button").forEach(b => b.classList.toggle("on", b.dataset.icons === icons()));
 }
 /* 브라우저 탭 아이콘은 보고 있는 화면의 색과 아이콘을 따라간다 */
 const VIEW_COLOR = { books: "#2f7a56", screen: "#4458d8", games: "#c4431f", concerts: "#a04791", wish: "#94610a" };
@@ -2263,7 +2299,7 @@ function fillShots(root) {
 function coverFail(img) {
   const x = item(img.dataset.id);
   if (!x) { img.remove(); return; }
-  const tiny = !!img.closest(".lrow,.tile");
+  const tiny = !!img.closest(".lrow,.tile,.sx");
   img.outerHTML = img.closest(".ev") ? evBlank(x) : phHTML(x, tiny);
 }
 function emptyHTML(h, p, btn) {
@@ -3253,14 +3289,17 @@ function requestCloseDlg() {
     toast("쓰던 내용이 있어서 닫지 않았어요 · 닫으려면 ×");
     return;
   }
-  closeDlg();
+  closeDlg(true);
 }
 function dismissDlg() {
   if (formDirty(form)) toast("쓰던 내용은 임시 저장해 뒀어요 · 다시 열면 이어서 쓸 수 있어요");
-  closeDlg();
+  closeDlg(true);
 }
-function closeDlg() {
+function closeDlg(dismissed) {
   HubLinks.clearDialog();
+  /* 설정에서 연 창은 그냥 닫거나 연결을 저장하면 설정으로 돌아간다. 기록이 바뀌는 일(복구, 가져오기)을 마치면 돌아가지 않는다 */
+  const act = setAct; setAct = "";
+  if (act && (dismissed === true || ["ghcfg", "hubcfg", "search"].includes(act))) return openSettings();
   el.dlg.classList.remove("show");
   if (!ui.sheet) { el.scrim.classList.remove("show"); document.body.classList.remove("modal"); }
   form = null;
@@ -3559,6 +3598,101 @@ function submitForm() {
   else if (ui.year !== "all" && ui.year !== yearOf(x)) ui.year = "all";
   save(); closeDlg(); render();
   toast(x.status === "wish" ? "위시리스트에 넣었습니다" : x.status === "doing" ? `${KINDS[x.kind].doing}에 넣었습니다` : `${KINDS[x.kind].label} 기록에 추가했습니다`);
+}
+
+/* ==================== 설정 ====================
+   모양을 고르는 칸에는 내 표지로 그린 작은 예시(.sx)를 보인다. 예시 크기는 전부 cqw라 칸 너비를 따라간다. */
+const SET_TABS = [["화면", "palette"], ["데이터", "database"], ["연결", "plugs-connected"]];
+let setTab = 0, setAct = "";
+/* 예시에 쓸 기록: 표지 있는 것 먼저, 모자라면 만들어 둔 것 */
+function setSamples(concert) {
+  const has = (x) => !!(x.cover || coverShot(x));
+  const own = db.items.filter(x => (x.kind === "concert") === concert && x.status !== "wish").sort((a, b) => has(b) - has(a) || recordDate(b).localeCompare(recordDate(a)));
+  const fake = concert ? [["여름밤 콘서트", "concert"]] : [["오래된 정원", "book"], ["긴 여름", "movie"], ["밤의 도서관", "book"], ["별을 줍는 섬", "game"]];
+  return [...own, ...fake.map(([title, kind]) => mkItem({ id: "sample", kind, title, status: "done", eventType: concert ? "콘서트" : "" }))].slice(0, 4);
+}
+const SET_ART = {
+  theme(v) {
+    const page = (t) => `<span class="pg ${t}"><s></s><em></em><span class="r"><q></q><q></q><q></q><q></q></span></span>`;
+    return v === "auto" ? page("light") + page("dark half") : page(v);
+  },
+  look(v, [a, b, c, d]) {
+    const row = `<span class="r">${[a, b, c, d].map(x => coverHTML(x, true)).join("")}</span>`;
+    return v === "gallery"
+      ? `<span class="ga"><span class="fan">${[c, b, a].map(x => coverHTML(x, true)).join("")}</span><b>도서</b></span>${row}`
+      : `<span class="th" style="--h:${seedHue(a.title + a.creator)}">${wideImg(a)}<span class="tt"><b>${esc(a.title)}</b><u style="width:22cqw"></u><u class="bt"></u></span>${coverHTML(a, true)}</span>${row}`;
+  },
+  icons: (v) => `<span class="icg">${["books:book-open", "screen:film-slate", "games:game-controller", "concerts:ticket"].map(p => { const [k, n] = p.split(":"); return `<span style="color:var(--c-${k === "books" ? "book" : k === "games" ? "game" : k === "concerts" ? "concert,#a04791" : "screen"})">${ic(n, v)}</span>`; }).join("")}</span>`,
+  evCard(v, _, x) {
+    const text = `<span class="et"><small>${ic(itemIC(x))}${esc(x.eventType || "공연")}</small><b>${esc(x.title)}</b><u style="width:26cqw"></u><u style="width:19cqw"></u></span>`;
+    return `<span class="ec ${v}">${evCover(x)}${text}</span>`;
+  },
+  winLook(v, [a]) {
+    const head = `<b>${esc(a.title)}</b><u style="width:15cqw"></u>`;
+    const text = `<span class="wt"><u class="q" style="width:92%"></u><u class="q" style="width:64%"></u><u></u><u></u><u style="width:70%"></u><u></u><u style="width:48%"></u></span>`;
+    return `<span class="wi ${v}"><span class="wh">${coverHTML(a, true)}<span class="wn">${head}</span></span>${text}</span>`;
+  }
+};
+const SET_OPTS = {
+  theme: ["화면 모드", () => db.settings.theme || "auto", [["auto", "자동"], ["light", "라이트"], ["dark", "다크"]]],
+  look: ["디자인", look, [["gallery", "갤러리"], ["theater", "극장"]]],
+  winLook: ["기록 창", winLook, [["split", "두 칸"], ["poster", "포스터"], ["page", "한 장"]]],
+  evCard: ["공연 카드", evCard, [["poster", "포스터"], ["back", "배경"]]],
+  icons: ["아이콘", icons, [["regular", "선"], ["duotone", "투톤"], ["fill", "채움"]]]
+};
+function openSettings() {
+  form = null; setAct = "";
+  el.dlg.className = "dlg setw";
+  el.dlg.style.removeProperty("--accent");
+  el.dlgTitle.textContent = "설정";
+  renderSettings();
+  openDlg();
+}
+function renderSettings() {
+  const act = (k, icon, label, note) => `<button type="button" class="st-row" data-act="${k}">${ic(icon)}<span>${label}</span>${note ? `<small>${esc(note)}</small>` : ""}</button>`;
+  const keys = [["kakao", "카카오"], ["tmdb", "TMDB"], ["rawg", "RAWG"], ["kopis", "KOPIS"]].filter(([k]) => skeys[k].trim()).map(([, l]) => l).join(", ");
+  const old = $(".st-body", el.dlgBody), top = old ? old.scrollTop : 0;
+  const works = setSamples(false), show = setSamples(true)[0];
+  const body = [
+    () => Object.entries(SET_OPTS).map(([k, [title, cur, opts]]) => `<section role="group" aria-label="${title}"><h3>${title}</h3><div class="st-tiles n${opts.length}">${opts.map(([v, l]) =>
+      `<button type="button" class="st-tile" data-set="${k}" data-v="${v}" aria-pressed="${v === cur()}"><span class="sx x-${k}" aria-hidden="true">${SET_ART[k](v, works, show)}</span>${l}</button>`).join("")}</div></section>`).join(""),
+    () => `<h3>파일</h3>` + act("json", "download-simple", "JSON으로 내보내기") + act("csv", "table", "CSV로 내보내기") + act("import", "upload-simple", "파일에서 가져오기")
+      + `<h3>되돌리기</h3>` + act("snaps", "clock-counter-clockwise", "복구 지점") + act("history", "git-branch", "저장소 이력") + act("forcepull", "cloud-arrow-down", "저장소에서 다시 받기")
+      + `<h3>공연</h3>` + act("posters", "images", "공연 포스터 일괄 검색"),
+    () => act("sync", "arrows-clockwise", "지금 동기화") + act("ghcfg", "github-logo", "GitHub 연결", ghOn() ? "연결됨" : "연결 안 됨")
+      + act("hubcfg", "house-line", "허브 연결") + act("search", "key", "작품 검색 키", keys)
+  ][setTab]();
+  el.dlgBody.innerHTML = `<nav class="st-nav" aria-label="설정 분류"><b aria-hidden="true">설정</b>${SET_TABS.map(([t, i], n) => `<button type="button" data-stab="${n}"${n === setTab ? ` aria-current="page"` : ""}>${ic(i)}${t}</button>`).join("")}</nav><div class="st-body">${body}</div>`;
+  $(".st-body", el.dlgBody).scrollTop = top;
+  fillShots(el.dlgBody);
+  el.dlgBody.onclick = (e) => {
+    const t = el.dlg.classList.contains("setw") && e.target.closest("[data-stab],[data-set],[data-act]");
+    if (!t) return;
+    if (t.dataset.act) return runAct(t.dataset.act);
+    let back;
+    if (t.dataset.stab) { setTab = +t.dataset.stab; $(".st-body", el.dlgBody).scrollTop = 0; back = `[data-stab="${setTab}"]`; }
+    else {
+      const { set: k, v } = t.dataset;
+      db.settings[k] = v;
+      if (k === "theme") applyTheme();
+      if (k === "look") scrollTo(0, 0);
+      save(); render(); if (ui.sheet) renderSheet();
+      back = `[data-set="${k}"][data-v="${v}"]`;
+    }
+    renderSettings();
+    $(back, el.dlgBody).focus({ preventScroll: true });
+  };
+}
+/* 메뉴와 설정의 버튼. 설정에서 다른 창을 열면 setAct에 적어 두고 closeDlg가 본다 */
+function runAct(act) {
+  const fromSet = el.dlg.classList.contains("show") && el.dlg.classList.contains("setw");
+  el.menu.classList.remove("open");
+  ({
+    settings: openSettings, json: exportJSON, csv: exportCSV, import: () => el.file.click(), snaps: openSnapshots,
+    sync: () => ghOn() ? pull(false) : openGHConfig(), history: openHistory, forcepull: forcePull,
+    ghcfg: openGHConfig, hubcfg: () => HubLinks.settings(), search: () => openSearchConfig(false), posters: openPosterBatch
+  })[act]();
+  if (fromSet && !el.dlg.classList.contains("setw")) setAct = act;
 }
 
 /* ==================== 내보내기 · 가져오기 ==================== */
@@ -4165,26 +4299,7 @@ $$("#tabs button, .tabbar button").forEach(b => b.onclick = () => setView(b.data
 $("#savechip").onclick = () => { if (ghOn()) pull(false); else openGHConfig(); };
 $("#menuBtn").onclick = (e) => { e.stopPropagation(); el.menu.classList.toggle("open"); };
 document.addEventListener("click", () => el.menu.classList.remove("open"));
-el.menu.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-act],[data-theme],[data-look],[data-icons],[data-ev],[data-win]");
-  if (!t) return;
-  if (t.dataset.theme) { e.stopPropagation(); db.settings.theme = t.dataset.theme; applyTheme(); save(); render(); if (ui.sheet) renderSheet(); return; }
-  const opt = [["look", "look"], ["icons", "icons"], ["ev", "evCard"], ["win", "winLook"]].find(([k]) => t.dataset[k]);
-  if (opt) { e.stopPropagation(); db.settings[opt[1]] = t.dataset[opt[0]]; if (opt[0] === "look") scrollTo(0, 0); save(); render(); if (ui.sheet) renderSheet(); return; }
-  el.menu.classList.remove("open");
-  const act = t.dataset.act;
-  if (act === "json") exportJSON();
-  else if (act === "csv") exportCSV();
-  else if (act === "import") el.file.click();
-  else if (act === "snaps") openSnapshots();
-  else if (act === "sync") { if (ghOn()) pull(false); else openGHConfig(); }
-  else if (act === "history") openHistory();
-  else if (act === "forcepull") forcePull();
-  else if (act === "ghcfg") openGHConfig();
-  else if (act === "hubcfg") HubLinks.settings();
-  else if (act === "search") openSearchConfig(false);
-  else if (act === "posters") openPosterBatch();
-});
+el.menu.addEventListener("click", (e) => { const t = e.target.closest("[data-act]"); if (t) runAct(t.dataset.act); });
 el.file.addEventListener("change", (e) => { const f = e.target.files[0]; if (f) readFile(f); e.target.value = ""; });
 
 let dragN = 0;
