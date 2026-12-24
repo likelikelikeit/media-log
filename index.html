@@ -1541,6 +1541,9 @@ function save(immediate) {
 /* ---------- 올리기 ----------
    덮어쓰기 전에 저장소를 먼저 읽어, 기록이 크게 줄어드는 업로드는 반드시 물어본다.
    (오래된 사본을 든 기기가 조용히 최신본을 밀어내는 사고를 막는다.) */
+/* baseAt: 마지막으로 맞춘 내용의 저장 시각. 저장소가 그 뒤에 바뀌었으면 다른 기기가 고친 것이다.
+   내 저장 시각이 더 늦다는 것만으로 덮으면, 그 변경이 묻지도 않고 사라진다. */
+const foreignChange = (res) => !(gh.sha && res.sha === gh.sha) && !!gh.baseAt && (res.data.updatedAt || 0) > gh.baseAt;
 function shrinkWarn(remote) {
   const rN = (remote.items || []).length, lN = db.items.length;
   if (rN === 0) return null;
@@ -1558,27 +1561,28 @@ async function push(force) {
       const res = await ghFetch();
       if (!res.missing) {
         /* 마지막으로 맞춘 뒤 저장소가 그대로면(sha 같음) 묻지 않는다. 기기 시계가 어긋나도 헷갈리지 않게. */
-        const known = gh.sha && res.sha === gh.sha;
+        const known = gh.sha && res.sha === gh.sha, foreign = foreignChange(res);
         gh.sha = res.sha;
         const w = known ? null : shrinkWarn(res.data);
         const remoteNewer = !known && (res.data.updatedAt || 0) > (db.updatedAt || 0);
-        if (w || remoteNewer) {
+        if (w || remoteNewer || foreign) {
           const when = whenText(res.data.updatedAt);
           await maybeSnapshot(true);
           // 고르는 동안 다른 동기화가 끼어들지 않게 syncing은 켜 둔다
           const take = await askSide(w
             ? { title: `저장소에는 ${w.rN}개, 이 기기에는 ${w.lN}개가 있습니다`,
                 body: `이 기기 내용을 올리면 저장소 기록이 줄어듭니다.\n저장소 마지막 저장: ${when}` }
-            : { title: "다른 기기에서 더 최근에 수정했습니다", body: `저장소 마지막 저장: ${when}` });
+            : { title: remoteNewer ? "다른 기기에서 더 최근에 수정했습니다" : "다른 기기에서도 수정했습니다",
+                body: `고르지 않은 쪽의 최근 변경은 사라집니다. 이 기기 내용은 복구 지점에 남겨 둡니다.\n저장소 마지막 저장: ${when}` });
           syncing = false;
           if (take) { adopt(res); return; }
           return push(true);
         }
       }
     }
-    const seq = saveSeq;
+    const seq = saveSeq, sentAt = db.updatedAt;
     const sha = await ghWrite(db, commitMsg(), gh.sha);
-    gh.sha = sha; gh.lastSync = now();
+    gh.sha = sha; gh.lastSync = now(); gh.baseAt = sentAt;
     gh.pending = saveSeq !== seq;
     saveGH();
     imgErr = await uploadImages();
@@ -1613,7 +1617,7 @@ function adopt(res) {
   mark("저장소 내용 받기");
   db = normalize(res.data);
   LS.set(KEY, JSON.stringify(db));
-  gh.sha = res.sha; gh.lastSync = now(); gh.pending = false; saveGH();
+  gh.sha = res.sha; gh.lastSync = now(); gh.baseAt = res.data.updatedAt || 0; gh.pending = false; saveGH();
   syncing = false;
   setSave(statusText());
   applyTheme(); render();
@@ -1648,7 +1652,7 @@ async function pull(quiet) {
       }
       db = normalize(res.data);
       LS.set(KEY, JSON.stringify(db));
-      gh.sha = res.sha; gh.lastSync = now(); gh.pending = false; saveGH();
+      gh.sha = res.sha; gh.lastSync = now(); gh.baseAt = rAt; gh.pending = false; saveGH();
       syncing = false;
       setSave(statusText());
       applyTheme(); render();
@@ -1665,7 +1669,7 @@ async function pull(quiet) {
       }
       push(); // push 안에서 어느 쪽을 남길지 물어본다
     } else {
-      gh.sha = res.sha; gh.lastSync = now(); saveGH();
+      gh.sha = res.sha; gh.lastSync = now(); gh.baseAt = rAt; saveGH();
       const imgErr = await uploadImages();
       syncing = false;
       if (gh.pending) { push(); return; }
@@ -4134,7 +4138,7 @@ function openGHConfig() {
   $("#ghSave").onclick = async () => {
     read();
     if (!gh.repo || !gh.token) return hint("저장소와 토큰을 모두 채워 주세요.");
-    gh.sha = null; gh.lastSync = 0;
+    gh.sha = null; gh.lastSync = 0; gh.baseAt = 0;
     gh.pending = db.items.length > 0;
     saveGH();
     hint(`<span class="spin"></span> 동기화 중…`);
