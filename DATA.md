@@ -13,7 +13,7 @@
 {
   "version": 5,
   "updatedAt": 1760600000000,   // 마지막 저장 시각(ms). 기기끼리 누가 더 최신인지 이 값으로 가린다
-  "settings": { "theme": "auto", "look": "gallery", "icons": "duotone", "evCard": "poster", "worker": "https://…" },
+  "settings": { "theme": "auto", "look": "gallery", "icons": "duotone", "evCard": "poster", "winLook": "split", "worker": "https://…" },
   "concertOptions": { "artists": [], "venues": [], "ticketVendors": [] },
   "items": [ /* 작품 */ ],
   "episodes": [ /* 드라마 에피소드 */ ]
@@ -93,4 +93,6 @@
 
 ### 허브 문서 연결
 
-항목의 선택 필드 `hubRefs`는 `{ path, title, folder?, docKind?, updatedAt?, importedAt? }`의 배열이다. 연결한 문서 또는 선택한 발췌의 출처를 기억한다. 서버에서 찾은 백링크·미리보기는 화면에서만 표시한다. 사용자가 선택해 가져온 문단은 기존 감상 또는 메모 필드에 저장한다.
+항목의 선택 필드 `hubRefs`는 `{ path, title, folder?, docKind?, updatedAt?, importedAt?, highlights? }`의 배열이다. 연결한 문서 또는 선택한 발췌의 출처를 기억한다. 서버에서 찾은 백링크·미리보기는 화면에서만 표시한다. 사용자가 선택해 가져온 문단은 기존 감상 또는 메모 필드에 저장한다.
+
+`highlights`는 연결한 일기에서 형진이 표시한 글이다: `[{ p, start, text }]`. `text`는 일기에 적힌 그대로이고, `p`(문단 번호)와 `start`(문단 안 위치)는 다시 찾을 때 쓰는 힌트다. 일기가 바뀌면 화면이 `text`로 자리를 다시 찾는다. 하이라이트하지 않은 일기 내용은 저장하지 않는다. 선택 필드라서 `version`은 그대로다.
