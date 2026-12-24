@@ -13,7 +13,7 @@
 {
   "version": 5,
   "updatedAt": 1760600000000,   // 마지막 저장 시각(ms). 기기끼리 누가 더 최신인지 이 값으로 가린다
-  "settings": { "theme": "auto", "look": "gallery", "icons": "duotone", "evCard": "poster", "worker": "https://…" },
+  "settings": { "theme": "auto", "look": "gallery", "icons": "duotone", "evCard": "poster", "winLook": "split", "worker": "https://…" },
   "concertOptions": { "artists": [], "venues": [], "ticketVendors": [] },
   "items": [ /* 작품 */ ],
   "episodes": [ /* 드라마 에피소드 */ ]
