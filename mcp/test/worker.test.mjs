@@ -270,3 +270,17 @@ test("artist 필터는 공백·구두점만 있으면 무시하고 akey와 같�
   const matched = await (await req("/api/items?artist=" + encodeURIComponent("hello world"), { headers: AUTH })).json();
   assert.deepEqual(matched.items.map(x => x.id), ["c_punct"]);
 });
+
+test("GitHub가 끊기거나 JSON이 깨지면 한글로 알린다", async () => {
+  globalThis.fetch = async () => { throw new TypeError("network fail"); };
+  let r = await req("/api/summary", { headers: AUTH });
+  assert.equal(r.status, 502); assert.match((await r.json()).error, /연결하지 못했습니다/);
+  globalThis.fetch = async () => new Response("<html>");
+  r = await req("/api/summary", { headers: AUTH });
+  assert.equal(r.status, 502); assert.match((await r.json()).error, /읽지 못했습니다/);
+});
+
+test("영화·드라마의 옛 doing은 사이트처럼 완료로 본다", () => {
+  const d = _internal.prepare({ items: ["movie", "drama", "book", "game"].map(kind => ({ id: kind, kind, title: "x", status: "doing" })) });
+  assert.deepEqual(d.items.map(x => x.status), ["done", "done", "doing", "doing"]);
+});

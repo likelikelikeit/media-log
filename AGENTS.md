@@ -42,6 +42,9 @@
   - GitHub Contents API로 GET/PUT. 토큰(fine-grained PAT, media-data에 Contents read/write)은 브라우저 localStorage에만 둔다.
   - 토큰이 없으면 localStorage에만 저장. 내보내기/가져오기 JSON에는 토큰을 절대 넣지 않는다.
   - 저장 시 sha로 충돌 감지(409/422), 커밋 이력이 곧 되돌리기 이력.
+  - 다른 기기가 고쳤는지는 시각이 아니라 sha로 가린다(`isKnown`). 못 올린 변경이 없으면 저장소 내용을 받고, 있으면 `askSide`로 묻는다. 응답만 끊긴 내 변경은 `gh.sentAt`으로 알아본다.
+  - 되돌리기는 그 작업이 바꾼 칸만 돌린다(`mark` 뒤 첫 `save`에서 `sealUndo`가 차이를 남긴다). 전체를 옛 사본으로 바꾸지 않는다. 수정 폼의 임시 저장과 저장도 고친 칸만 다룬다.
+  - 창을 여닫을 때는 `syncModal()`이 뒤 화면을 `inert`로 막는다. 클래스만 따로 바꾸지 않는다.
 - 음악 페이지의 동기화 코드(`LS`, `ghFetch`, `ghWrite`, 설정 화면)와 말투, 점수 색은 재사용한다.
   디자인은 음악 페이지와 일부러 다르게 간다: 글꼴은 Pretendard(jsDelivr, 버전 고정) 하나, 탭마다 다른 강조색, 표지가 없으면 제목으로 만든 타이포 표지. 빈티지하게 가지 않는다.
   - 디자인은 두 가지(`settings.look`): `gallery`(최근 표지 배너, 기본)와 `theater`(작품 하나를 크게). 배경은 `settings.theme`(자동·라이트·다크)으로 둘 다에 적용된다. 고칠 때는 네 조합을 모두 본다.

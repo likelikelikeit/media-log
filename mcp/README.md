@@ -1,8 +1,8 @@
 # media-log-mcp
 
-감상 기록(책·영화·드라마·게임)을 AI가 읽는 **읽기 전용 MCP**와, 상황판용 요약 API. Cloudflare Worker 하나로 돈다.
+감상 기록(책·영화·드라마·게임·공연 및 행사)을 AI가 읽는 **읽기 전용 MCP**와, 상황판용 요약 API. Cloudflare Worker 하나로 돈다.
 
-- 데이터: 비공개 레포 `likelikelikeit/media-data`의 `data.json` (구조는 [../DATA.md](../DATA.md), version 3)
+- 데이터: 비공개 레포 `likelikelikeit/media-data`의 `data.json` (구조는 [../DATA.md](../DATA.md), version 5)
 - 서비스 간 약속(도구 이름·인자·API 모양)의 원본: 비공개 `likelikelikeit/home-system`의 `services/media-log.md`
   도구 이름·인자를 바꾸면 그 문서·CHANGELOG와 Agent Workshop 중계 목록을 같이 고쳐야 한다.
 - 고치기·추가는 사이트(`index.html`)에서만 한다. 이 서버는 쓰지 않는다.
@@ -14,7 +14,7 @@
 | `GET /health` | 없음 | `{ "ok": true }` |
 | `POST /mcp` | Bearer | MCP JSON-RPC (Streamable HTTP, JSON 응답). `initialize`의 `instructions`에 데이터 해석 규칙 |
 | `GET /api/items?kind=&status=&q=&offset=&limit=` | Bearer | `{total, offset, limit, items}`, 날짜순, limit 최대 200 |
-| `GET /api/summary` | Bearer | `{version, updatedAt, total, episodes, wish, kinds, doing[], recentDone[10]}` |
+| `GET /api/summary` | Bearer | `{version, concertOptions, updatedAt, total, episodes, wish, kinds, doing[], recentDone[10]}` |
 | `GET /kopis?day=` 또는 `?q=&from=&to=` | `X-Kopis-Key` | 사이트의 공연 포스터 검색. KOPIS 공연 목록을 `{items:[{id,title,from,to,venue,genre,poster}]}`로 전달한다. 감상 데이터는 다루지 않고 `https://likelikelikeit.github.io`에서만 부를 수 있다. 키는 저장하지 않는다 |
 
 인증 실패는 HTTP 401 `{ "error": "unauthorized" }`. 데이터를 못 읽으면 API는 502, MCP 도구는 `isError: true`.

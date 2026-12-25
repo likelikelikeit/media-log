@@ -15,8 +15,8 @@ const STATUS_KO = { wish: "위시", doing: "하는 중", done: "완료" };
 const CACHE_MS = 30_000;
 
 const INSTRUCTIONS = `형진의 감상 기록(책·영화·드라마·게임·공연 및 행사)이다. 읽기 전용이며, 고치거나 추가하는 일은 media-log 사이트에서 형진이 한다. 답은 한국어로 한다.
-- kind: book(도서)·movie(영화)·drama(드라마)·game(게임)·concert(공연 및 행사). 공연 및 행사는 관람 기록만 남기고 위시를 만들지 않는다. status: wish(위시, 아직 안 봄)·doing(읽는/보는/하는 중)·done(완료).
-- 점수(rating)는 0.5–10, 0.5 단위. null이면 아직 매기지 않은 것이니 추측해서 채우지 않는다. 점수 등급표는 아직 정해지지 않았으니 숫자 그대로 전한다.
+- kind: book(도서)·movie(영화)·drama(드라마)·game(게임)·concert(공연 및 행사). 공연 및 행사는 관람 기록만 남기고 위시를 만들지 않는다. status: wish(위시, 아직 안 봄)·doing(하는 중, 예전에 넣은 도서·게임에만 남아 있고 새로 만들지 않는다)·done(완료).
+- 점수(rating)는 0.5–10, 0.5 단위. null이면 아직 매기지 않은 것이니 추측해서 채우지 않는다. 공연 및 행사는 점수를 매기지 않으므로 늘 null이다. 점수 등급표는 아직 정해지지 않았으니 숫자 그대로 전한다.
 - 드라마는 에피소드를 한 편씩 기록할 수 있다(옴니버스물). 드라마 자체 점수가 없고 에피소드 점수가 있으면 score에 에피소드 평균이 들어가고 scoreFrom이 "episodes"다. 이때는 "에피소드 평균"이라고 밝힌다.
 - 날짜는 YYYY-MM-DD, 모르면 YYYY-MM이나 YYYY만 있다. 모르는 월·일을 채워 말하지 않는다. 게임은 started(시작일), 나머지는 date(관람·완료일)의 연도로 본다. 해당 날짜가 없으면 recordYear는 null이며 연도 모름이다. 추가한 연도로 추정하지 않는다.
 - 위시는 아직 안 본 것이라 평균 점수와 감상 완료 통계에 넣지 않는다.
@@ -31,17 +31,20 @@ async function loadData(env, fresh) {
   const repo = env.DATA_REPO || "likelikelikeit/media-data";
   const path = env.DATA_PATH || "data.json";
   const branch = env.DATA_BRANCH || "main";
-  const r = await fetch(`https://api.github.com/repos/${repo}/contents/${encodeURI(path)}?ref=${encodeURIComponent(branch)}`, {
+  let r, raw;
+  try { r = await fetch(`https://api.github.com/repos/${repo}/contents/${encodeURI(path)}?ref=${encodeURIComponent(branch)}`, {
+    signal: AbortSignal.timeout(15000),
     headers: {
       Authorization: `Bearer ${env.GITHUB_TOKEN}`,
       Accept: "application/vnd.github.raw+json",
       "User-Agent": "media-log-mcp"
     }
-  });
+  }); } catch (e) { throw new Error("GitHub에 연결하지 못했습니다. 잠시 뒤 다시 해 주세요"); }
   if (r.status === 404) throw new Error("데이터 파일이 아직 없습니다 (media-data/data.json)");
   if (r.status === 401 || r.status === 403) throw new Error(`GitHub가 데이터 읽기를 거부했습니다 (${r.status}) — GITHUB_TOKEN 확인 필요`);
   if (!r.ok) throw new Error(`데이터를 읽지 못했습니다 (GitHub ${r.status})`);
-  const data = prepare(await r.json());
+  try { raw = await r.json(); } catch (e) { throw new Error("데이터 파일을 읽지 못했습니다 (JSON이 깨졌거나 전송이 끊겼습니다)"); }
+  const data = prepare(raw);
   cache = { at: Date.now(), data };
   return data;
 }
@@ -49,7 +52,9 @@ async function loadData(env, fresh) {
 /* data.json을 읽기 좋은 모양으로 정리한다. 사이트(index.html)의 규칙과 같게 한다. */
 function prepare(raw) {
   const d = raw && typeof raw === "object" ? raw : {};
-  const items = (Array.isArray(d.items) ? d.items : []).filter(x => x && x.id && String(x.title || "").trim());
+  const items = (Array.isArray(d.items) ? d.items : []).filter(x => x && x.id && String(x.title || "").trim())
+    // 도서·게임이 아닌 기록의 doing은 사이트가 완료로 보인다
+    .map(x => x.status === "doing" && x.kind !== "book" && x.kind !== "game" ? { ...x, status: "done" } : x);
   const ids = new Set(items.map(x => x.id));
   const episodes = (Array.isArray(d.episodes) ? d.episodes : []).filter(e => e && e.id && ids.has(e.itemId));
   const epsBy = new Map();
@@ -159,7 +164,7 @@ class ArgError extends Error {}
 const TOOLS = [
   {
     name: "media_recent",
-    description: "요즘 무엇을 읽고 보고 하는지: 하는 중인 것 전부, 최근 완료한 것, 최근 위시에 넣은 것, 최근 본 드라마 에피소드를 묶음별로 준다.",
+    description: "요즘 무엇을 읽고 보고 했는지: 최근 완료한 것, 최근 위시에 넣은 것, 최근 본 드라마 에피소드, 예전에 하는 중으로 남긴 것을 묶음별로 준다.",
     inputSchema: { type: "object", properties: { limit: { type: "integer", minimum: 1, maximum: 20, default: 5, description: "묶음마다 몇 개 (하는 중은 전부)" } } }
   },
   {
@@ -176,7 +181,7 @@ const TOOLS = [
   },
   {
     name: "media_search",
-    description: "제목·저자/감독·감상·메모·볼 곳, 드라마 에피소드 제목·감상에서 찾는다. 최대 30개.",
+    description: "제목·저자/감독/아티스트·감상·메모·볼 곳/공연장, 공연 구분·일시·예매처, 드라마 에피소드 제목·감상에서 찾는다. 최대 30개.",
     inputSchema: { type: "object", properties: { query: { type: "string", description: "찾을 말" }, kind: { type: "string", enum: KINDS } }, required: ["query"] }
   },
   {
