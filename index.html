@@ -1530,8 +1530,8 @@ function save(immediate) {
   if (tooNew) { setSave(statusText()); toast("새 버전 데이터입니다. 페이지를 새로고침해 주세요."); return; }
   syncConcertOptions(db);
   stampUpdated();
-  settleMark();
   db.updatedAt = Math.max(now(), (db.updatedAt || 0) + 1); // 기기 시계가 느려도 뒤로 가지 않게
+  sealUndo();
   saveSeq++;
   dirty = !LS.set(KEY, JSON.stringify(db));
   storageOK = !dirty;
@@ -1626,7 +1626,7 @@ function adopt(res) {
   clearTimeout(pushT); pushT = null;
   mark("저장소 내용 받기");
   db = normalize(res.data);
-  settleMark();
+  sealUndo();
   LS.set(KEY, JSON.stringify(db));
   gh.sha = res.sha; gh.lastSync = now(); gh.baseAt = res.data.updatedAt || 0; gh.pending = false; saveGH();
   syncing = false;
@@ -1731,42 +1731,95 @@ async function maybeSnapshot(force) {
 }
 
 /* --- 되돌리기 ---
-   작업 하나가 바꾼 칸만 되돌린다. 전체를 옛 사본으로 돌리면 그 뒤에 쓴 소감이나 다른 기기에서 받은 기록까지 사라진다.
-   mark()로 작업 앞을 적어 두면, 이어지는 save()가 달라진 칸만 추려 남긴다. */
+   한 동작이 바꾼 부분만 기억했다가 그 부분만 돌려놓는다. 그 뒤에 매긴 점수나 다른 기기에서 받은 변경은 남는다.
+   mark()는 바꾸기 직전에 부르고, 바뀐 내용은 이어지는 save()에서 정해진다. group이 같으면 한 번에 되돌린다. */
 const undoStack = [];
-let marked = null;
-function mark(label) { marked = { label, data: JSON.stringify(db) }; }
-function settleMark() {
-  if (!marked) return;
-  const { label, data } = marked, before = JSON.parse(data), rows = [];
-  marked = null;
-  for (const list of ["items", "episodes"]) {
-    const old = new Map(before[list].map(x => [x.id, x])), cur = new Map(db[list].map(x => [x.id, x]));
-    for (const id of new Set([...old.keys(), ...cur.keys()])) {
-      const a = old.get(id), b = cur.get(id);
-      if (!a || !b) { rows.push({ list, id, row: a || null }); continue; }
-      const keys = [...new Set([...Object.keys(a), ...Object.keys(b)])].filter(k => k !== "updated" && JSON.stringify(a[k]) !== JSON.stringify(b[k]));
-      if (keys.length) rows.push({ list, id, set: keys.map(k => [k, a[k]]) });
-    }
+let undoOpen = null;
+const sameVal = (a, b) => a === b || JSON.stringify(a) === JSON.stringify(b);
+const isMap = (x) => !!x && typeof x === "object" && !Array.isArray(x);
+const undoKey = (x) => isMap(x) ? (x.id ? (x.type || "") + ":" + x.id : x.path || (x.year ? x.year + "|" + x.phase : JSON.stringify(x))) : String(x);
+function keyed(list) {
+  const m = new Map(list.map(x => [undoKey(x), x]));
+  return m.size === list.length ? m : null;
+}
+function mark(label, group) {
+  sealUndo();
+  undoOpen = { label, group, data: JSON.stringify(db) };
+}
+function sealUndo() {
+  if (!undoOpen) return;
+  const { label, group, data } = undoOpen, b = JSON.parse(data), a = JSON.parse(JSON.stringify(db));
+  undoOpen = null;
+  delete b.updatedAt; delete a.updatedAt;
+  for (const k of new Set([...Object.keys(b), ...Object.keys(a)])) {
+    if (sameVal(b[k], a[k])) { delete b[k]; delete a[k]; continue; }
+    const B = Array.isArray(b[k]) && keyed(b[k]), A = Array.isArray(a[k]) && keyed(a[k]);
+    if (!A || !B) continue;
+    b[k] = b[k].filter(x => !sameVal(x, A.get(undoKey(x))));
+    a[k] = a[k].filter(x => !sameVal(x, B.get(undoKey(x))));
   }
-  if (!rows.length) return;
-  undoStack.push({ label, rows: JSON.stringify(rows) });
+  if (!Object.keys(b).length && !Object.keys(a).length) return;
+  const last = undoStack[undoStack.length - 1];
+  if (group && last && last.group === group) { last.steps.push({ b, a }); return; }
+  undoStack.push({ label, group, steps: [{ b, a }] });
   if (undoStack.length > 25) undoStack.shift();
 }
+/* b에서 a로 바뀐 것을 지금 값 c에서 되돌린다. 그 뒤에 또 바뀐 값은 건드리지 않는다. */
+function revert(b, a, c) {
+  if (sameVal(b, a)) return c;
+  if (sameVal(a, c)) return b;
+  if (isMap(b) && isMap(a) && isMap(c)) {
+    const out = { ...c };
+    for (const k of new Set([...Object.keys(b), ...Object.keys(a)])) {
+      const v = revert(b[k], a[k], c[k]);
+      if (v === undefined) delete out[k]; else out[k] = v;
+    }
+    return out;
+  }
+  if (![b, a, c].every(Array.isArray)) return c;
+  const B = keyed(b), A = keyed(a), C = keyed(c);
+  if (!B || !A || !C) return c;
+  const both = (list) => list.map(undoKey).filter(k => A.has(k) && B.has(k) && C.has(k));
+  const order = both(b), moved = !sameVal(order, both(a)) && sameVal(both(c), both(a));
+  let out = c.filter(x => B.has(undoKey(x)) || !A.has(undoKey(x)));
+  if (moved) { let i = 0; out = out.map(x => A.has(undoKey(x)) ? C.get(order[i++]) : x); }
+  out = out.map(x => { const k = undoKey(x); return A.has(k) ? revert(B.get(k), A.get(k), x) : x; });
+  b.forEach((x, i) => { const k = undoKey(x); if (!A.has(k) && !C.has(k)) out.splice(Math.min(i, out.length), 0, x); });
+  return out;
+}
 function undo() {
+  sealUndo();
   const u = undoStack.pop();
   if (!u) return toast("되돌릴 작업이 없습니다");
-  for (const { list, id, row, set } of JSON.parse(u.rows)) {
-    const cur = db[list].find(x => x.id === id);
-    if (set) { if (cur) for (const [k, v] of set) if (v === undefined) delete cur[k]; else cur[k] = v; }
-    else if (!row) db[list] = db[list].filter(x => x.id !== id);
-    else if (!cur) db[list].push(row);
-  }
-  db = normalize(db);
+  let next = JSON.parse(JSON.stringify(db));
+  for (const { b, a } of u.steps.reverse()) next = revert({ ...next, ...b }, { ...next, ...a }, next);
+  db = normalize(next);
   save(); render();
   if (ui.sheet) renderSheet();
   toast("되돌렸습니다 · " + u.label);
 }
+/* 같은 브라우저의 다른 탭이 저장하면 그 내용으로 맞춘다. 그대로 두면 이 탭의 옛 사본이 저장할 때 덮어쓴다. */
+function takeTab() {
+  if (dirty) return; // 이 탭의 변경을 아직 못 적었다
+  let next;
+  try { next = normalize(JSON.parse(LS.get(KEY))); } catch (e) { return; }
+  if (sameVal(next, db)) return;
+  sealUndo();
+  db = next; saveSeq++;
+  setSave(statusText());
+  applyTheme(); render();
+  if (ui.sheet) renderSheet();
+}
+/* 다른 탭이 동기화를 마쳐도, 이 탭에 못 올린 변경이 있으면 그 표시는 지킨다 */
+function takeGH() {
+  if (syncing) return;
+  const mine = gh.pending;
+  gh = Object.assign({}, GH_DEFAULT); loadGH();
+  gh.pending = gh.pending || (mine && (gh.baseAt || 0) < (db.updatedAt || 0));
+  setSave(statusText());
+}
+addEventListener("storage", (e) => { if (e.key === GH_KEY) takeGH(); else if (e.key === KEY && e.newValue) takeTab(); });
+addEventListener("pageshow", (e) => { if (e.persisted) { takeGH(); takeTab(); } });
 
 /* ==================== 정규화 · 마이그레이션 ====================
    data.json 구조 (version 5)
@@ -4417,15 +4470,6 @@ document.addEventListener("visibilitychange", () => {
   else if (ghOn() && now() - gh.lastSync > 20000) pull(true);
 });
 window.addEventListener("online", () => { if (ghOn()) pull(true); });
-/* 같은 브라우저의 다른 탭이 저장하면 그 내용을 이어받는다. 옛 사본을 든 탭이 덮어쓰지 않게 */
-window.addEventListener("storage", (e) => {
-  if (e.key === GH_KEY && !syncing) { const mine = gh.pending; gh = Object.assign({}, GH_DEFAULT); loadGH(); gh.pending = gh.pending || (mine && gh.baseAt < db.updatedAt); setSave(statusText()); }
-  if (e.key !== KEY || !e.newValue || dirty) return;
-  try { db = normalize(JSON.parse(e.newValue)); } catch (err) { return; }
-  saveSeq++;
-  applyTheme(); render();
-  if (ui.sheet) renderSheet();
-});
 
 // 페이지에는 연결 메타와 직접 선택한 문단만 저장한다.
 const HubLinks = (() => {
