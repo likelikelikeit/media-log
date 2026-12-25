@@ -147,27 +147,40 @@ select.sel{background:var(--field);border:none;border-radius:10px;padding:6px 10
 .gsel > select{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none}
 .gbtn{display:inline-flex;align-items:center;gap:7px;padding:6px 10px 6px 12px;border-radius:12px;font-size:13.5px;font-weight:550;white-space:nowrap;
   background:var(--g-fill);border:.5px solid var(--g-edge);box-shadow:var(--g-sh),var(--g-hi);color:var(--text);
-  -webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);transition:transform .12s,box-shadow .18s}
+  -webkit-backdrop-filter:blur(14px) saturate(180%);backdrop-filter:blur(14px) saturate(180%);transition:transform .12s,box-shadow .18s,border-color .15s}
 .gbtn:hover{box-shadow:0 2px 4px rgba(48,36,16,.08),0 10px 22px -10px rgba(48,36,16,.3),var(--g-hi)}
 .gbtn:active{transform:scale(.97)}
-.gbtn svg{flex:none;color:var(--text-3);transition:transform .2s}
-.gbtn[aria-expanded="true"] svg{transform:rotate(180deg)}
+.gbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gbtn[aria-expanded="true"]{border-color:color-mix(in srgb,var(--accent) 55%,transparent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 16%,transparent),var(--g-sh),var(--g-hi)}
+.gbtn svg{flex:none;color:var(--text-3);transition:transform .2s cubic-bezier(.2,.8,.2,1),color .15s}
+.gbtn[aria-expanded="true"] svg{transform:rotate(180deg);color:var(--accent)}
 .gbtn:disabled{opacity:.42;cursor:default;box-shadow:var(--g-hi)}
 .gbtn .gl{overflow:hidden;text-overflow:ellipsis;max-width:220px}
-.gmenu{position:fixed;z-index:200;padding:6px;border-radius:18px;overflow-y:auto;overscroll-behavior:contain;display:none;
+.gmenu{position:fixed;z-index:200;padding:0;border-radius:18px;overflow:hidden;display:none;flex-direction:column;
   background:var(--g-menu);border:.5px solid var(--g-edge);
   box-shadow:0 24px 60px -16px rgba(30,20,0,.4),0 0 0 .5px var(--sep),var(--g-hi);
   -webkit-backdrop-filter:blur(30px) saturate(190%);backdrop-filter:blur(30px) saturate(190%)}
-.gmenu.open{display:block;animation:gpop .2s cubic-bezier(.2,.9,.3,1.25)}
+.gmenu.open{display:flex;animation:gpop .18s cubic-bezier(.2,.9,.3,1.2)}
 .gmenu.up{transform-origin:bottom center}
+.gmenu.up.open{animation-name:gpop-up}
 .gmenu:not(.up){transform-origin:top center}
-@keyframes gpop{from{opacity:0;transform:scale(.94) translateY(-4px)}to{opacity:1;transform:none}}
+@keyframes gpop{from{opacity:0;transform:scale(.95) translateY(-5px)}to{opacity:1;transform:none}}
+@keyframes gpop-up{from{opacity:0;transform:scale(.95) translateY(5px)}to{opacity:1;transform:none}}
+.gm-sbox{display:flex;align-items:center;gap:7px;padding:9px 12px;border-bottom:.5px solid var(--sep);flex:none}
+.gm-sbox[hidden]{display:none}
+.gm-sbox svg{flex:none;width:14px;height:14px;color:var(--text-3)}
+.gm-search{flex:1;min-width:0;border:none;background:none;outline:none;font-size:14px;color:var(--text);padding:2px 0}
+.gm-search::placeholder{color:var(--text-3)}
+.gm-list{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:6px;-webkit-overflow-scrolling:touch}
+.gm-empty{padding:14px 12px;text-align:center;font-size:13.5px;color:var(--text-3)}
 .gi{display:flex;align-items:center;gap:10px;width:100%;padding:8px 12px;border-radius:12px;font-size:14.5px;text-align:left;white-space:nowrap}
-.gi:hover,.gi.act{background:var(--g-hover);box-shadow:var(--g-hi)}
+.gi:hover:not(:disabled),.gi.act:not(:disabled){background:var(--g-hover);box-shadow:var(--g-hi)}
 .gi .ck{width:16px;flex:none;color:var(--accent);opacity:0}
 .gi.sel .ck{opacity:1}
-.gi.sel{font-weight:640}
-@media (max-width:860px){.gi{padding:10px 12px;font-size:16px}}
+.gi.sel{font-weight:640;color:var(--accent);background:color-mix(in srgb,var(--accent) 11%,transparent)}
+.gi.sel:hover:not(:disabled),.gi.sel.act:not(:disabled){background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.gi:disabled{opacity:.38;cursor:not-allowed;background:none;box-shadow:none}
+@media (max-width:860px){.gi{padding:10px 12px;font-size:16px}.gm-search{font-size:16px}}
 /* ============ 브라우저 기본 모양 덮기 ============ */
 input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:20px;height:20px;margin:1px 0 0;border-radius:7px;cursor:pointer;
   background:var(--field) center/14px no-repeat;box-shadow:inset 0 0 0 1.5px var(--sep-2);transition:background-color .15s,box-shadow .15s}
@@ -4288,10 +4301,35 @@ function openGHConfig() {
    원래 select는 그대로 두고, 목록에서 고르면 그 값과 change 이벤트를 넘겨 준다. 기존 코드는 손대지 않아도 된다. */
 const CHEV = `<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>`;
 const CHECK = `<svg class="ck" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>`;
+const GM_SEARCH_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>`;
+const GM_SEARCH_THRESHOLD = 12;
 const gmenu = document.createElement("div");
 gmenu.className = "gmenu"; gmenu.setAttribute("role", "listbox");
+const gmSbox = document.createElement("div");
+gmSbox.className = "gm-sbox"; gmSbox.hidden = true;
+gmSbox.innerHTML = GM_SEARCH_ICON;
+const gmSearch = document.createElement("input");
+gmSearch.type = "search"; gmSearch.className = "gm-search";
+gmSearch.placeholder = "검색…"; gmSearch.setAttribute("aria-label", "항목 검색");
+gmSbox.appendChild(gmSearch);
+const gmList = document.createElement("div");
+gmList.className = "gm-list";
+gmenu.append(gmSbox, gmList);
 document.body.appendChild(gmenu);
 let gOpen = null, gAct = -1, gSwallow = false, gSwallowT = null;
+
+// 코드에서 sel.value를 직접 바꿀 때도 유리 버튼 문구를 즉시 맞춘다.
+(function patchSelectValue() {
+  const desc = Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, "value");
+  if (!desc || !desc.set || desc.set._glassPatched) return;
+  const origSet = desc.set;
+  function patchedSet(v) {
+    origSet.call(this, v);
+    if (this._gbtn) syncGlass(this);
+  }
+  patchedSet._glassPatched = true;
+  Object.defineProperty(HTMLSelectElement.prototype, "value", { ...desc, set: patchedSet });
+})();
 
 function glassify(sel) {
   if (sel.dataset.glass) return;
@@ -4309,6 +4347,9 @@ function glassify(sel) {
   sel._gbtn = btn;
   syncGlass(sel);
   sel.addEventListener("change", () => syncGlass(sel));
+  new MutationObserver(() => syncGlass(sel)).observe(sel, {
+    attributes: true, attributeFilter: ["disabled", "aria-label"], childList: true, subtree: true
+  });
   btn.onclick = (e) => { e.stopPropagation(); gOpen && gOpen.sel === sel ? closeGlass() : openGlass(sel); };
   btn.onkeydown = (e) => {
     if (["ArrowDown", "ArrowUp"].includes(e.key) && !gOpen) { e.preventDefault(); openGlass(sel); }
@@ -4320,52 +4361,87 @@ function syncGlass(sel) {
   const o = sel.options[sel.selectedIndex];
   btn.innerHTML = `<span class="gl">${esc(o ? o.text : "")}</span>${CHEV}`;
   btn.disabled = sel.disabled;
+  const al = sel.getAttribute("aria-label");
+  if (al) btn.setAttribute("aria-label", al);
+  else btn.removeAttribute("aria-label");
+}
+function enabledGlassBtns() {
+  return $$(".gi:not(:disabled)", gmList);
+}
+function renderGlassItems(query) {
+  if (!gOpen) return;
+  const { sel, opts } = gOpen;
+  const q = String(query || "").trim().toLowerCase();
+  const rows = opts.map((o, i) => ({ o, i })).filter(({ o }) => !q || String(o.text || "").toLowerCase().includes(q));
+  if (!rows.length) {
+    gmList.innerHTML = `<div class="gm-empty">일치하는 항목이 없습니다</div>`;
+    gAct = -1;
+    return;
+  }
+  gmList.innerHTML = rows.map(({ o, i }) => {
+    const isSel = i === sel.selectedIndex;
+    return `<button type="button" class="gi${isSel ? " sel" : ""}" data-i="${i}" role="option" aria-selected="${isSel}"${o.disabled ? " disabled" : ""}>${CHECK}<span>${esc(o.text)}</span></button>`;
+  }).join("");
+  const enabled = enabledGlassBtns();
+  const selPos = enabled.findIndex(b => b.classList.contains("sel"));
+  gAct = selPos >= 0 ? selPos : (q && enabled.length ? 0 : -1);
+  enabled.forEach((b, pos) => {
+    b.onclick = (e) => { e.stopPropagation(); pickGlass(+b.dataset.i); };
+    b.onmouseenter = () => { gAct = pos; paintGlassAct(false); };
+  });
+  paintGlassAct(false);
 }
 function openGlass(sel) {
   closeGlass();
   if (sel.disabled) return;
   const opts = Array.from(sel.options);
-  gmenu.innerHTML = opts.map((o, i) => `<button type="button" class="gi ${i === sel.selectedIndex ? "sel" : ""}" data-i="${i}" role="option" aria-selected="${i === sel.selectedIndex}">${CHECK}<span>${esc(o.text)}</span></button>`).join("");
-  gOpen = { sel };
-  gAct = sel.selectedIndex;
+  gOpen = { sel, opts };
+  const useSearch = opts.length >= GM_SEARCH_THRESHOLD;
+  gmSbox.hidden = !useSearch;
+  gmSearch.value = "";
+  renderGlassItems("");
   sel._gbtn.setAttribute("aria-expanded", "true");
   gmenu.style.maxHeight = "";
   gmenu.classList.add("open");
   const room = placeGlass(true);
-  const cur = $(".gi.sel", gmenu);
-  gmenu.scrollTop = cur ? Math.max(0, cur.offsetTop - room / 2 + cur.offsetHeight / 2) : 0;
-  $$(".gi", gmenu).forEach(b => {
-    b.onclick = (e) => { e.stopPropagation(); pickGlass(+b.dataset.i); };
-    b.onmouseenter = () => { gAct = +b.dataset.i; paintGlassAct(); };
-  });
+  const headH = useSearch ? gmSbox.offsetHeight : 0;
+  const listRoom = Math.max(80, room - headH);
+  const cur = $(".gi.sel", gmList);
+  gmList.scrollTop = cur ? Math.max(0, cur.offsetTop - listRoom / 2 + cur.offsetHeight / 2) : 0;
+  if (useSearch) gmSearch.focus({ preventScroll: true });
 }
 /* 자리 잡기: 버튼 아래가 좁으면 위로 편다. 스크롤하면 버튼을 따라간다. */
 function placeGlass(first) {
   const r = gOpen.sel._gbtn.getBoundingClientRect(), vh = window.innerHeight, vw = window.innerWidth;
   if (r.bottom < 0 || r.top > vh) { closeGlass(); return 0; }
   if (first) {
-    gmenu.style.minWidth = Math.max(r.width, 140) + "px";
+    gmenu.style.minWidth = Math.max(r.width, 148) + "px";
     const below = vh - r.bottom - 12, above = r.top - 12;
     gOpen.up = below < 220 && above > below;
     gOpen.room = Math.max(160, Math.min(gOpen.up ? above : below, 380));
     gmenu.style.maxHeight = gOpen.room + "px";
     gmenu.classList.toggle("up", gOpen.up);
   }
-  const w = gmenu.offsetWidth, h = Math.min(gmenu.scrollHeight, gOpen.room);
+  const headH = gmSbox.hidden ? 0 : gmSbox.offsetHeight;
+  const w = gmenu.offsetWidth, h = Math.min(headH + gmList.scrollHeight, gOpen.room);
   gmenu.style.left = Math.max(8, Math.min(r.left, vw - w - 8)) + "px";
   gmenu.style.top = (gOpen.up ? Math.max(8, r.top - 6 - h) : r.bottom + 6) + "px";
   return gOpen.room;
 }
-function paintGlassAct() {
-  $$(".gi", gmenu).forEach((b, i) => b.classList.toggle("act", i === gAct));
-  const a = $(".gi.act", gmenu);
+function paintGlassAct(scroll = true) {
+  const enabled = enabledGlassBtns();
+  $$(".gi", gmList).forEach(b => b.classList.remove("act"));
+  const a = gAct >= 0 ? enabled[gAct] : null;
   if (!a) return;
-  if (a.offsetTop < gmenu.scrollTop) gmenu.scrollTop = a.offsetTop - 6;
-  else if (a.offsetTop + a.offsetHeight > gmenu.scrollTop + gmenu.clientHeight) gmenu.scrollTop = a.offsetTop + a.offsetHeight - gmenu.clientHeight + 6;
+  a.classList.add("act");
+  if (!scroll) return;
+  if (a.offsetTop < gmList.scrollTop) gmList.scrollTop = a.offsetTop - 6;
+  else if (a.offsetTop + a.offsetHeight > gmList.scrollTop + gmList.clientHeight) gmList.scrollTop = a.offsetTop + a.offsetHeight - gmList.clientHeight + 6;
 }
 function pickGlass(i) {
   if (!gOpen) return;
   const sel = gOpen.sel;
+  if (sel.options[i]?.disabled) return;
   closeGlass(true);
   if (sel.selectedIndex !== i) {
     sel.selectedIndex = i;
@@ -4377,9 +4453,16 @@ function closeGlass(refocus) {
   if (!gOpen) return;
   const btn = gOpen.sel._gbtn;
   gOpen = null;
-  gmenu.classList.remove("open");
+  gAct = -1;
+  gmenu.classList.remove("open", "up");
   if (btn && btn.isConnected) { btn.setAttribute("aria-expanded", "false"); if (refocus) btn.focus({ preventScroll: true }); }
 }
+gmSearch.addEventListener("input", () => {
+  if (!gOpen) return;
+  renderGlassItems(gmSearch.value);
+  gmList.scrollTop = 0;
+  placeGlass(false);
+});
 new MutationObserver(() => {
   $$("select.sel:not([data-glass])").forEach(glassify);
   if (gOpen && !gOpen.sel.isConnected) closeGlass();
@@ -4403,11 +4486,13 @@ document.addEventListener("click", (e) => {
 }, true);
 document.addEventListener("keydown", (e) => {
   if (!gOpen) return;
-  const n = gmenu.children.length;
+  const enabled = enabledGlassBtns();
+  const n = enabled.length;
   if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); closeGlass(true); }
-  else if (e.key === "ArrowDown") { e.preventDefault(); e.stopPropagation(); gAct = (gAct + 1) % n; paintGlassAct(); }
-  else if (e.key === "ArrowUp") { e.preventDefault(); e.stopPropagation(); gAct = (gAct - 1 + n) % n; paintGlassAct(); }
-  else if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); if (gAct >= 0) pickGlass(gAct); }
+  else if (e.key === "ArrowDown" && n) { e.preventDefault(); e.stopPropagation(); gAct = (gAct + 1) % n; paintGlassAct(true); }
+  else if (e.key === "ArrowUp" && n) { e.preventDefault(); e.stopPropagation(); gAct = (gAct - 1 + n) % n; paintGlassAct(true); }
+  else if (e.key === "Enter") { e.preventDefault(); e.stopPropagation(); if (gAct >= 0 && enabled[gAct]) pickGlass(+enabled[gAct].dataset.i); }
+  else if (e.key === " " && document.activeElement !== gmSearch) { e.preventDefault(); e.stopPropagation(); if (gAct >= 0 && enabled[gAct]) pickGlass(+enabled[gAct].dataset.i); }
   else if (e.key === "Tab") closeGlass();
 }, true);
 window.addEventListener("resize", () => closeGlass());
