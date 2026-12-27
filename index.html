@@ -1239,7 +1239,7 @@ const fmt = (n) => (n === null || n === undefined || n === "" || isNaN(n)) ? "" 
 const isNum = (v) => typeof v === "number" && !isNaN(v);
 const now = () => Date.now();
 const pad = (n) => String(n).padStart(2, "0");
-const localDay = (ms) => new Date(Number(ms) + 9 * 3600e3).toISOString().slice(0, 10);
+const localDay = (ms) => new Date(new Date(ms).getTime() + 9 * 3600e3).toISOString().slice(0, 10);
 const today = () => localDay(now());
 const fullDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || "");
 const DATE_RE = /^\d{4}(-\d{2}(-\d{2})?)?$/;
@@ -1351,12 +1351,15 @@ let syncing = false, pushT = null, saveSeq = 0;
 function loadGH() {
   try {
     const c = JSON.parse(LS.get(GH_KEY) || "{}");
-    gh = Object.assign(gh, c);
+    gh = Object.assign(gh, c); keptPending = !!gh.pending;
   } catch (e) { /* 설정이 깨졌으면 기본값 */ }
 }
+let keptPending = false;
 function saveGH() {
-  // 기기에 남아 있는 옛 사본을 다음 시작 때 자동으로 올리지 않는다.
-  const stored = storageOK ? gh : { ...gh, sha: null, pending: false };
+  // 기기 저장에 실패하면 기기에는 옛 사본이 남는다. 다음 시작 때 그 사본을 최신으로 보지 않게 하고,
+  // 그 사본에 아직 못 올린 변경이 있었다면 그것만 기억해 둔다(그래야 받기 전에 묻는다).
+  if (storageOK) keptPending = gh.pending;
+  const stored = storageOK ? gh : { ...gh, sha: null, sentSha: null, pending: keptPending && gh.pending };
   const ok = LS.set(GH_KEY, JSON.stringify(stored));
   if (!ok) toast("동기화 상태를 기기에 저장하지 못했어요");
   return ok;
@@ -1416,8 +1419,18 @@ async function ghFetch(ref, cfg = gh) {
   }
   return { sha: j.sha, data: JSON.parse(b64decode(content)) };
 }
+/* GitHub이 이 내용에 붙일 파일 번호 */
+async function blobSha(text) {
+  if (!globalThis.crypto?.subtle) return null;
+  const body = new TextEncoder().encode(text), head = new TextEncoder().encode(`blob ${body.length}\0`);
+  const all = new Uint8Array(head.length + body.length);
+  all.set(head); all.set(body, head.length);
+  return [...new Uint8Array(await crypto.subtle.digest("SHA-1", all))].map(b => b.toString(16).padStart(2, "0")).join("");
+}
 async function ghWrite(payload, message, sha) {
-  const body = { message, content: b64encode(JSON.stringify(payload, null, 2)), branch: gh.branch };
+  const text = JSON.stringify(payload, null, 2);
+  const body = { message, content: b64encode(text), branch: gh.branch };
+  gh.sentSha = await blobSha(text); saveGH();
   if (sha) body.sha = sha;
   const r = await ghReq(ghURL(), { method: "PUT", headers: Object.assign({ "Content-Type": "application/json" }, ghHead()), body: JSON.stringify(body) });
   if (r.status === 409 || r.status === 422) { const e = new Error("충돌"); e.conflict = true; throw e; }
@@ -1574,15 +1587,22 @@ function save(immediate) {
    덮어쓰기 전에 저장소를 먼저 읽어, 기록이 크게 줄어드는 업로드는 반드시 물어본다.
    (오래된 사본을 든 기기가 조용히 최신본을 밀어내는 사고를 막는다.) */
 /* 시각이 같아도 다른 기기에서 쓴 파일일 수 있다.
-   sentAt: 마지막으로 올리려 한 내용의 저장 시각. 올라갔는데 응답만 끊긴 내 변경을 알아본다. */
-const isKnown = res => !!gh.sha && res.sha === gh.sha || !!gh.sentAt && res.data.updatedAt === gh.sentAt;
-/* GitHub은 저장 직후 잠깐 옛 파일을 돌려줄 때가 있다. 마지막으로 맞춘 것보다 오래된 답은 믿지 않는다. */
-const isStale = res => !!gh.sha && !!gh.baseAt && res.sha !== gh.sha && (res.data.updatedAt || 0) < gh.baseAt;
+   sentSha: 마지막으로 올리려 한 파일의 번호. 올라갔는데 응답만 끊긴 내 변경을 알아본다. */
+const isKnown = res => !!res.sha && (res.sha === gh.sha || res.sha === gh.sentSha);
+/* GitHub은 저장 직후 잠깐 옛 파일을 돌려줄 때가 있다. 마지막으로 맞춘 것보다 오래된 답은 1분 동안 믿지 않는다.
+   그 뒤에도 같으면 다른 기기가 정말 바꾼 것이다(시계가 느린 기기 등). */
+let staleSeen = null;
+function isStale(res) {
+  if (!gh.sha || !gh.baseAt || isKnown(res) || (res.data.updatedAt || 0) >= gh.baseAt) return false;
+  if (staleSeen?.sha !== res.sha) staleSeen = { sha: res.sha, at: now() };
+  return now() - staleSeen.at < 60000;
+}
 function checkRemote(res) {
   if (res.missing) return;
   const d = res.data;
   if (+d?.version > VERSION) throw new Error("새 버전이라 동기화를 멈췄어요");
-  if (!res.sha || !d || !["items", "episodes"].every(k => Array.isArray(d[k])))
+  // 3판 전에는 episodes가 없다(migrate가 만든다).
+  if (!res.sha || !Array.isArray(d?.items) || (+d.version >= 3 && !Array.isArray(d.episodes)))
     throw new Error("기록 파일 형식을 확인해 주세요");
 }
 function shrinkWarn(remote) {
@@ -1620,11 +1640,13 @@ async function push(previous, retry = false) {
       }
     }
     const seq = saveSeq, sentAt = db.updatedAt;
-    gh.sentAt = sentAt; saveGH();
     const sha = await ghWrite(db, commitMsg(), res.missing ? null : stale ? gh.sha : res.sha);
     gh.sha = sha; gh.lastSync = now(); gh.baseAt = sentAt;
     gh.pending = saveSeq !== seq;
-    if (!gh.pending) dirty = false; // 이 브라우저에 못 적었어도 저장소에는 있다
+    if (!gh.pending) {
+      dirty = false; // 이 브라우저에 못 적었어도 저장소에는 있다
+      for (const key of waitingDrafts.splice(0)) if (!form || draftKey(form) !== key) dropDraft(key);
+    }
     saveGH();
     imgErr = await uploadImages();
     needFollowUp = saveSeq !== seq; // 사진을 올리는 사이에 고친 것도 이어서 올린다
@@ -3451,6 +3473,9 @@ function saveDraft() {
   form.draftFailed = !LS.set(DRAFT_KEY, JSON.stringify(all));
   return !form.draftFailed;
 }
+/* 기기에 못 적은 기록의 초안은 저장소에 올라간 뒤에 지운다 */
+let waitingDrafts = [];
+const sentDraft = (key) => dirty ? waitingDrafts.push(key) : dropDraft(key);
 function dropDraft(key) {
   const all = drafts();
   delete all[key];
@@ -3719,7 +3744,7 @@ function submitForm() {
     const orig = JSON.parse(f.orig);
     for (const k in fields) if (k in orig && k !== "kind" && k !== "tmdbId" && JSON.stringify(f[k]) === JSON.stringify(orig[k])) delete fields[k]; // 안 고친 칸은 지금 기록을 따른다
     Object.assign(x, mkItem(Object.assign({}, x, fields)));
-    save(); if (!dirty) dropDraft(draftKey(f)); closeDlg(); render(); renderSheet();
+    save(); sentDraft(draftKey(f)); closeDlg(); render(); renderSheet();
     if (!dirty) toast("저장했어요");
     return;
   }
@@ -3730,7 +3755,7 @@ function submitForm() {
   if (ui.view === "screen" && ui.sub !== "all" && ui.sub !== x.kind) ui.sub = "all";
   if (ui.view === "wish") { ui.wWhere = ""; if (ui.wKind !== "all" && ui.wKind !== famOf(x.kind)) ui.wKind = "all"; }
   else if (ui.year !== "all" && ui.year !== yearOf(x)) ui.year = "all";
-  save(); if (!dirty) dropDraft(draftKey(f)); closeDlg(); render();
+  save(); sentDraft(draftKey(f)); closeDlg(); render();
   if (!dirty) toast(x.status === "wish" ? "위시리스트에 넣었습니다" : x.status === "doing" ? `${KINDS[x.kind].doing}에 넣었습니다` : `${KINDS[x.kind].label} 기록에 추가했습니다`);
 }
 
@@ -3985,10 +4010,13 @@ async function ingest(incoming, name) {
   const ids = new Set((Array.isArray(incoming) ? incoming : incoming.items || []).map(x => x?.id).filter(Boolean));
   const byKey = new Map(db.items.map(x => [sameKey(x), x]));
   let add = 0, upd = 0;
-  const idMap = new Map();
+  const idMap = new Map(), matched = new Set();
   for (const x of inc.items) {
-    const cur = byId.get(x.id) || (!ids.has(x.id) && byKey.get(sameKey(x)));
+    // 이름이 같아도 이 파일에 따로 들어 있거나, 이미 짝을 지었거나, TMDB 번호가 다르면 다른 기록이다.
+    const named = byKey.get(sameKey(x));
+    const cur = byId.get(x.id) || (named && !ids.has(named.id) && !matched.has(named.id) && !(x.tmdbId && named.tmdbId && x.tmdbId !== named.tmdbId) && named);
     if (cur) {
+      matched.add(cur.id);
       const older = x.updated < cur.updated; // 예전에 내보낸 파일이면 지금 점수와 소감을 지키고 빈 칸만 채운다
       if (isNum(x.rating) && !(older && isNum(cur.rating))) cur.rating = x.rating;
       if (x.review && !(older && cur.review)) cur.review = x.review;
@@ -4289,7 +4317,7 @@ function openGHConfig() {
     const cfg = read();
     if (!cfg.repo || !cfg.token) return hint("저장소와 토큰을 모두 채워 주세요.");
     gh = cfg;
-    gh.sha = null; gh.lastSync = 0; gh.baseAt = 0; gh.sentAt = 0;
+    gh.sha = null; gh.lastSync = 0; gh.baseAt = 0; gh.sentSha = null;
     gh.pending = gh.pending || db.items.length > 0;
     saveGH();
     hint(`<span class="spin"></span> 동기화 중…`);
