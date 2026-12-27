@@ -1251,7 +1251,7 @@ const fmt = (n) => (n === null || n === undefined || n === "" || isNaN(n)) ? "" 
 const isNum = (v) => typeof v === "number" && !isNaN(v);
 const now = () => Date.now();
 const pad = (n) => String(n).padStart(2, "0");
-const localDay = (ms) => { const d = new Date(ms); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const localDay = (ms) => new Date(new Date(ms).getTime() + 9 * 3600e3).toISOString().slice(0, 10);
 const today = () => localDay(now());
 const fullDate = (s) => /^\d{4}-\d{2}-\d{2}$/.test(s || "");
 const DATE_RE = /^\d{4}(-\d{2}(-\d{2})?)?$/;
@@ -1363,11 +1363,18 @@ let syncing = false, pushT = null, saveSeq = 0;
 function loadGH() {
   try {
     const c = JSON.parse(LS.get(GH_KEY) || "{}");
-    gh = Object.assign(gh, c);
+    gh = Object.assign(gh, c); keptPending = !!gh.pending;
   } catch (e) { /* 설정이 깨졌으면 기본값 */ }
 }
+let keptPending = false;
 function saveGH() {
-  LS.set(GH_KEY, JSON.stringify(gh));
+  // 기기 저장에 실패하면 기기에는 옛 사본이 남는다. 다음 시작 때 그 사본을 최신으로 보지 않게 하고,
+  // 그 사본에 아직 못 올린 변경이 있었다면 그것만 기억해 둔다(그래야 받기 전에 묻는다).
+  if (storageOK) keptPending = gh.pending;
+  const stored = storageOK ? gh : { ...gh, sha: null, sentSha: null, pending: keptPending && gh.pending };
+  const ok = LS.set(GH_KEY, JSON.stringify(stored));
+  if (!ok) toast("동기화 상태를 기기에 저장하지 못했어요");
+  return ok;
 }
 /* 좁은 화면에서는 앞부분만 보인다: "이 브라우저에 저장됨" → "저장됨", "동기화 실패 · …" → "동기화 실패" */
 const setSave = (t) => {
@@ -1379,6 +1386,8 @@ function statusText() {
   if (tooNew) return "새 버전 데이터 · 새로고침 필요";
   if (!ghOn()) return storageOK ? "이 브라우저에 저장됨" : "저장 안 됨";
   if (syncing) return "동기화 중…";
+  if (!storageOK) return "기기 저장 실패";
+  if (gh.pending) return "아직 올리지 못했어요";
   if (!gh.lastSync) return "연결됨 · 아직 동기화 안 함";
   return "동기화 " + new Date(gh.lastSync).toLocaleTimeString("ko-KR", { hour: "2-digit", minute: "2-digit" });
 }
@@ -1387,9 +1396,9 @@ const whenText = (ms) => ms
   : "알 수 없는 시각";
 
 /* ---------- GitHub Contents API ---------- */
-const ghFileURL = (path) => `https://api.github.com/repos/${gh.repo}/contents/${encodeURI(path)}`;
-const ghURL = () => ghFileURL(gh.path);
-const ghHead = () => ({ Authorization: "Bearer " + gh.token, Accept: "application/vnd.github+json" });
+const ghFileURL = (path, cfg = gh) => `https://api.github.com/repos/${cfg.repo}/contents/${encodeURI(path)}`;
+const ghURL = (cfg = gh) => ghFileURL(cfg.path, cfg);
+const ghHead = (cfg = gh) => ({ Authorization: "Bearer " + cfg.token, Accept: "application/vnd.github+json" });
 function b64bytes(bytes) {
   let bin = "";
   for (const b of bytes) bin += String.fromCharCode(b);
@@ -1406,8 +1415,8 @@ async function ghReq(url, opt) {
   try { return await fetch(url, { ...opt, signal: AbortSignal.timeout(60000) }); }
   catch (e) { throw new Error(e.name === "TimeoutError" ? "GitHub가 응답하지 않습니다" : "GitHub에 연결하지 못했습니다"); }
 }
-async function ghFetch(ref) {
-  const r = await ghReq(`${ghURL()}?ref=${encodeURIComponent(ref || gh.branch)}&_=${Date.now()}`, { headers: ghHead(), cache: "no-store" });
+async function ghFetch(ref, cfg = gh) {
+  const r = await ghReq(`${ghURL(cfg)}?ref=${encodeURIComponent(ref || cfg.branch)}&_=${Date.now()}`, { headers: ghHead(cfg), cache: "no-store" });
   if (r.status === 404) return { missing: true };
   if (r.status === 401) throw new Error("토큰이 거부됐습니다 (401)");
   if (r.status === 403) throw new Error("권한이 없거나 호출 한도를 넘었습니다 (403)");
@@ -1415,20 +1424,31 @@ async function ghFetch(ref) {
   const j = await r.json();
   let content = j.content;
   if (!content && j.sha) {
-    const br = await ghReq(`https://api.github.com/repos/${gh.repo}/git/blobs/${encodeURIComponent(j.sha)}?_=${Date.now()}`, { headers: ghHead(), cache: "no-store" });
+    const br = await ghReq(`https://api.github.com/repos/${cfg.repo}/git/blobs/${encodeURIComponent(j.sha)}?_=${Date.now()}`, { headers: ghHead(cfg), cache: "no-store" });
     if (!br.ok) throw new Error("저장소 파일을 읽지 못했습니다 (" + br.status + ")");
     const bj = await br.json();
     content = bj.content;
   }
   return { sha: j.sha, data: JSON.parse(b64decode(content)) };
 }
+/* GitHub이 이 내용에 붙일 파일 번호 */
+async function blobSha(text) {
+  if (!globalThis.crypto?.subtle) return null;
+  const body = new TextEncoder().encode(text), head = new TextEncoder().encode(`blob ${body.length}\0`);
+  const all = new Uint8Array(head.length + body.length);
+  all.set(head); all.set(body, head.length);
+  return [...new Uint8Array(await crypto.subtle.digest("SHA-1", all))].map(b => b.toString(16).padStart(2, "0")).join("");
+}
 async function ghWrite(payload, message, sha) {
-  const body = { message, content: b64encode(JSON.stringify(payload, null, 2)), branch: gh.branch };
+  const text = JSON.stringify(payload, null, 2);
+  const body = { message, content: b64encode(text), branch: gh.branch };
+  gh.sentSha = await blobSha(text); saveGH();
   if (sha) body.sha = sha;
   const r = await ghReq(ghURL(), { method: "PUT", headers: Object.assign({ "Content-Type": "application/json" }, ghHead()), body: JSON.stringify(body) });
   if (r.status === 409 || r.status === 422) { const e = new Error("충돌"); e.conflict = true; throw e; }
   if (!r.ok) throw new Error("저장소에 쓰지 못했습니다 (" + r.status + ")");
   const j = await r.json();
+  if (!j.content?.sha) throw new Error("저장 결과를 확인하지 못했어요");
   return j.content.sha;
 }
 
@@ -1488,7 +1508,7 @@ function imageURL(path) {
       let bytes = await imgRead(path).catch(() => null);
       if (!bytes) {
         if (!ghOn()) throw new Error("GitHub 연결 필요");
-        const r = await fetch(`${ghFileURL(path)}?ref=${encodeURIComponent(gh.branch)}`, { headers: { ...ghHead(), Accept: "application/vnd.github.raw+json" } });
+        const r = await ghReq(`${ghFileURL(path)}?ref=${encodeURIComponent(gh.branch)}`, { headers: { ...ghHead(), Accept: "application/vnd.github.raw+json" } });
         if (!r.ok) throw new Error("이미지를 불러오지 못했습니다");
         bytes = await r.arrayBuffer();
         imgStore(["files"], "readwrite", t => t.objectStore("files").put(bytes, path)).catch(() => {});
@@ -1504,19 +1524,18 @@ function imageURL(path) {
    기록 저장은 이미 끝난 뒤라, 실패해도 남겨 두었다가 다음 동기화 때 다시 올린다. */
 async function uploadImages() {
   let waiting;
-  try { waiting = new Set(await imgStore(["pending"], "readonly", t => t.objectStore("pending").getAllKeys())); } catch (e) { return ""; }
+  try { waiting = new Set(await imgStore(["pending"], "readonly", t => t.objectStore("pending").getAllKeys())); } catch (e) { return db.items.some(x => x.images?.length) ? "사진 대기 목록을 읽지 못했어요" : ""; }
   if (!waiting.size) return "";
   const paths = [...new Set(db.items.flatMap(x => (x.images || []).map(i => i.path)))].filter(p => waiting.has(p));
   try {
     for (const [i, path] of paths.entries()) {
       setSave(`이미지 올리는 중… ${i + 1}/${paths.length}`);
       const bytes = await imgRead(path);
-      if (bytes) {
-        const r = await ghReq(ghFileURL(path), { method: "PUT", headers: { "Content-Type": "application/json", ...ghHead() },
-          body: JSON.stringify({ message: "이미지 추가", content: b64bytes(new Uint8Array(bytes)), branch: gh.branch }) });
-        // 422: 지난번에 올라갔는데 응답만 못 받은 경우일 수 있다
-        if (!r.ok && !(r.status === 422 && (await fetch(`${ghFileURL(path)}?ref=${encodeURIComponent(gh.branch)}`, { method: "HEAD", headers: ghHead() })).ok)) throw new Error(String(r.status));
-      }
+      if (!bytes?.byteLength) throw new Error("이미지를 읽지 못했어요");
+      const r = await ghReq(ghFileURL(path), { method: "PUT", headers: { "Content-Type": "application/json", ...ghHead() },
+        body: JSON.stringify({ message: "이미지 추가", content: b64bytes(new Uint8Array(bytes)), branch: gh.branch }) });
+      // 422: 지난번에 올라갔는데 응답만 못 받은 경우일 수 있다
+      if (!r.ok && !(r.status === 422 && (await ghReq(`${ghFileURL(path)}?ref=${encodeURIComponent(gh.branch)}`, { method: "HEAD", headers: ghHead() })).ok)) throw new Error(String(r.status));
       await imgStore(["pending"], "readwrite", t => t.objectStore("pending").delete(path));
     }
     return "";
@@ -1527,11 +1546,18 @@ async function uploadImages() {
 function loadLocal() {
   loadGH();
   const raw = LS.get(KEY);
-  if (raw) { try { db = normalize(JSON.parse(raw)); } catch (e) { toast("이 브라우저의 데이터를 읽지 못했습니다"); } }
+  try {
+    const local = raw && JSON.parse(raw);
+    if (local) db = normalize(local);
+    else { gh.pending = false; gh.sha = null; }
+  } catch (e) {
+    gh.pending = false; gh.sha = null;
+    toast("기기 기록을 읽지 못했어요");
+  }
   storageOK = LS.set("media_probe", "1");
   LS.del("media_probe");
   // 저장 공간이 모자라 받은 내용을 못 적었던 기기: 맞춘 시각보다 사본이 옛것이면 다시 받는다
-  if (!gh.pending && gh.baseAt && (db.updatedAt || 0) < gh.baseAt) gh.sha = null;
+  if (!gh.pending && gh.baseAt && (db.updatedAt || 0) !== gh.baseAt) gh.sha = null;
   setSave(statusText());
 }
 async function loadAll() {
@@ -1563,7 +1589,7 @@ function save(immediate) {
   if (dirty && !ghOn()) { setSave("저장 실패 · 내보내기로 백업하세요"); return; }
   if (!ghOn()) { setSave(statusText()); return; }
   gh.pending = true; saveGH();
-  setSave("변경됨 · 곧 올림");
+  setSave(dirty ? "기기 저장 실패, 업로드 대기 중" : "변경됨 · 곧 올림");
   clearTimeout(pushT);
   // 길게 쓰는 중에 커밋이 너무 잘게 쪼개지지 않도록 8초 쉬면 올린다. 창을 닫거나 다른 앱으로 가면 바로 올린다.
   if (immediate) push(); else pushT = setTimeout(push, 8000);
@@ -1572,62 +1598,75 @@ function save(immediate) {
 /* ---------- 올리기 ----------
    덮어쓰기 전에 저장소를 먼저 읽어, 기록이 크게 줄어드는 업로드는 반드시 물어본다.
    (오래된 사본을 든 기기가 조용히 최신본을 밀어내는 사고를 막는다.) */
-/* 저장소 파일이 마지막으로 맞춘 것(sha)과 다르면 다른 기기가 고친 것이다. 기기 시계는 믿지 않는다.
-   내 저장 시각이 더 늦다는 것만으로 덮으면, 그 변경이 묻지도 않고 사라진다.
-   sentAt: 마지막으로 올리려 한 내용의 저장 시각. 올라갔는데 응답만 끊긴 내 변경을 알아본다. */
-const isKnown = (res) => !!gh.sha && res.sha === gh.sha || !!gh.sentAt && res.data.updatedAt === gh.sentAt;
-const foreignChange = (res) => !isKnown(res) && (res.data.items || []).length > 0;
+/* 시각이 같아도 다른 기기에서 쓴 파일일 수 있다.
+   sentSha: 마지막으로 올리려 한 파일의 번호. 올라갔는데 응답만 끊긴 내 변경을 알아본다. */
+const isKnown = res => !!res.sha && (res.sha === gh.sha || res.sha === gh.sentSha);
+/* GitHub은 저장 직후 잠깐 옛 파일을 돌려줄 때가 있다. 마지막으로 맞춘 것보다 오래된 답은 1분 동안 믿지 않는다.
+   그 뒤에도 같으면 다른 기기가 정말 바꾼 것이다(시계가 느린 기기 등). */
+let staleSeen = null;
+function isStale(res) {
+  if (!gh.sha || !gh.baseAt || isKnown(res) || (res.data.updatedAt || 0) >= gh.baseAt) return false;
+  if (staleSeen?.sha !== res.sha) staleSeen = { sha: res.sha, at: now() };
+  return now() - staleSeen.at < 60000;
+}
+function checkRemote(res) {
+  if (res.missing) return;
+  const d = res.data;
+  if (+d?.version > VERSION) throw new Error("새 버전이라 동기화를 멈췄어요");
+  // 3판 전에는 episodes가 없다(migrate가 만든다).
+  if (!res.sha || !Array.isArray(d?.items) || (+d.version >= 3 && !Array.isArray(d.episodes)))
+    throw new Error("기록 파일 형식을 확인해 주세요");
+}
 function shrinkWarn(remote) {
   const rN = (remote.items || []).length, lN = db.items.length;
   if (rN === 0) return null;
   const lost = (rN - lN >= 3) || (rN > 4 && lN < rN * 0.8);
   return lost ? { rN, lN } : null;
 }
-async function push(force) {
+async function push(previous, retry = false) {
   if (!ghOn() || syncing) return;
   if (tooNew) { setSave(statusText()); return; }
+  clearTimeout(pushT);
   syncing = true;
   setSave("동기화 중…");
   let needFollowUp = false, imgErr = "";
   try {
-    if (!force) {
-      const res = await ghFetch();
-      if (!res.missing) {
-        /* 마지막으로 맞춘 뒤 저장소가 그대로면 묻지 않는다. */
-        const known = isKnown(res), foreign = foreignChange(res);
-        gh.sha = res.sha;
-        const w = known ? null : shrinkWarn(res.data);
-        const remoteNewer = !known && (res.data.updatedAt || 0) > (db.updatedAt || 0);
-        if (w || remoteNewer || foreign) {
-          const when = whenText(res.data.updatedAt);
-          await maybeSnapshot(true);
-          // 고르는 동안 다른 동기화가 끼어들지 않게 syncing은 켜 둔다
-          const take = await askSide(w
-            ? { title: `저장소에는 ${w.rN}개, 이 기기에는 ${w.lN}개가 있습니다`,
-                body: `이 기기 내용을 올리면 저장소 기록이 줄어듭니다.\n저장소 마지막 저장: ${when}` }
-            : { title: remoteNewer ? "다른 기기에서 더 최근에 수정했습니다" : "다른 기기에서도 수정했습니다",
-                body: `고르지 않은 쪽의 최근 변경은 사라집니다. 이 기기 내용은 복구 지점에 남겨 둡니다.\n저장소 마지막 저장: ${when}` });
-          syncing = false;
-          if (take) { adopt(res); return; }
-          return push(true);
-        }
+    const res = previous || await ghFetch();
+    checkRemote(res);
+    const stale = !res.missing && !retry && isStale(res);   // 정말 바뀌었다면 아래 저장이 충돌로 끝나 다시 묻는다
+    if (!res.missing && !stale) {
+      const w = isKnown(res) ? null : shrinkWarn(res.data);
+      const remoteNewer = (res.data.updatedAt || 0) > (db.updatedAt || 0);
+      if (w || !isKnown(res)) {
+        const beforeChoice = saveSeq;
+        const when = whenText(res.data.updatedAt);
+        if (!await allowReplace()) { syncing = false; setSave("확인 필요"); return; }
+        // 고르는 동안 다른 동기화가 끼어들지 않게 syncing은 켜 둔다
+        const take = await askSide(w
+          ? { title: `저장소에는 ${w.rN}개, 이 기기에는 ${w.lN}개가 있습니다`,
+              body: `이 기기 내용을 올리면 저장소 기록이 줄어듭니다.\n저장소 마지막 저장: ${when}` }
+          : { title: remoteNewer ? "다른 기기에서 더 최근에 수정했습니다" : "다른 기기에서도 수정했습니다",
+              body: `고르지 않은 쪽의 최근 변경은 사라집니다. 선택하기 전에 복구 지점 저장을 시도해요.\n저장소 마지막 저장: ${when}` });
+        if (saveSeq !== beforeChoice) throw new Error("기록이 바뀌었어요. 다시 동기화해 주세요");
+        if (take) { adopt(res); return; }
       }
     }
     const seq = saveSeq, sentAt = db.updatedAt;
-    gh.sentAt = sentAt; saveGH();
-    const sha = await ghWrite(db, commitMsg(), gh.sha);
+    const sha = await ghWrite(db, commitMsg(), res.missing ? null : stale ? gh.sha : res.sha);
     gh.sha = sha; gh.lastSync = now(); gh.baseAt = sentAt;
     gh.pending = saveSeq !== seq;
-    if (!gh.pending) dirty = false; // 이 브라우저에 못 적었어도 저장소에는 있다
+    if (!gh.pending) {
+      dirty = false; // 이 브라우저에 못 적었어도 저장소에는 있다
+      for (const key of waitingDrafts.splice(0)) if (!form || draftKey(form) !== key) dropDraft(key);
+    }
     saveGH();
     imgErr = await uploadImages();
     needFollowUp = saveSeq !== seq; // 사진을 올리는 사이에 고친 것도 이어서 올린다
   } catch (e) {
-    if (e.conflict && !force) {
-      const ok = await resolveConflict();
+    if (e.conflict && !retry) {
+      await new Promise(r => setTimeout(r, 1500));
       syncing = false;
-      if (ok === "push") return push(true);
-      return;
+      return push(undefined, true);
     }
     setSave("올리기 실패 · " + e.message);
     syncing = false;
@@ -1652,7 +1691,8 @@ function adopt(res) {
   mark("저장소 내용 받기");
   db = normalize(res.data);
   sealUndo();
-  LS.set(KEY, JSON.stringify(db));
+  storageOK = LS.set(KEY, JSON.stringify(db));
+  dirty = false;
   gh.sha = res.sha; gh.lastSync = now(); gh.baseAt = res.data.updatedAt || 0; gh.pending = false; saveGH();
   syncing = false;
   setSave(statusText());
@@ -1668,51 +1708,37 @@ async function pull(quiet) {
   setSave("동기화 중…");
   try {
     const res = await ghFetch();
-    if (res.missing) {
-      syncing = false;
-      await push();
-      return;
-    }
-    const known = isKnown(res);
+    checkRemote(res);
+    if (res.missing) { syncing = false; return push(res); }
     const rAt = res.data.updatedAt || 0, lAt = db.updatedAt || 0;
+    if (!isKnown(res) && JSON.stringify(normalize(res.data)) === JSON.stringify(db)) {   // 토큰만 바꿔 다시 연결한 경우 등
+      gh.sha = res.sha; gh.baseAt = rAt; gh.pending = dirty;
+    }
+    if (gh.pending || dirty) { syncing = false; return push(res); }
+    if (isStale(res)) { syncing = false; setSave(statusText()); return; }
     const empty = !db.items.length;
-    if ((!known && (rAt > lAt || (gh.sha && !gh.pending))) || (empty && (res.data.items || []).length)) {
-      if (!gh.pending && (res.data.items || []).length < db.items.length) await maybeSnapshot(true); // 받으면 줄어드는 경우
-      /* 이 기기에 아직 못 올린 변경이 있는데 저쪽이 더 새로우면, 조용히 버리지 않고 묻는다. */
-      if (!empty && gh.pending) {
-        await maybeSnapshot(true);
-        const take = await askSide({ title: "다른 기기에서 더 최근에 수정했습니다",
-          body: `이 기기에는 아직 올리지 못한 변경이 있습니다. 이 기기 내용은 복구 지점에 남겨 둡니다.\n저장소 마지막 저장: ${whenText(rAt)}` });
-        syncing = false;
-        if (take) adopt(res); else { gh.sha = res.sha; push(true); }
-        return;
-      }
-      db = normalize(res.data);
-      LS.set(KEY, JSON.stringify(db));
-      gh.sha = res.sha; gh.lastSync = now(); gh.baseAt = rAt; gh.pending = false; saveGH();
+    // 처음 연결한 사본은 어느 쪽에서 바뀌었는지 알 수 없다.
+    if (!gh.sha && !empty && lAt >= rAt && storageOK) {
       syncing = false;
-      setSave(statusText());
+      return push(res);
+    }
+    if (!isKnown(res) || empty || !storageOK) {
+      const seq = saveSeq;
+      if (!empty && await maybeSnapshot(true) === false) toast("복구 지점을 만들지 못했어요");
+      if (seq !== saveSeq) { syncing = false; return push(res); }
+      clearTimeout(pushT);
+      db = normalize(res.data);
+      storageOK = LS.set(KEY, JSON.stringify(db));
+      gh.sha = res.sha; gh.baseAt = rAt;
       applyTheme(); render();
       if (ui.sheet) renderSheet();
-      if (!quiet) toast("다른 기기의 기록을 불러왔습니다");
-      return;
+      if (!quiet) toast("다른 기기의 기록을 받았어요");
     }
-    if (gh.pending || lAt > rAt) {
-      syncing = false;
-      const w = known ? null : shrinkWarn(res.data);
-      if (w) {
-        setSave("확인 필요");
-        if (!quiet) toast(`저장소에 ${w.rN}개가 있는데 이 기기엔 ${w.lN}개뿐입니다`);
-      }
-      push(); // push 안에서 어느 쪽을 남길지 물어본다
-    } else {
-      gh.sha = res.sha; gh.lastSync = now(); gh.baseAt = rAt; saveGH();
-      const imgErr = await uploadImages();
-      syncing = false;
-      if (gh.pending) { push(); return; }
-      setSave(imgErr || statusText());
-      if (!quiet) toast("이미 최신입니다");
-    }
+    gh.lastSync = now(); saveGH();
+    const imgErr = await uploadImages();
+    syncing = false;
+    if (gh.pending) return push();
+    setSave(imgErr || statusText());
   } catch (e) {
     setSave("동기화 실패 · " + e.message);
     syncing = false;
@@ -1723,22 +1749,6 @@ async function pull(quiet) {
 const askSide = ({ title, body }) => ask({ title, body, must: true, stack: true, actions: [
   { label: "저장소 내용 받기", value: true, style: "primary" },
   { label: "이 기기 내용으로 덮어쓰기", value: false }] });
-async function resolveConflict() {
-  let res;
-  try { res = await ghFetch(); } catch (e) { toast("충돌을 확인하지 못했습니다"); return null; }
-  if (res.missing) { gh.sha = null; return "push"; }
-  // 기록 파일은 그대로인데 다른 기기가 사진을 올리는 중이라 부딪힌 경우
-  const known = isKnown(res);
-  gh.sha = res.sha;
-  if (known) return "push";
-  const take = await askSide({ title: "다른 기기에서 먼저 수정했습니다",
-    body: `고르지 않은 쪽의 최근 변경은 사라집니다. 이 기기 내용은 복구 지점에 남겨 둡니다.\n저장소 마지막 저장: ${whenText(res.data.updatedAt)}` });
-  await maybeSnapshot(true);
-  if (!take) return "push";
-  adopt(res);
-  return null;
-}
-
 /* --- 복구 지점: 6시간에 한 번씩 3개까지 순환 --- */
 async function maybeSnapshot(force) {
   if (!db.items.length) return;
@@ -1747,12 +1757,17 @@ async function maybeSnapshot(force) {
     const last = meta.at.length ? Math.max(...meta.at.map(x => x.at || 0)) : 0;
     if (!force && now() - last < 6 * 3600 * 1000) return;
     const slot = meta.i % SNAP_KEYS.length;
-    if (!LS.set(SNAP_KEYS[slot], JSON.stringify({ at: now(), db }))) return;
+    if (!LS.set(SNAP_KEYS[slot], JSON.stringify({ at: now(), db }))) return false;
     meta.at = meta.at.filter(x => x.slot !== slot);
     meta.at.push({ slot, at: now(), items: db.items.length });
     meta.i = (meta.i + 1) % SNAP_KEYS.length;
-    LS.set(SNAP_META, JSON.stringify(meta));
-  } catch (e) { /* 조용히 넘어간다 */ }
+    return LS.set(SNAP_META, JSON.stringify(meta));
+  } catch (e) { return false; }
+}
+
+async function allowReplace() {
+  if (await maybeSnapshot(true) !== false) return true;
+  return confirm("복구 지점을 만들지 못했어요. 사본 없이 계속할까요?");
 }
 
 /* --- 되돌리기 ---
@@ -2028,7 +2043,7 @@ const dayOf = (x) => recordDate(x) || (x.kind === "game" ? "" : localDay(x.added
 // 연도는 입력한 날짜만 쓴다. 추가한 해로 추정하지 않는다.
 const yearOf = (x) => recordDate(x).slice(0, 4);
 const viewOf = (x) => x.status === "wish" ? "wish" : famOf(x.kind);
-const hit = (s, q) => String(s || "").toLowerCase().includes(q);
+const hit = (s, q) => String(s || "").normalize().toLowerCase().includes(q.normalize());
 function matchQ(x, q) {
   if (!q) return true;
   return hit(x.title, q) || hit(x.creator, q) || hit(x.review, q) || hit(x.memo, q)
@@ -2153,7 +2168,7 @@ function loadKeys() { try { skeys = Object.assign({ kakao: "", tmdb: "", rawg: "
 function saveKeys() { LS.set(SK_KEY, JSON.stringify(skeys)); }
 const yearIn = (s) => (String(s || "").match(/\d{4}/) || [""])[0];
 async function getJSON(url, headers) {
-  const r = await fetch(url, { headers: headers || {} });
+  const r = await fetch(url, { signal: AbortSignal.timeout(15000), headers: headers || {} });
   if (r.status === 401 || r.status === 403) { const e = new Error("검색 키가 거부됐습니다"); e.auth = true; throw e; }
   if (r.status === 429) { const e = new Error("검색 한도를 넘었습니다"); e.quota = true; throw e; }
   if (!r.ok) throw new Error("검색에 실패했습니다 (" + r.status + ")");
@@ -2228,7 +2243,7 @@ const canKopis = () => !!(workerURL() && skeys.kopis.trim());
 async function kopisGet(params) {
   let r, d;
   try {
-    r = await fetch(`${workerURL()}/kopis?${new URLSearchParams(params)}`, { headers: { "X-Kopis-Key": skeys.kopis.trim() } });
+    r = await fetch(`${workerURL()}/kopis?${new URLSearchParams(params)}`, { signal: AbortSignal.timeout(60000), headers: { "X-Kopis-Key": skeys.kopis.trim() } });
     d = await r.json();
   } catch (e) { throw new Error("감상 Worker에 연결하지 못했습니다. 주소와 배포 상태를 확인해 주세요"); }
   if (!r.ok) throw new Error(KOPIS_ERR[d.error] || "공연을 검색하지 못했습니다");
@@ -2714,7 +2729,7 @@ function hubDeepLink() {
     const view = viewOf(found);
     if (ui.view !== view) setView(view);
     openSheet(id);
-  } else if (!id && ui.sheet) closeSheet();
+  } else if (ui.sheet) closeSheet();
 }
 addEventListener("hashchange", hubDeepLink);
 
@@ -2776,7 +2791,7 @@ function closeSheet() {
 const daysIn = (y, m) => new Date(+y, +m, 0).getDate();
 function dateFieldHTML(id, val) {
   let [y, m, d] = String(val || "").split("-");
-  const cy = new Date().getFullYear();
+  const cy = +today().slice(0, 4);
   const years = [];
   for (let v = cy + 1; v >= 1950; v--) years.push(String(v));
   if (y && !years.includes(y)) years.push(y);
@@ -3201,12 +3216,13 @@ function bindEpisodes(x) {
 }
 /* TMDB에서 시즌을 골라 에피소드 제목을 가져온다. tmdbId가 없으면 제목으로 한 번 찾는다. */
 async function openEpPick(x) {
-  epPick = { itemId: x.id, busy: true };
+  const request = epPick = { itemId: x.id, busy: true };
   paintEpPick(x);
   try {
     let tvId = x.tmdbId;
     if (!tvId) {
       const r = await searchScreen("drama", x.title);
+      if (request !== epPick) return;
       if (!r.length) throw new Error("TMDB에서 이 드라마를 찾지 못했습니다");
       tvId = r[0].tmdb; x.tmdbId = tvId; save();
     }
@@ -3215,15 +3231,15 @@ async function openEpPick(x) {
     if (!seasons.length) throw new Error("시즌 정보가 없습니다");
     const eps = epsOf(x), lastS = eps.length ? eps[eps.length - 1].season : null;
     const def = seasons.find(se => se.n === lastS) || seasons.find(se => se.n === 1) || seasons[0];
-    if (!epPick || epPick.itemId !== x.id) return;
+    if (epPick !== request) return;
     epPick = { itemId: x.id, tvId, seasons, season: def.n, list: null, busy: false };
     await loadEpSeason(x);
   } catch (e) {
-    if (epPick && epPick.itemId === x.id) { epPick = { itemId: x.id, err: e.message }; paintEpPick(x); }
+    if (epPick === request) { epPick = { itemId: x.id, err: e.message }; paintEpPick(x); }
   }
 }
 async function loadEpSeason(x) {
-  const p = epPick;
+  const p = epPick = { ...epPick };
   p.busy = true; p.list = null; p.err = "";
   paintEpPick(x);
   try {
@@ -3317,7 +3333,7 @@ function renderSheet(fresh) {
       <h3>상세 정보</h3>
       ${x.creator ? `<div class="drow"><span>${k.who}</span><b>${esc(x.creator)}</b></div>` : ""}
       ${x.year ? `<div class="drow"><span>작품 연도</span><b>${esc(x.year)}</b></div>` : ""}
-      <div class="drow"><span>추가한 날</span><b>${new Date(x.added).toLocaleDateString("ko-KR")}</b></div>
+      <div class="drow"><span>추가한 날</span><b>${new Date(x.added).toLocaleDateString("ko-KR", { timeZone: "Asia/Seoul" })}</b></div>
     </div>
     </div>
     ${st !== "wish" ? `<div class="w-pop" data-p="date"><div class="sec">
@@ -3424,7 +3440,10 @@ function requestCloseDlg() {
   closeDlg(true);
 }
 function dismissDlg() {
-  if (formDirty(form)) toast("쓰던 내용은 임시 저장해 뒀어요 · 다시 열면 이어서 쓸 수 있어요");
+  if (formDirty(form)) {
+    if (!saveDraft()) return toast("임시 저장에 실패했어요. 쓰던 내용을 복사해 주세요");
+    toast("쓰던 내용을 임시 저장했어요");
+  }
   closeDlg(true);
 }
 function closeDlg(dismissed) {
@@ -3463,8 +3482,12 @@ function saveDraft() {
   const all = drafts(), key = draftKey(form);
   if (formDirty(form)) all[key] = draftOf(form);
   else delete all[key];
-  LS.set(DRAFT_KEY, JSON.stringify(all));
+  form.draftFailed = !LS.set(DRAFT_KEY, JSON.stringify(all));
+  return !form.draftFailed;
 }
+/* 기기에 못 적은 기록의 초안은 저장소에 올라간 뒤에 지운다 */
+let waitingDrafts = [];
+const sentDraft = (key) => dirty ? waitingDrafts.push(key) : dropDraft(key);
 function dropDraft(key) {
   const all = drafts();
   delete all[key];
@@ -3680,6 +3703,7 @@ function queueSuggest(delay) {
   const q = f.title.trim();
   if (q !== f.picked) { dropAutoCover(f); f.tmdbId = null; }
   if (q.length < 2 || q === f.picked || !canSearch(f.kind)) { f.sugg = null; return paintSuggest(); }
+  f.sugg = null; paintSuggest();
   sugT = setTimeout(async () => {
     const kind = f.kind;
     f.sugg = Object.assign({}, f.sugg || {}, { q, busy: true, err: "", idx: -1 });
@@ -3745,6 +3769,7 @@ function bindSuggest() {
   t.addEventListener("focus", () => { if (f.sugg) paintSuggest(); });
   t.addEventListener("blur", () => setTimeout(paintSuggest, 0));
   t.addEventListener("keydown", (e) => {
+    if (e.isComposing) return;
     const g = f.sugg, n = g && g.list ? g.list.length : 0;
     const open = $("#fSugg").classList.contains("open");
     if (e.key === "Escape" && open) { e.preventDefault(); e.stopPropagation(); f.sugg = null; paintSuggest(); return; }
@@ -3760,7 +3785,7 @@ function submitForm() {
   if (!f) return;
   const title = f.title.trim();
   if (!title) { toast("제목을 입력해 주세요"); $("#fTitle") && $("#fTitle").focus(); return; }
-  dropDraft(draftKey(f));
+  if (tooNew) return toast("새로고침한 뒤 저장해 주세요");
   const fields = { kind: f.kind, title, creator: f.creator.trim(), year: f.year.trim(), cover: f.cover.trim(), where: f.where, tmdbId: f.kind === "drama" ? f.tmdbId : null };
   for (const key of CONCERT_FIELDS) fields[key] = f[key] || "";
   if (f.kind === "concert") { fields.memo = f.memo; fields.rating = null; if (!f.editing && f.images.length) fields.images = f.images; }
@@ -3773,13 +3798,13 @@ function submitForm() {
   if (f.status === "wish") fields.memo = f.memo;
   if (f.editing) {
     const x = item(f.editing);
-    if (!x) return closeDlg();
+    if (!x) return toast("기록이 사라졌어요. 쓰던 내용을 복사해 주세요");
     mark("정보 수정");
     const orig = JSON.parse(f.orig);
     for (const k in fields) if (k in orig && k !== "kind" && k !== "tmdbId" && JSON.stringify(f[k]) === JSON.stringify(orig[k])) delete fields[k]; // 안 고친 칸은 지금 기록을 따른다
     Object.assign(x, mkItem(Object.assign({}, x, fields)));
-    save(); closeDlg(); render(); renderSheet();
-    toast("저장했습니다");
+    save(); sentDraft(draftKey(f)); closeDlg(); render(); renderSheet();
+    if (!dirty) toast("저장했어요");
     return;
   }
   mark("추가");
@@ -3789,8 +3814,8 @@ function submitForm() {
   if (ui.view === "screen" && ui.sub !== "all" && ui.sub !== x.kind) ui.sub = "all";
   if (ui.view === "wish") { ui.wWhere = ""; if (ui.wKind !== "all" && ui.wKind !== famOf(x.kind)) ui.wKind = "all"; }
   else if (ui.year !== "all" && ui.year !== yearOf(x)) ui.year = "all";
-  save(); closeDlg(); render();
-  toast(x.status === "wish" ? "위시리스트에 넣었습니다" : x.status === "doing" ? `${KINDS[x.kind].doing}에 넣었습니다` : `${KINDS[x.kind].label} 기록에 추가했습니다`);
+  save(); sentDraft(draftKey(f)); closeDlg(); render();
+  if (!dirty) toast(x.status === "wish" ? "위시리스트에 넣었습니다" : x.status === "doing" ? `${KINDS[x.kind].doing}에 넣었습니다` : `${KINDS[x.kind].label} 기록에 추가했습니다`);
 }
 
 /* ==================== 설정 ====================
@@ -3960,6 +3985,7 @@ function parseCSV(text) {
     if (c === "\n") { row.push(cur); cur = ""; rows.push(row); row = []; i++; continue; }
     cur += c; i++;
   }
+  if (q) throw new Error("CSV 따옴표가 닫히지 않았어요");
   if (cur !== "" || row.length) { row.push(cur); rows.push(row); }
   return rows.filter(r => r.some(v => v.trim() !== ""));
 }
@@ -3989,7 +4015,10 @@ function fromCSV(text) {
     for (const [f, names] of Object.entries(ALIAS)) if (names.includes(k) && idx[f] === undefined) idx[f] = i;
   });
   if (idx.title === undefined) throw new Error("제목 열을 찾지 못했습니다");
-  const get = (r, f) => idx[f] === undefined ? "" : (r[idx[f]] ?? "").trim();
+  const get = (r, f) => {
+    const v = r[idx[f]] ?? "";
+    return /(?:^|_)review$|^memo$/.test(f) ? v : v.trim();
+  };
   // "2026.5.2", "2026년 5월 2일", "20260502"도 받는다
   const day = (v) => {
     const m = /^(\d{4})(\d\d)(\d\d)$/.exec(v) || /^(\d{4})(?:\D+(\d{1,2}))?(?:\D+(\d{1,2}))?/.exec(v);
@@ -4014,7 +4043,7 @@ function fromCSV(text) {
   }
   return { version: VERSION, items };
 }
-const sameKey = (x) => x.kind + "|" + akey(x.title) + "|" + akey(x.creator);
+const sameKey = (x) => x.kind + "|" + akey(x.title) + "|" + akey(x.creator) + (x.kind === "concert" ? "|" + x.date : "");
 const RANK = { wish: 0, doing: 1, done: 2 };
 async function ingest(incoming, name) {
   const wasTooNew = tooNew;
@@ -4027,7 +4056,7 @@ async function ingest(incoming, name) {
     { label: "파일 내용으로 전부 교체", value: false },
     { label: "취소", value: null, style: "ghost" }] });
   if (merge === null) return;
-  await maybeSnapshot(true);
+  if (!await allowReplace()) return;
   mark("파일 가져오기");
   if (!merge) {
     db = normalize(Object.assign({}, inc, { settings: db.settings }));
@@ -4037,12 +4066,16 @@ async function ingest(incoming, name) {
   }
   for (const group of ["artists", "venues", "ticketVendors"]) for (const o of inc.concertOptions[group]) ensureConcertOption(db, group, o.name);
   const byId = new Map(db.items.map(x => [x.id, x]));
+  const ids = new Set((Array.isArray(incoming) ? incoming : incoming.items || []).map(x => x?.id).filter(Boolean));
   const byKey = new Map(db.items.map(x => [sameKey(x), x]));
   let add = 0, upd = 0;
-  const idMap = new Map();
+  const idMap = new Map(), matched = new Set();
   for (const x of inc.items) {
-    const cur = byId.get(x.id) || byKey.get(sameKey(x));
+    // 이름이 같아도 이 파일에 따로 들어 있거나, 이미 짝을 지었거나, TMDB 번호가 다르면 다른 기록이다.
+    const named = byKey.get(sameKey(x));
+    const cur = byId.get(x.id) || (named && !ids.has(named.id) && !matched.has(named.id) && !(x.tmdbId && named.tmdbId && x.tmdbId !== named.tmdbId) && named);
     if (cur) {
+      matched.add(cur.id);
       const older = x.updated < cur.updated; // 예전에 내보낸 파일이면 지금 점수와 소감을 지키고 빈 칸만 채운다
       if (isNum(x.rating) && !(older && isNum(cur.rating))) cur.rating = x.rating;
       if (x.review && !(older && cur.review)) cur.review = x.review;
@@ -4113,7 +4146,7 @@ async function openSnapshots() {
       toast("복구했습니다");
     } catch (e) { toast("복구에 실패했습니다"); }
   });
-  $("#snapNow").onclick = async () => { await maybeSnapshot(true); toast("복구 지점을 만들었습니다"); closeDlg(); };
+  $("#snapNow").onclick = async () => { if (!await maybeSnapshot(true)) return toast("복구 지점을 만들지 못했어요"); closeDlg(); toast("복구 지점을 만들었어요"); };
   openDlg();
 }
 
@@ -4126,11 +4159,12 @@ async function forcePull() {
   setSave("동기화 중…");
   try {
     const res = await ghFetch();
+    checkRemote(res);
     if (res.missing) { syncing = false; setSave(statusText()); return toast("저장소에 파일이 없습니다"); }
     const rN = (res.data.items || []).length;
     if (!await askOk("저장소 내용으로 맞출까요?",
       `이 기기의 ${db.items.length}개를 저장소의 ${rN}개로 바꿉니다. 지금 내용은 복구 지점에 남겨 둡니다.`, "다시 받기")) { syncing = false; setSave(statusText()); return; }
-    await maybeSnapshot(true);
+    if (!await allowReplace()) { syncing = false; setSave(statusText()); return; }
     adopt(res);
   } catch (e) {
     syncing = false;
@@ -4176,7 +4210,7 @@ async function openHistory() {
     if (res.missing) { b.textContent = "되돌리기"; return toast("그 시점의 파일을 찾지 못했습니다"); }
     const n = (res.data.items || []).length;
     if (!await askOk(`이 시점의 기록(${n}개)으로 되돌릴까요?`, `지금 내용(${db.items.length}개)은 복구 지점에 남겨 둡니다.`, "되돌리기")) { b.textContent = "되돌리기"; return; }
-    await maybeSnapshot(true);
+    if (!await allowReplace()) { b.textContent = "되돌리기"; return; }
     mark("저장소 이력에서 되돌리기");
     db = normalize(Object.assign({}, res.data, { settings: db.settings }));
     save(true); closeDlg(); closeSheet(); render();
@@ -4189,7 +4223,7 @@ async function openHistory() {
 function openSearchConfig(fromForm) {
   let back = null;
   if (fromForm && form) {
-    saveDraft();
+    if (!saveDraft()) return toast("임시 저장에 실패했어요. 쓰던 내용을 복사해 주세요");
     const x = form.editing ? item(form.editing) : null;
     back = x ? { editing: x } : { kind: form.kind, status: form.status };
     form = null;
@@ -4315,40 +4349,43 @@ function openGHConfig() {
     </div>
     <p class="hint" id="ghHint" style="margin-top:10px"></p>`;
   const read = () => {
-    gh.repo = $("#ghRepo").value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/$/, "");
-    gh.path = $("#ghPath").value.trim() || "data.json";
-    gh.branch = $("#ghBranch").value.trim() || "main";
-    gh.token = $("#ghToken").value.trim();
+    const cfg = { ...gh };
+    cfg.repo = $("#ghRepo").value.trim().replace(/^https?:\/\/github\.com\//, "").replace(/\/$/, "");
+    cfg.path = $("#ghPath").value.trim() || "data.json";
+    cfg.branch = $("#ghBranch").value.trim() || "main";
+    cfg.token = $("#ghToken").value.trim();
+    return cfg;
   };
   const hint = (t) => { if ($("#ghHint")) $("#ghHint").innerHTML = t; };
   $("#ghTest").onclick = async () => {
-    const before = Object.assign({}, gh);
-    read();
-    if (!gh.repo || !gh.token) { gh = before; return hint("저장소와 토큰을 모두 채워 주세요."); }
+    const cfg = read();
+    if (!cfg.repo || !cfg.token) { return hint("저장소와 토큰을 모두 채워 주세요."); }
     hint(`<span class="spin"></span> 확인 중…`);
     const lock = [$("#ghTest"), $("#ghSave")];
     lock.forEach(b => { b.disabled = true; });
     try {
-      const res = await ghFetch();
+      const res = await ghFetch(undefined, cfg);
       hint(res.missing
         ? "연결됐습니다. 아직 파일이 없어서 처음 저장할 때 새로 만듭니다."
         : `연결됐습니다. 저장소에 ${(res.data.items || []).length}개가 있습니다.`);
     } catch (e) { hint("실패: " + esc(e.message)); }
-    finally { gh = before; lock.forEach(b => { b.disabled = false; }); }
+    finally { lock.forEach(b => { b.disabled = false; }); }
   };
   $("#ghSave").onclick = async () => {
-    read();
-    if (!gh.repo || !gh.token) return hint("저장소와 토큰을 모두 채워 주세요.");
-    gh.sha = null; gh.lastSync = 0; gh.baseAt = 0; gh.sentAt = 0;
-    gh.pending = db.items.length > 0;
+    if (syncing) return hint("동기화가 끝나면 다시 눌러 주세요");
+    const cfg = read();
+    if (!cfg.repo || !cfg.token) return hint("저장소와 토큰을 모두 채워 주세요.");
+    gh = cfg;
+    gh.sha = null; gh.lastSync = 0; gh.baseAt = 0; gh.sentSha = null;
+    gh.pending = gh.pending || db.items.length > 0;
     saveGH();
     hint(`<span class="spin"></span> 동기화 중…`);
     await pull(false);
-    setSave(statusText());
     closeDlg();
   };
   if ($("#ghOff")) $("#ghOff").onclick = async () => {
     if (!await askOk("GitHub 연결을 끊을까요?", "기록은 이 브라우저에 그대로 남고, 저장소 파일도 그대로 있습니다.", "연결 끊기", true)) return;
+    if (syncing) return hint("동기화가 끝나면 다시 눌러 주세요");
     gh = Object.assign({}, GH_DEFAULT);
     saveGH(); setSave(statusText()); closeDlg(); toast("연결을 끊었습니다");
   };
@@ -4431,7 +4468,7 @@ function renderGlassItems(query) {
   if (!gOpen) return;
   const { sel, opts } = gOpen;
   const q = String(query || "").trim().toLowerCase();
-  const rows = opts.map((o, i) => ({ o, i })).filter(({ o }) => !q || String(o.text || "").toLowerCase().includes(q));
+  const rows = opts.map((o, i) => ({ o, i })).filter(({ o }) => !q || String(o.text || "").normalize().toLowerCase().includes(q.normalize()));
   if (!rows.length) {
     gmList.innerHTML = `<div class="gm-empty">일치하는 항목이 없습니다</div>`;
     gAct = -1;
@@ -4591,6 +4628,7 @@ window.addEventListener("drop", (e) => {
 
 document.addEventListener("keydown", (e) => {
   const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
+  if (e.isComposing) return;
   if ((e.metaKey || e.ctrlKey) && e.key === "Enter" && form && el.dlg.classList.contains("show")) { e.preventDefault(); submitForm(); return; }
   if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "z" && !typing) { e.preventDefault(); undo(); return; }
   if (e.key === "Escape") {
@@ -4607,11 +4645,11 @@ document.addEventListener("keydown", (e) => {
   else if (["1", "2", "3", "4", "5"].includes(e.key) && !busy) setView(["books", "screen", "games", "concerts", "wish"][+e.key - 1]);
 });
 window.addEventListener("beforeunload", (e) => {
-  if (dirty) { e.preventDefault(); e.returnValue = ""; }
+  if (dirty || form?.draftFailed) { e.preventDefault(); e.returnValue = ""; }
 });
 document.addEventListener("visibilitychange", () => {
   if (document.hidden) { if (dirty) save(true); if (ghOn() && gh.pending) { clearTimeout(pushT); push(); } }
-  else if (ghOn() && now() - gh.lastSync > 20000) pull(true);
+  else if (ghOn() && (gh.pending || now() - gh.lastSync > 20000)) pull(true);
 });
 window.addEventListener("online", () => { if (ghOn()) pull(true); });
 
