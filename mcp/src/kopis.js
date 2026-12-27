@@ -39,7 +39,7 @@ class KopisError extends Error { constructor(code, status) { super(code); this.s
 export function parseList(xml) {
   const code = /<returncode>\s*(\d+)\s*<\/returncode>/i.exec(xml);
   if (code && +code[1]) throw +code[1] === 2 ? new KopisError("kopis_key", 403) : new KopisError("kopis_error", 502);
-  if (!/<dbs\b/i.test(xml)) throw new KopisError("kopis_error", 502);
+  if (!/<dbs\b[^>]*(?:\/>|>[\s\S]*<\/dbs>)/i.test(xml)) throw new KopisError("kopis_error", 502);
   return [...xml.matchAll(/<db>([\s\S]*?)<\/db>/g)].map(([, r]) => ({
     id: field(r, "mt20id"), title: field(r, "prfnm"), from: date(field(r, "prfpdfrom")), to: date(field(r, "prfpdto")),
     venue: field(r, "fcltynm"), genre: field(r, "genrenm"), poster: posterURL(field(r, "poster"))

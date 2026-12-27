@@ -27,10 +27,11 @@ const INSTRUCTIONS = `형진의 감상 기록(책·영화·드라마·게임·�
 let cache = null; // { at, data }
 
 async function loadData(env, fresh) {
-  if (!fresh && cache && Date.now() - cache.at < CACHE_MS) return cache.data;
   const repo = env.DATA_REPO || "likelikelikeit/media-data";
   const path = env.DATA_PATH || "data.json";
   const branch = env.DATA_BRANCH || "main";
+  const key = JSON.stringify([repo, path, branch]);
+  if (!fresh && cache?.key === key && Date.now() - cache.at < CACHE_MS) return cache.data;
   let r, raw;
   try { r = await fetch(`https://api.github.com/repos/${repo}/contents/${encodeURI(path)}?ref=${encodeURIComponent(branch)}`, {
     signal: AbortSignal.timeout(15000),
@@ -44,8 +45,9 @@ async function loadData(env, fresh) {
   if (r.status === 401 || r.status === 403) throw new Error(`GitHub가 데이터 읽기를 거부했습니다 (${r.status}) — GITHUB_TOKEN 확인 필요`);
   if (!r.ok) throw new Error(`데이터를 읽지 못했습니다 (GitHub ${r.status})`);
   try { raw = await r.json(); } catch (e) { throw new Error("데이터 파일을 읽지 못했습니다 (JSON이 깨졌거나 전송이 끊겼습니다)"); }
+  if (!Array.isArray(raw?.items)) throw new Error("감상 기록을 읽지 못했어요");
   const data = prepare(raw);
-  cache = { at: Date.now(), data };
+  cache = { key, at: Date.now(), data };
   return data;
 }
 
@@ -78,7 +80,7 @@ const yearOf = (x) => recordDate(x).slice(0, 4);
 const round1 = (n) => Math.round(n * 10) / 10;
 const mean = (a) => a.length ? a.reduce((s, v) => s + v, 0) / a.length : null;
 const iso = (ms) => ms ? new Date(+ms).toISOString() : null;
-const clip = (s, n) => { s = String(s || ""); return s.length > n ? s.slice(0, n) + "…" : s; };
+const clip = (s, n) => { s = String(s || ""); return s.length > n ? s.slice(0, n).replace(/[\uD800-\uDBFF]$/, "") + "…" : s; };
 
 function epsOf(data, x) { return data.epsBy.get(x.id) || []; }
 function epAvg(data, x) {
@@ -140,7 +142,7 @@ function sortItems(data, list, sort) {
   return list.slice().sort(by[sort] || by.date);
 }
 
-const hit = (s, q) => String(s || "").toLowerCase().includes(q);
+const hit = (s, q) => String(s || "").normalize().toLowerCase().includes(q.normalize());
 function matches(data, x, q) {
   return ["eventType", "schedule", "attendance", "ticketVendor"].some(k => hit(x[k], q)) || hit(x.title, q) || hit(x.creator, q) || hit(x.review, q) || hit(x.memo, q) || hit((x.where || []).join(" "), q) || hit(x.year, q);
 }
