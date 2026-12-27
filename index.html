@@ -911,6 +911,18 @@ html[data-theme="dark"] .fm-kind [aria-pressed=true]{color:#101116}
 .fm-top .linkbtn{min-height:32px;font-size:13.5px}
 .fm-top .dib .ic{font-size:18px}.fm-top .dib .ic svg{width:1em;height:1em;fill:currentColor;stroke:none}
 #fPosterBox:not(:empty){margin-bottom:18px}
+/* 이미 있는 작품: 검색 후보 오른쪽의 작은 표시와, 고른 뒤 제목 아래에 나오는 한 줄 */
+.sg .own{flex:none;display:flex;align-items:center;gap:4px;padding-right:4px;font-size:12.5px;font-weight:650;color:var(--kc)}
+.sg .own .ic{font-size:15px}
+#fDup:not(:empty){margin-bottom:18px}
+.dup{display:flex;align-items:center;gap:11px;width:100%;min-height:52px;padding:8px 14px;border-radius:16px;text-align:left;background:color-mix(in srgb,var(--kc) 10%,transparent);animation:popin .16s ease-out}
+.dup>.ic{flex:none;font-size:20px;color:var(--kc)}
+.dup .t{flex:1;min-width:0;font-size:14.5px;line-height:1.35;letter-spacing:-.015em}
+.dup b{display:block;font-weight:680}
+.dup small{display:block;font-size:13px;color:var(--text-2)}
+.dup .sc{flex:none;min-width:40px;height:27px;padding:0 7px;border-radius:9px;font-size:14.5px}
+.dup::after{content:"";flex:none;width:7px;height:7px;margin-right:3px;border:solid var(--text-3);border-width:1.8px 1.8px 0 0;transform:rotate(45deg)}
+@media (hover:hover){.dup:hover{background:color-mix(in srgb,var(--kc) 16%,transparent)}}
 .fm .stseg button{min-height:42px;font-size:14.5px}.fm .stseg .ic{font-size:16px}
 .fm .w-sc{margin-top:18px}
 .fm .facts{display:flex;flex-wrap:wrap;gap:7px;margin:18px 0 0}
@@ -3537,6 +3549,7 @@ function renderForm() {
       </div>
       ${concert ? `<button type="button" class="dib" id="fPoster" aria-label="공연 검색" title="공연 검색">${ic("magnifying-glass", "bold")}</button>` : ""}
     </div>
+    <div id="fDup" role="status"></div>
     ${concert ? `<div id="fPosterBox"></div>` : ""}
     ${panel("cover", `<input class="tin" data-f="cover" value="${esc(f.cover)}" placeholder="표지 이미지 주소" aria-label="표지 이미지 주소" autocapitalize="off" spellcheck="false">`)}
     ${f.editing || concert ? "" : `<div class="seg stseg" id="fStatus">${statusesFor(f.kind).slice().reverse().map(s => `<button type="button" data-s="${s}">${ic(ST_IC[s])}${statusLabel(f.kind, s)}</button>`).join("")}</div>`}
@@ -3558,6 +3571,7 @@ function renderForm() {
     <div class="fm-foot"><button type="button" class="btn accent" id="fSave" title="⌘/Ctrl+Enter">${f.editing ? "저장" : "추가"}</button></div>`;
 
   paintThumb(f);
+  paintDup();
   $$("#fKind button").forEach(b => {
     b.onclick = () => { if (b.dataset.k === f.kind) return; const was = f.kind; f.kind = b.dataset.k;
       // 공연의 관람일은 비워 두고 시작한다. 오늘로 두면 공연 검색이 오늘 공연만 찾는다
@@ -3579,6 +3593,7 @@ function renderForm() {
     f[i.dataset.f] = i.value; saveDraft();
     if (["title", "creator", "cover"].includes(i.dataset.f)) paintThumb(f);
     if (concert) paintFormFacts(f);
+    paintDup();
   }));
   $$("textarea.review", el.dlgBody).forEach(autoGrow);
   if ($("#fDrop")) $("#fDrop").onclick = () => {
@@ -3590,7 +3605,7 @@ function renderForm() {
   if ($("#fShots")) bindImages($("#fShots"), () => f.images, (list) => { f.images = list; saveDraft(); });
   $$("[data-day]", el.dlgBody).forEach(b => b.onclick = () => { f[dk] = b.dataset.day; renderForm(); });
   bindDateField("fDay", () => f[dk], (v) => {
-    f[dk] = v; saveDraft(); paintFormFacts(f);
+    f[dk] = v; saveDraft(); paintFormFacts(f); paintDup();
     $$("[data-day]", el.dlgBody).forEach(b => b.classList.toggle("on", b.dataset.day === v));
   });
   $$("[data-type]", el.dlgBody).forEach(b => b.onclick = () => { f.eventType = f.eventType === b.dataset.type ? "" : b.dataset.type; renderForm(); });
@@ -3606,6 +3621,46 @@ function renderForm() {
   $("#fSave").onclick = submitForm;
   el.dlgBody.scrollTop = top;
   saveDraft();
+}
+/* ---------- 이미 있는 작품 ----------
+   막지 않고 알려만 준다(다시 본 작품을 따로 적을 수도 있다). 종류와 제목이 같은 기록 가운데,
+   도서는 저자, 영화·드라마·게임은 연도(없으면 만든 사람), 공연은 날짜까지 맞는 것만 고른다. */
+function ownedOf(kind, h) {
+  const t = plain(h.title);
+  if (!t) return [];
+  const people = (s) => String(s || "").split(/[,/&]/).map(plain).filter(Boolean);
+  const sameWho = (x) => {
+    const a = people(x.creator), b = people(h.creator);
+    return !a.length || !b.length || a.some(p => b.includes(p));
+  };
+  return db.items.filter(x => {
+    if (x.kind !== kind) return false;
+    if (kind === "drama" && x.tmdbId && h.tmdbId) return x.tmdbId === h.tmdbId;
+    if (plain(x.title) !== t) return false;
+    if (kind === "concert") return !!h.date && x.date === h.date;
+    if (kind !== "book" && +x.year && +h.year) return Math.abs(x.year - h.year) <= 1; // 나라마다 공개 연도가 한 해쯤 다르다
+    return sameWho(x);
+  }).sort((a, b) => (a.status === "wish") - (b.status === "wish") || recordDate(b).localeCompare(recordDate(a)));
+}
+const ownIC = (x) => ic(ST_IC[x.status] || "play");
+function paintDup() {
+  const box = $("#fDup"), f = form;
+  if (!box || !f) return;
+  const list = f.editing ? [] : ownedOf(f.kind, f), x = list[0], key = list.map(o => o.id).join();
+  if ((box.dataset.key || "") === key) return;
+  box.dataset.key = key;
+  if (!x) { box.innerHTML = ""; return; }
+  const wish = x.status === "wish", what = { concert: "공연", game: "게임", book: "책" }[x.kind] || "작품";
+  const sub = [wish ? "" : fmtDate(recordDate(x)), list.length > 1 ? `기록 ${list.length}개` : ""].filter(Boolean).join(", ");
+  box.innerHTML = `<button type="button" class="dup">${ownIC(x)}
+    <span class="t"><b>${wish ? "위시리스트에 있는" : "이미 기록한"} ${what}입니다</b>${sub ? `<small>${sub}</small>` : ""}</span>
+    ${scHTML(scoreOf(x))}</button>`;
+  $(".dup", box).onclick = () => {
+    /* 작품만 고른 상태면 임시 저장을 남기지 않는다. 직접 쓴 내용이 있으면 남겨 둔다 */
+    const wrote = f.kind === "concert" || f.review.trim() || f.memo.trim() || isNum(f.rating) || f.where.length || f.images.length;
+    if (wrote) dismissDlg(); else { dropDraft(draftKey(f)); closeDlg(true); }
+    openSheet(x.id);
+  };
 }
 /* ---------- 제목 자동 완성 ---------- */
 let sugT = null, sugSeq = 0;
@@ -3654,11 +3709,14 @@ function paintSuggest() {
     return;
   }
   if (!g.list.length) { box.innerHTML = `<div class="sgmsg">찾은 작품이 없습니다. 그대로 적어도 됩니다.</div>`; return; }
-  box.innerHTML = g.list.map((h, i) => `
+  box.innerHTML = g.list.map((h, i) => {
+    const own = ownedOf(f.kind, { title: h.title, creator: h.creator, year: h.year, tmdbId: h.tv ? h.tmdb : null })[0];
+    return `
     <button type="button" class="sg ${i === g.idx ? "on" : ""}" data-i="${i}" role="option">
       ${h.cover ? `<img class="sgc" src="${esc(h.cover)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">` : `<img class="sgc" alt="" style="visibility:hidden">`}
       <span class="sgm"><b>${esc(h.title)}</b><small>${esc([h.creator, h.year, h.sub && h.sub !== h.title ? h.sub : ""].filter(Boolean).join(" · ")) || "&nbsp;"}</small></span>
-    </button>`).join("");
+      ${own ? `<span class="own">${ownIC(own)}${statusLabel(own.kind, own.status)}</span>` : ""}
+    </button>`; }).join("");
   $$(".sg", box).forEach(b => b.onpointerdown = (e) => { e.preventDefault(); pickSuggest(+b.dataset.i); });
 }
 async function pickSuggest(i) {
@@ -3677,6 +3735,7 @@ async function pickSuggest(i) {
     if (form === f && f.kind === pickedKind && f.title === h.title && f.picked === h.title && who && !f.creator.trim()) {
       f.creator = who; saveDraft();
       const inp = $('[data-f="creator"]'); if (inp) inp.value = who;
+      paintDup();
     }
   }
 }
